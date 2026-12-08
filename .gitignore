@@ -1,18 +1,23 @@
-/[Ll]ibrary/
-/[Tt]emp/
-/[Oo]bj/
-/[Bb]uild/
-/[Bb]uilds/
-/[Ll]ogs/
-/[Uu]ser[Ss]ettings/
-/[Mm]emoryCaptures/
-*.csproj
-*.sln
-*.suo
-*.user
-*.pidb
-*.booproj
+# Godot
+.godot/
+*.import.tmp
+export_credentials.cfg
+android/build/
+
+# Third-party add-ons are downloaded and checksum-verified by tools/fetch_addons.sh
+/addons/zylann.voxel/
+/addons/terrain_3d/
+/addons/effekseer/
+/.addon-cache/
+
+# Build outputs and local test results
+/Builds/
+/build/
 *.apk
 *.aab
+*.ipa
+*.keystore
+
 .vs/
 .idea/
+.vscode/
