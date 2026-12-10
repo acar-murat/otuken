@@ -56,7 +56,14 @@ You need [Godot 4.7.2](https://godotengine.org/download) and Git Bash (Windows) 
 
 ## Versions
 
-Versions follow [Semantic Versioning](https://semver.org). The current version is in [VERSION](VERSION) and [CHANGELOG.md](CHANGELOG.md) lists what changed. `tools/version.sh bump minor` raises it and copies it into the project and export settings.
+Versions follow [Semantic Versioning](https://semver.org). The current version is in [VERSION](VERSION) and [CHANGELOG.md](CHANGELOG.md) lists what changed.
+
+**Downloads:** every release is on the [Releases page](https://github.com/acar-murat/otuken/releases), with a tag `vX.Y.Z`, the Android APK, the Windows zip and SHA-256 checksums.
+
+**Making a release:**
+1. `tools/version.sh bump patch` (fixes), `minor` (new features) or `major`. It copies the version into the project and export settings; Android's version code is `MAJOR×10000 + MINOR×100 + PATCH`.
+2. Add a `## X.Y.Z (date)` section at the top of `CHANGELOG.md`, and commit.
+3. `tools/release.sh --dry-run` builds both platforms and shows the release notes. `tools/release.sh` then tags `vX.Y.Z`, pushes the branch and the tag, and publishes the release with the builds attached.
 
 **Coming next:**
 - larger maze-like maps;

@@ -4,6 +4,7 @@
 #   tools/android.sh             build + install + run (phones: arm64)
 #   tools/android.sh --emulator  the x86_64 build for the Android emulator
 #   tools/android.sh --log       also follow the game's log (Ctrl+C to stop)
+#   tools/android.sh --build-only build the APK and stop (tools/release.sh uses this)
 #
 # The APK is named after the version in VERSION (see tools/version.sh): Otuken-0.3.0.apk.
 #
@@ -31,6 +32,9 @@ echo "Building $APK ..."
 	exit 1
 }
 echo "Built $(du -h "$APK" | cut -f1) APK."
+if [[ " $* " == *" --build-only "* ]]; then
+	exit 0
+fi
 
 if ! "$ADB" get-state > /dev/null 2>&1; then
 	echo "No phone connected. Copy $APK to the phone and open it there, or connect it by USB"
