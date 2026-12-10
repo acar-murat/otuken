@@ -26,6 +26,8 @@ var tech_line := ""
 var _pending := ""            ## what to start once the ground is ready: "demo", "match" or "net"
 var net: Net
 var net_msg := ""             ## why the last network match ended early, shown in the lobby
+var voice: Voice
+var notes: Array[Dictionary] = []   ## group and friend requests waiting for an answer: { kind, from, name }
 var _net_roster: Array = []
 var _net_diff := 1
 var _snap_t := 0.0
@@ -98,8 +100,19 @@ func _ready() -> void:
 			match_node.apply_snapshot(d))
 	net.event.connect(_on_net_event)
 	net.hit.connect(_on_net_hit)
+	net.notice.connect(func(kind: String, from_id: int, from_name: String) -> void:
+		notes = notes.filter(func(n: Dictionary) -> bool: return not (n.kind == kind and n.from == from_id))
+		notes.append({ kind = kind, from = from_id, name = from_name })
+		sfx.play("tap"))
+	voice = Voice.new()
+	voice.name = "Voice"
+	voice.net = net
+	add_child(voice)
+	voice.place_of = _voice_place
+	net.voice_targets = _voice_targets
 	net.left.connect(func(reason: String) -> void:
 		net_msg = reason
+		print("[OTUKEN] net: left (%s)" % reason)
 		if match_node != null and not match_node.demo:
 			_reset_and_start("demo")
 		screen.open_panel("lobby"))
@@ -170,6 +183,9 @@ func _start_pending() -> void:
 	match_node.banner.connect(_on_banner)
 	match_node.ended.connect(_on_ended)
 	match_node.sound.connect(func(c: String) -> void: if not match_node.demo: sfx.play(c))
+	match_node.footstep.connect(func(kind: String, at: Vector3, u: Unit) -> void:
+		if not match_node.demo:
+			sfx.step(kind, at, 0 if u == match_node.player else (1 if u.team == match_node.player.team else 2)))
 	match_node.shake.connect(func(a: float) -> void: _shake = maxf(_shake, a))
 	if _pending == "net":
 		match_node.setup_roster(world, fx, _net_roster, net.my_id(), not net.is_host(), _net_diff)
@@ -177,6 +193,8 @@ func _start_pending() -> void:
 		match_node.net_hit.connect(func(peer: int, t: int, a: float, h: bool, k: bool) -> void: net.send_hit(peer, t, a, h, k))
 		_wait_t = 0.0
 		_last_hp = match_node.player.max_hp
+		match_node.vfx.recording = net.is_host()
+		fx.recording = net.is_host()
 		net.report_loaded()
 	if _pending == "demo":
 		match_node.setup(world, fx, true, {}, 1)
@@ -221,6 +239,8 @@ func _reset_and_start(what: String) -> void:
 		_rebuild_world()
 	else:
 		world.reset_ground()
+	fx.recording = false
+	fx.rec = []
 	_pending = what
 	_loading_t = 0.0
 	state = State.LOADING
@@ -230,15 +250,15 @@ func _reset_and_start(what: String) -> void:
 func _lobby_button(a: String) -> void:
 	net_msg = ""
 	if a == "host":
-		var err := net.host(chosen.key)
+		var err := net.host(chosen.key, screen.lobby_pass())
 		if err != OK:
 			net_msg = Loc.t("net_cant_host") % error_string(err)
 	elif a.begins_with("join:"):
-		if net.join(a.substr(5)) != OK:
+		if net.join(a.substr(5), screen.lobby_pass()) != OK:
 			net_msg = Loc.t("net_failed")
 	elif a == "join_ip":
 		var ip := screen.lobby_ip().strip_edges()
-		if ip != "" and net.join(ip) != OK:
+		if ip != "" and net.join(ip, screen.lobby_pass()) != OK:
 			net_msg = Loc.t("net_failed")
 	elif a == "team":
 		var me: Dictionary = net.players.get(net.my_id(), {})
@@ -253,6 +273,31 @@ func _lobby_button(a: String) -> void:
 	elif a == "start":
 		if net.is_host() and net.all_ready():
 			net.start_match()
+	elif a.begins_with("group:"):
+		net.request("group", int(a.substr(6)))
+		net_msg = Loc.t("net_asked")
+	elif a.begins_with("friend:"):
+		net.request("friend", int(a.substr(7)))
+		net_msg = Loc.t("net_friend_added")
+	elif a.begins_with("mute:"):
+		var id := int(a.substr(5))
+		voice.set_muted(id, not voice.muted.get(id, false))
+	elif a == "ungroup":
+		net.leave_group()
+	elif a.begins_with("yes:") or a.begins_with("no:"):
+		var i := int(a.get_slice(":", 1))
+		if i < notes.size():
+			var n: Dictionary = notes[i]
+			notes.remove_at(i)
+			if a.begins_with("yes:"):
+				if n.kind == "group":
+					net.accept_group(n.from)
+				else:
+					net.add_friend(n.from)
+	elif a.begins_with("unfriend:"):
+		Net.remove_friend(a.substr(9))
+	elif a.begins_with("tab:"):
+		screen.lobby_tab = a.substr(4)
 	elif a == "leave":
 		net.leave()
 	elif a == "close":
@@ -368,7 +413,9 @@ func _apply_view() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		if state == State.PLAYING and not _autotest:
+		# a player match goes on for everyone else: only pause the view when the app is sent away
+		var away := what == NOTIFICATION_APPLICATION_PAUSED or not net.active()
+		if state == State.PLAYING and not _autotest and away and OS.get_environment("OTUKEN_NET") == "":
 			on_button("pause")
 
 
@@ -463,6 +510,45 @@ func _process(dt: float) -> void:
 		_place_game_camera(dt)
 	if _autotest or _shots_dir != "":
 		_auto_tick(dt)
+	voice.refresh()
+	if camera != null:
+		voice.listener_pos = camera.global_position
+	if not OS.has_feature("mobile") and Settings.voice_mode == "ptt":
+		var typing := get_viewport().gui_get_focus_owner() is LineEdit
+		voice.ptt_down = Input.is_physical_key_pressed(KEY_V) and not typing
+	notes = notes.filter(func(n: Dictionary) -> bool: return net.players.has(n.from))
+
+
+## The unit a player (peer) is seated in, in a network match. Seats follow the roster order.
+func _peer_unit(id: int) -> Unit:
+	if match_node == null or match_node.demo or not net.in_match:
+		return null
+	for i in mini(_net_roster.size(), match_node.units.size()):
+		if int(_net_roster[i].peer) == id:
+			return match_node.units[i]
+	return null
+
+
+## Where a voice is heard from: the speaker's hero, or beside you for your group and the lobby.
+func _voice_place(id: int) -> Variant:
+	if id in net.group_mates(net.my_id()):
+		return null
+	var u := _peer_unit(id)
+	return u.global_position if u != null else null
+
+
+## Host: who hears this player. Their group always does; anyone else only within VOICE_RANGE.
+func _voice_targets(from_id: int) -> Array:
+	var src := _peer_unit(from_id)
+	var mates := net.group_mates(from_id)
+	var out := []
+	for id: int in net.players:
+		if id == from_id:
+			continue
+		var u := _peer_unit(id)
+		if id in mates or (src != null and u != null and u.global_position.distance_to(src.global_position) <= Net.VOICE_RANGE):
+			out.append(id)
+	return out
 
 
 ## A network match frame. Host: run the match with everyone's input, send snapshots. Client: send
@@ -492,6 +578,10 @@ func _net_physics(dt: float) -> void:
 				net.send_event("stats", [snap.st])
 				snap.erase("st")
 			net.send_snapshot(snap)
+			if not match_node.vfx.rec.is_empty() or not fx.rec.is_empty():
+				net.send_event("fx", [match_node.vfx.rec, fx.rec])
+				match_node.vfx.rec = []
+				fx.rec = []
 	else:
 		if OS.get_environment("OTUKEN_NET") != "":   # self-test: walk the field and shoot
 			cmd = { move = Vector2(0.3 * sin(match_node.time * 0.7), 1.0), fire = true, yaw = sin(match_node.time * 0.25) * 0.9 + (0.0 if p.team == 0 else PI), pitch = 0.0,
@@ -513,6 +603,7 @@ func _net_physics(dt: float) -> void:
 ## Network self-test: OTUKEN_NET=host opens a room and starts when someone has joined and is
 ## ready; OTUKEN_NET=join:<address> joins it and gets ready. Both play on autopilot.
 var _net_tried := false
+var _asked_group := false
 var _net_log := 0.0
 var _snaps := 0
 
@@ -523,10 +614,18 @@ func _auto_net(how: String) -> void:
 		screen.open_panel("lobby")
 		if how == "browse":
 			net.browse(true)
+			net.rooms_changed.connect(func() -> void: print("[OTUKEN] net: rooms seen %s (%s)" % [net.rooms.size(), Net.platform()]))
 			return
 		_lobby_button("host" if how == "host" else "join:" + how.substr(5))
 		print("[OTUKEN] net: %s -> %s" % [how, "ok" if net.active() else net_msg])
 	if net.active() and not net.in_match:
+		if not notes.is_empty():
+			print("[OTUKEN] net: request %s from %s -> yes" % [notes[0].kind, notes[0].name])
+			_lobby_button("yes:0")
+		if not net.is_host() and net.players.size() > 1 and not _asked_group and OS.get_environment("OTUKEN_GROUP") != "":
+			_asked_group = true
+			_lobby_button("group:1")
+			_lobby_button("friend:1")
 		var me: Dictionary = net.players.get(net.my_id(), {})
 		if not me.is_empty() and not me.ready:
 			_lobby_button("ready")
@@ -542,6 +641,10 @@ func _auto_net(how: String) -> void:
 		print("[OTUKEN] net t=%.0f role=%s players=%d loaded=%s state=%d score=%d/%d me=%s hp=%d pos=(%.1f,%.1f) units=%d snaps=%d" % [match_node.time,
 			"host" if net.is_host() else "client", net.players.size(), net.everyone_loaded(), state, int(match_node.score[0]), int(match_node.score[1]),
 			p.hero.key, int(p.hp), p.pos2().x, p.pos2().y, match_node.units.size(), _snaps])
+		var groups := []
+		for id in net.players:
+			groups.append("%s:t%d:%s" % [net.players[id].name, net.players[id].team, String(net.players[id].get("group", "")).left(6)])
+		print("[OTUKEN] net voice sent=%d heard=%d groups=%s friends=%d" % [voice.sent, voice.heard, groups, Settings.friends.size()])
 
 
 func _on_net_start(roster: Array, map_key: String, diff: int) -> void:
@@ -565,6 +668,10 @@ func _on_net_event(kind: String, args: Array) -> void:
 			_on_kill_feed(args[0], args[1], args[2], args[3], by, of)
 			if by:
 				sfx.play("kill")
+		"fx":
+			if match_node != null and match_node.replica:
+				match_node.vfx.replay(args[0])
+				fx.replay(args[1])
 		"stats":
 			if match_node != null and match_node.replica:
 				match_node.apply_snapshot_stats(args[0])
@@ -706,12 +813,18 @@ func _animate_viewmodel(dt: float, u: Unit) -> void:
 
 
 func _showcase_pos() -> Vector3:
-	return Vector3(0, Steppe.base_height(0.0, 19.5), 19.5)
+	return Vector3(0, Steppe.base_height(0.0, Steppe.HZ + 5.5), Steppe.HZ + 5.5)   # on the north bank
 
 
 func _place_menu_camera(snap: bool, dt := 0.016) -> void:
 	camera.fov = 40.0
 	camera.near = 0.1
+	if OS.get_environment("OTUKEN_OVERVIEW") != "":   # tests: the whole field from above
+		camera.fov = 62.0
+		camera.global_position = Vector3(0, 62.0, 18.0)
+		camera.look_at(Vector3(0, 0, 1.5), Vector3.UP)
+		screen.visible = false
+		return
 	var dist := 8.5
 	var tan_h := tan(deg_to_rad(camera.fov) * 0.5) * get_viewport().get_visible_rect().size.aspect()
 	var shift := (2.0 * menu_hero_vx - 1.0) * tan_h * dist

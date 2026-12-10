@@ -73,6 +73,11 @@ func _bare(x: float, z: float, pad: float) -> bool:
 	for o in Steppe.obstacles:
 		if Vector2(x, z).distance_to(Vector2(o.x, o.y)) < o.z + pad:
 			return true
+	if Steppe.wall_distance(Vector2(x, z)) < pad + 0.1:
+		return true
+	for k in Steppe.kits:
+		if Vector2(x, z).distance_to(Vector2(k.x, k.y)) < 1.1 + k.z * 0.5:
+			return true
 	var e := 0.4
 	var gx := Steppe.height(x + e, z) - Steppe.height(x - e, z)
 	var gz := Steppe.height(x, z + e) - Steppe.height(x, z - e)
@@ -80,7 +85,7 @@ func _bare(x: float, z: float, pad: float) -> bool:
 
 
 func _build_grass() -> void:
-	var spacing := 0.48   # full density; Settings shows a fraction of it per quality level
+	var spacing := 0.58   # full density (sparser since the field grew); Settings shows a fraction per quality level
 	var cart_road: Array = Maps.get_map().get("path", [])
 	var road := func(x: float, z: float) -> float:
 		if not cart_road.is_empty():

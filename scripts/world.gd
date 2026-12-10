@@ -54,6 +54,7 @@ func build() -> void:
 	add_child(scenery)
 	scenery.build()
 	_build_obstacles()
+	_build_walls()
 	if Maps.mode() == "control":
 		_build_tree()
 	_build_landmarks()
@@ -179,6 +180,15 @@ func _bake_navigation() -> void:
 			var ang := TAU * i / 8.0
 			outline.append(Vector3(o.x + cos(ang) * r, 0.0, o.y + sin(ang) * r))
 		src.add_projected_obstruction(outline, Steppe.height(o.x, o.y) - 1.0, 4.0, true)
+	for w: Array in Steppe.walls:
+		var dir := Vector2.from_angle(deg_to_rad(float(w[3])))
+		var side := Vector2(-dir.y, dir.x) * (Steppe.WALL_T * 0.5 + 0.15)
+		var along := dir * (float(w[2]) * 0.5 + 0.15)
+		var c := Vector2(w[0], w[1])
+		var outline := PackedVector3Array()
+		for q in [c - along - side, c + along - side, c + along + side, c - along + side]:
+			outline.append(Vector3(q.x, 0.0, q.y))
+		src.add_projected_obstruction(outline, Steppe.height(c.x, c.y) - 1.0, 4.0, true)
 	var mesh := _nav_mesh.duplicate() as NavigationMesh
 	NavigationServer3D.bake_from_source_geometry_data_async(mesh, src, _on_baked.bind(mesh))
 
@@ -224,6 +234,52 @@ func _build_obstacles() -> void:
 		body.add_child(col)
 
 
+## Dry-stone walls and ruined ramparts: a box collider along the wall, drawn as a row of rough
+## stones whose tops follow the ground, so the wall sits on the steppe instead of floating.
+func _build_walls() -> void:
+	var stone := Color(0.56, 0.53, 0.48)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 911
+	for w: Array in Steppe.walls:
+		var len: float = w[2]
+		var h: float = w[4]
+		var dir := Vector2.from_angle(deg_to_rad(float(w[3])))
+		var c := Vector2(w[0], w[1])
+		var base := INF
+		for k: float in [-0.5, 0.0, 0.5]:
+			var q := c + dir * len * k
+			base = minf(base, Steppe.base_height(q.x, q.y))
+		var body := StaticBody3D.new()
+		body.collision_layer = LAYER_WORLD
+		body.collision_mask = 0
+		body.position = Vector3(c.x, base, c.y)
+		body.rotation.y = -deg_to_rad(float(w[3]))
+		add_child(body)
+		var col := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(len, h + 1.0, Steppe.WALL_T)
+		col.shape = box
+		col.position.y = (h + 1.0) * 0.5 - 1.0
+		body.add_child(col)
+		# stones: courses of rough blocks, the top course broken for ruins
+		var x := -len * 0.5
+		while x < len * 0.5 - 0.05:
+			var bw := minf(rng.randf_range(0.6, 1.1), len * 0.5 - x)
+			var q := c + dir * (x + bw * 0.5)
+			var g := Steppe.base_height(q.x, q.y) - base
+			var top := h * (rng.randf_range(0.7, 1.0) if h > 1.5 else rng.randf_range(0.88, 1.06))
+			var tint := stone.lightened(rng.randf_range(-0.08, 0.1))
+			var m := Props.box(body, Vector3(x + bw * 0.5, (g - 0.4 + top) * 0.5, 0), Vector3(bw * 1.02, top - g + 0.4, Steppe.WALL_T * rng.randf_range(0.9, 1.05)), tint,
+				Vector3(rng.randf_range(-2.0, 2.0), rng.randf_range(-4.0, 4.0), rng.randf_range(-2.0, 2.0)))
+			var mm := _own_mat(m)
+			mm.albedo_texture = load("res://assets/textures/rock_col.jpg")
+			mm.uv1_triplanar = true
+			mm.uv1_scale = Vector3.ONE * 0.6
+			if h > 1.5 and rng.randf() < 0.5:   # a loose block lying at the foot of a ruin
+				Props.box(body, Vector3(x + bw * 0.5, g + 0.15, Steppe.WALL_T * 0.9 * (1.0 if rng.randf() < 0.5 else -1.0)), Vector3(0.5, 0.3, 0.4), tint, Vector3(0, rng.randf_range(0, 90), 8))
+			x += bw
+
+
 func _build_tree() -> void:
 	# The Kut Tree: the world tree at the heart of the field, hung with wishing rags.
 	var t := StaticBody3D.new()
@@ -247,6 +303,9 @@ func _build_tree() -> void:
 
 
 ## Each map's own landmarks (the tuğ flags and the cart belong to the game mode).
+const S := Steppe.S
+
+
 func _build_landmarks() -> void:
 	match Maps.current:
 		"orhun":
@@ -254,19 +313,19 @@ func _build_landmarks() -> void:
 			# altar and the carved couples of their enclosures; kurgan stone rings; the Orkhon river.
 			for team in 2:
 				var sx := -1.0 if team == 0 else 1.0
-				_stele(Vector3(sx * 17.4, Steppe.base_height(sx * 17.4, 0.0), 0.0), team)
-				_altar(Vector3(sx * 12.9, 0.0, 0.0))
+				_stele(Vector3(sx * 17.4 * S, Steppe.base_height(sx * 17.4 * S, 0.0), 0.0), team)
+				_altar(Vector3(sx * 12.9 * S, 0.0, 0.0))
 				for z in [-6.2, 6.2]:
-					_couple(Vector3(sx * 17.0, 0.0, z), sx)
+					_couple(Vector3(sx * 17.0 * S, 0.0, z * S), sx)
 			for k in Steppe.kurgans:
 				_stone_ring(Vector2(k.x, k.y), k.z * 0.75)
 			_river()
 		"ergenekon":
-			_forge(Vector3(-19.5, Steppe.base_height(-19.5, 3.6), 3.6))
+			_forge(Vector3(-19.5 * S, Steppe.base_height(-19.5 * S, 3.6 * S), 3.6 * S))
 			_iron_mountain()
 			_cliffs()
 			_road_dressing()
-			_wolf_stone(Vector3(18.5, 0.0, 3.2))
+			_wolf_stone(Vector3(18.5 * S, 0.0, 3.2 * S))
 
 
 func _stele(p: Vector3, team: int) -> void:
@@ -325,25 +384,25 @@ func _iron_mountain() -> void:
 	var iron := Color(0.24, 0.23, 0.25)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 840
-	for i in 14:
-		var z := -26.0 + i * 4.0
+	for i in 20:
+		var z := -40.0 + i * 4.2
 		if absf(z) < 2.5:
 			continue   # the pass
 		var h := rng.randf_range(12.0, 22.0)
-		var x := 31.0 + rng.randf_range(0.0, 5.0)
+		var x := Steppe.HX + 7.0 + rng.randf_range(0.0, 5.0)
 		var rock := Props.box(n, Vector3(x, h * 0.5 - 1.0, z), Vector3(rng.randf_range(5.0, 8.0), h, rng.randf_range(4.0, 6.0)), iron.lightened(rng.randf_range(0.0, 0.12)),
 			Vector3(rng.randf_range(-6.0, 6.0), rng.randf_range(0.0, 40.0), rng.randf_range(-5.0, 5.0)))
 		var rm := _own_mat(rock)
 		rm.metallic = 0.7
 		rm.roughness = 0.45
 	# the melted cleft: glowing iron in the pass
-	var glow := Props.box(n, Vector3(33.0, 3.0, 0.0), Vector3(6.0, 6.0, 1.6), Color(1.0, 0.4, 0.1), Vector3.ZERO, false)
+	var glow := Props.box(n, Vector3(Steppe.HX + 9.0, 3.0, 0.0), Vector3(6.0, 6.0, 1.6), Color(1.0, 0.4, 0.1), Vector3.ZERO, false)
 	var gm := _own_mat(glow)
 	gm.emission_enabled = true
 	gm.emission = Color(1.0, 0.42, 0.12)
 	gm.emission_energy_multiplier = 2.0
 	var l := OmniLight3D.new()
-	l.position = Vector3(29.0, 3.0, 0.0)
+	l.position = Vector3(Steppe.HX + 5.0, 3.0, 0.0)
 	l.light_color = Color(1.0, 0.5, 0.2)
 	l.light_energy = 2.0
 	l.omni_range = 12.0
@@ -355,7 +414,7 @@ func _build_camps() -> void:
 	for team in 2:
 		var sx := -1.0 if team == 0 else 1.0
 		for z in [-4.5, 4.5]:
-			var p := Vector3(sx * 27.5, Steppe.base_height(sx * 27.5, z), z)
+			var p := Vector3(sx * (Steppe.HX + 3.5), Steppe.base_height(sx * (Steppe.HX + 3.5), z), z)
 			scenery.add_yurt(p, Vector3(0, p.y, 0), GameData.TEAM_COLOR[team])
 
 
@@ -397,13 +456,13 @@ func _stone_ring(c: Vector2, r: float) -> void:
 
 
 func _river() -> void:
-	var water := Props.box(self, Vector3(0, 0.4, -24.5), Vector3(90.0, 0.1, 5.0), Color(0.3, 0.5, 0.62, 0.85), Vector3.ZERO, false)
+	var water := Props.box(self, Vector3(0, 0.4, -Steppe.HZ - 10.5), Vector3(130.0, 0.1, 5.0), Color(0.3, 0.5, 0.62, 0.85), Vector3.ZERO, false)
 	var wm := _own_mat(water)
 	wm.roughness = 0.08
 	wm.metallic = 0.3
-	for i in 10:
+	for i in 14:
 		var n := Node3D.new()
-		n.position = Vector3(-40.0 + i * 9.0, 0.2, -21.5 - (i % 3) * 0.7)
+		n.position = Vector3(-60.0 + i * 9.0, 0.2, -Steppe.HZ - 7.5 - (i % 3) * 0.7)
 		add_child(n)
 		scenery.add_rock(n, 0.7 + (i % 3) * 0.3, 300 + i)
 
@@ -413,11 +472,11 @@ func _cliffs() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 552
 	for side in [-1.0, 1.0]:
-		var x := -34.0
-		while x < 30.0:
+		var x := -Steppe.HX - 10.0
+		while x < Steppe.HX + 6.0:
 			var h := rng.randf_range(9.0, 17.0)
-			# the north wall stands back past the menu camera (the hero showcase is at z 19.5)
-			var z: float = rng.randf_range(31.0, 34.0) if side > 0.0 else -rng.randf_range(20.5, 23.0)
+			# the north wall stands back past the menu camera (the hero showcase is on the north bank)
+			var z: float = Steppe.HZ + rng.randf_range(17.0, 20.0) if side > 0.0 else -Steppe.HZ - rng.randf_range(6.5, 9.0)
 			var c := Props.box(self, Vector3(x, h * 0.5 - 1.0, z), Vector3(rng.randf_range(5.0, 8.0), h, rng.randf_range(3.0, 5.0)), Color(0.5, 0.47, 0.42).lightened(rng.randf_range(0.0, 0.1)),
 				Vector3(rng.randf_range(-4.0, 4.0), rng.randf_range(-25.0, 25.0), side * rng.randf_range(2.0, 8.0)))
 			var cm := _own_mat(c)
@@ -462,6 +521,8 @@ func _blocked(p: Vector2, pad: float) -> bool:
 	for o in Steppe.obstacles:
 		if p.distance_to(Vector2(o.x, o.y)) < o.z + pad:
 			return true
+	if Steppe.wall_distance(p) < pad:
+		return true
 	return absf(p.x) > Steppe.HX - 0.5 or absf(p.y) > Steppe.HZ - 0.5
 
 

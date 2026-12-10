@@ -10,6 +10,7 @@ signal kill_feed(killer: String, killer_team: int, victim: String, victim_team: 
 signal banner(title: String, sub: String)
 signal ended(winner: int)
 signal sound(clip: String)
+signal footstep(kind: String, at: Vector3, unit: Unit)
 signal shake(amount: float)
 signal hit_confirm(headshot: bool, killed: bool)   ## the player's own hits, for hit markers
 signal dealt(target: Unit, amount: float, headshot: bool, killed: bool)   ## the player's damage, for numbers over heads
@@ -51,6 +52,7 @@ class Proj:
 	var key := ""
 
 class SpiritWolf:
+	var id := 0
 	var p: Vector2
 	var ang := 0.0
 	var life := 0.0
@@ -77,6 +79,7 @@ var zones: Array[Dictionary] = []   ## lasting ground effects: kind, src, p, r, 
 var uses := {}                      ## "hero:slot" -> times used, for the self-test log
 var mode := "control"               ## Maps mode: control, ctf or escort
 var rules: RefCounted               ## ModeCtf or ModeEscort; null for control (the Kut Tree)
+var kits: HealthKits
 var replica := false                ## a network client: shows the host's match, simulates nothing
 var inputs := {}                    ## host: remote players' input by peer id
 var _proj_seq := 0
@@ -116,6 +119,14 @@ func setup(w: World, effects: Fx, is_demo: bool, player_hero: Dictionary, diffic
 		"escort": rules = ModeEscort.new()
 	if rules != null:
 		rules.setup(self)
+	_add_kits()
+
+
+func _add_kits() -> void:
+	kits = HealthKits.new()
+	kits.name = "HealthKits"
+	add_child(kits)
+	kits.setup(self)
 
 
 func _pick_heroes(n: int, exclude: Array) -> Array[Dictionary]:
@@ -165,14 +176,21 @@ func step(dt: float, pc: Dictionary) -> void:
 			rules.update(dt)
 		else:
 			_update_point(dt)
+		kits.update(dt)
 	tick_visuals(dt)
 
 
 func tick_visuals(dt: float) -> void:
 	fx.tick(dt)
 	vfx.tick(dt)
+	if kits != null:
+		kits.tick(dt, time)
 	for u in units:
 		u.sync_visuals(time)
+		if u.step_due != "":
+			if u.alive and u.ghost_code == 0:
+				footstep.emit(u.step_due, u.global_position, u)
+			u.step_due = ""
 	for p in _projs:
 		p.node.global_position = p.pos
 		p.node.visible = p.dist > 1.4   # not in the shooter's face
@@ -206,6 +224,7 @@ func _update_unit(u: Unit, dt: float, pc: Dictionary) -> void:
 	if not u.alive:
 		return
 	u.ult = minf(100.0, u.ult + dt * 0.9)
+	u.tick_pools(dt)
 	if u.pos2().distance_to(Steppe.SPAWN[u.team]) < Steppe.SPAWN_R:
 		heal(null, u, 70.0 * dt)
 	if u.kit.aura > 0.0:   # Umay: She Is Near
@@ -323,10 +342,18 @@ func count_near(u: Unit, radius: float, foes: bool, below := 2.0) -> int:
 func heal(src: Unit, t: Unit, amt: float) -> void:
 	if not t.alive or amt <= 0.0 or t.status("noheal"):
 		return
+	# health first, then armour, then shields
 	var a := minf(amt, t.max_hp - t.hp)
+	t.hp += a
+	var rest := amt - a
+	var b := minf(rest, t.armor_max - t.armor)
+	t.armor += b
+	rest -= b
+	var c := minf(rest, t.shield_max - t.shield)
+	t.shield += c
+	a += b + c
 	if a <= 0.0:
 		return
-	t.hp += a
 	if src != null:
 		src.healed += a
 		src.ult = minf(100.0, src.ult + a / 5.0)
@@ -365,17 +392,18 @@ func damage(src: Unit, t: Unit, amt: float, from: Vector2, headshot := false, qu
 	if front and t.shield_t > 0.0:
 		amt *= 0.15
 		fx.ring(t.pos2() + t.dir2() * t.r * 1.9, 0.1, 0.5, 0.2, Color(0.94, 0.9, 0.82))
-	if t.hp - amt <= 0.0:
+	var hd := t.absorb(amt)   # what gets through overhealth, shields and armour
+	if t.hp - hd <= 0.0:
 		var g := _sole_survivor(t)
 		if g != null:
 			g.saved_used = true
-			amt = maxf(0.0, t.hp - 1.0)
+			hd = maxf(0.0, t.hp - 1.0)
 			t.invuln = maxf(t.invuln, 0.5)
 			vfx.pillar(t.global_position, Abilities.STAR, 2.5, 0.4, 0.8)
 			feed.emit(Loc.t("feed_saved") % [g.hero.name, t.hero.name], t.team)
 	if src.is_player and not quiet:
-		hit_confirm.emit(headshot, t.hp - amt <= 0.0)
-	t.hp -= amt
+		hit_confirm.emit(headshot, t.hp - hd <= 0.0)
+	t.hp -= hd
 	src.dealt += amt
 	src.ult = minf(100.0, src.ult + amt / 6.0)
 	if src.hero.key == "sulmus":
@@ -453,7 +481,9 @@ func revive(a: Unit, by: Unit) -> void:
 	a.set_alive(true)
 	a.global_position = a.death_pos + Vector3(0, 0.3, 0)
 	a.velocity = Vector3.ZERO
+	a.refill()
 	a.hp = a.max_hp * 0.5
+	a.over = 50.0   # Return of the Soul: they come back with a little extra
 	a.invuln = 2.0
 	a.respawn = 0.0
 	a.saved_used = false
@@ -716,6 +746,8 @@ func add_wolf(owner: Unit, p: Vector2, ang: float, life: float, shade: bool) -> 
 	if owner.is_player:
 		sound.emit("howl" if not shade else "strike")
 	w.node = _build_shade() if shade else _build_wolf(owner.hero.color)
+	_proj_seq += 1
+	w.id = _proj_seq
 	_wolves.append(w)
 
 
@@ -939,7 +971,7 @@ func _update_point(dt: float) -> void:
 func _respawn(u: Unit, slot: int) -> void:
 	Abilities.clear_all(self, u)
 	u.set_alive(true)
-	u.hp = u.max_hp
+	u.refill()
 	u.invuln = 1.5
 	u.saved_used = false
 	u.respawn = 0.0
@@ -1048,6 +1080,7 @@ func setup_roster(w: World, effects: Fx, roster: Array, my_peer: int, is_replica
 		"escort": rules = ModeEscort.new()
 	if rules != null:
 		rules.setup(self)
+	_add_kits()
 
 
 ## Host: a remote player left mid-match; a bot takes their seat.
@@ -1060,7 +1093,7 @@ func seat_to_bot(peer_id: int) -> void:
 			u.ai.strafe = 1.0
 
 
-const SNAP_F := 14   ## floats per unit in every snapshot
+const SNAP_F := 18   ## floats per unit in every snapshot
 const STAT_F := 10   ## floats per unit in the slower stats part
 const PROJ_KINDS := ["orb", "arrow", "axe", "stone", "snare", "ember", "curse", "tamu", "light", "tengri", "astray"]
 var _snap_n := 0
@@ -1074,14 +1107,17 @@ func snapshot() -> Dictionary:
 		var p := u.global_position
 		var o := i * SNAP_F
 		var v := [p.x, p.y, p.z, u.ang, u.pitch, u.hp, 1.0 if u.alive else 0.0, u.vel2.x, u.vel2.y, u.shield_t, u.stun,
-			u.invuln, float(u.attack_n), u.respawn]
+			u.invuln, float(u.attack_n), u.respawn, float(u.ghost_code + 4 * (_hero_index(u.disguise_key) + 1)), u.armor, u.shield, u.over]
 		for k in SNAP_F:
 			us[o + k] = v[k]
 	var ps := PackedFloat32Array()
 	for p in _projs:
 		var ki := PROJ_KINDS.find(p.kind)
 		ps.append_array([p.id, units.find(p.src), maxi(ki, 0), p.pos.x, p.pos.y, p.pos.z, p.vel.x, p.vel.y, p.vel.z])
-	var d := { t = time, u = us, p = ps, s = [score[0], score[1], owner_team, prog, on_point[0], on_point[1]], over = over, w = winner }
+	var ws := PackedFloat32Array()
+	for w in _wolves:
+		ws.append_array([w.id, w.p.x, w.p.y, w.ang, 1.0 if w.shade else 0.0, units.find(w.owner_unit)])
+	var d := { t = time, u = us, p = ps, wo = ws, s = [score[0], score[1], owner_team, prog, on_point[0], on_point[1]], over = over, w = winner }
 	_snap_n += 1
 	if _snap_n % 8 == 1 or over:   # the slow part: about twice a second
 		var st := PackedFloat32Array()
@@ -1090,6 +1126,7 @@ func snapshot() -> Dictionary:
 		d.st = st
 	if rules != null:
 		d.r = rules.snap()
+	d.k = kits.mask()
 	return d
 
 
@@ -1113,6 +1150,19 @@ func apply_snapshot(d: Dictionary) -> void:
 		u.stun = _snap_units[o + 10]
 		u.invuln = _snap_units[o + 11]
 		u.respawn = _snap_units[o + 13]
+		u.armor = _snap_units[o + 15]
+		u.shield = _snap_units[o + 16]
+		u.over = _snap_units[o + 17]
+		var vis := int(_snap_units[o + 14])
+		var gc := vis % 4
+		if gc != u.ghost_code:
+			u.set_ghost(gc != 0, gc == 1)
+		var dk := "" if vis / 4 == 0 else String(GameData.HEROES[clampi(vis / 4 - 1, 0, GameData.HEROES.size() - 1)].key)
+		if dk != u.disguise_key:
+			if dk == "":
+				u.clear_disguise()
+			else:
+				u.set_disguise(GameData.HEROES[vis / 4 - 1])
 		var an := int(_snap_units[o + 12])
 		if an > u.attack_n:
 			u.play_attack()
@@ -1142,7 +1192,47 @@ func apply_snapshot_stats(st: PackedFloat32Array) -> void:
 		u.fire_t = st[o + 8]
 
 
+func _hero_index(key: String) -> int:
+	for i in GameData.HEROES.size():
+		if GameData.HEROES[i].key == key:
+			return i
+	return -1
+
+
+## Client: spirit wolves and shades as the host has them.
+func _apply_wolves(ws: PackedFloat32Array) -> void:
+	var seen := {}
+	for j in range(0, ws.size() - 5, 6):
+		var id := int(ws[j])
+		seen[id] = true
+		var w: SpiritWolf = null
+		for x in _wolves:
+			if x.id == id:
+				w = x
+		if w == null:
+			var oi := int(ws[j + 5])
+			if oi < 0 or oi >= units.size():
+				continue
+			w = SpiritWolf.new()
+			w.id = id
+			w.shade = ws[j + 4] > 0.5
+			w.owner_unit = units[oi]
+			w.team = w.owner_unit.team
+			w.node = _build_shade() if w.shade else _build_wolf(w.owner_unit.hero.color)
+			_wolves.append(w)
+		w.p = Vector2(ws[j + 1], ws[j + 2])
+		w.ang = ws[j + 3]
+	for i in range(_wolves.size() - 1, -1, -1):
+		if not seen.has(_wolves[i].id):
+			_wolves[i].node.queue_free()
+			_wolves.remove_at(i)
+
+
 func _apply_rest(d: Dictionary) -> void:
+	if d.has("k") and kits != null:
+		kits.apply_mask(int(d.k))
+	if d.has("wo"):
+		_apply_wolves(d.wo)
 	var s: Array = d.s
 	score[0] = s[0]
 	score[1] = s[1]

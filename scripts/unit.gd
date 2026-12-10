@@ -6,6 +6,22 @@ extends CharacterBody3D
 const HERO_SCENE := "res://assets/heroes/%s.glb"
 const RUN_PACE := 2.6         ## m/s at which the run clip plays at normal speed
 
+## How each hero carries their body. pace: m/s at which their run clip plays at normal speed
+## (a longer stride plays slower, so the feet stay planted); lean: share of the physical lean
+## into acceleration and turns; steps: footstep sound (light, medium, heavy, armored; "" for none);
+## hover: floats above the ground instead of walking. Everyone keeps the same ground speed rules.
+const GAIT := {
+	alp = { pace = 2.6, lean = 0.45, steps = "armored", hover = false },      # trained, upright soldier
+	asena = { pace = 2.2, lean = 0.75, steps = "light", hover = false },      # quick, low, wolf-like
+	mergen = { pace = 2.5, lean = 0.5, steps = "light", hover = false },      # a hunter's quiet tread
+	umay = { pace = 2.4, lean = 0.3, steps = "medium", hover = false },       # calm, unhurried
+	tepegoz = { pace = 3.3, lean = 0.2, steps = "heavy", hover = false },     # long, slow, heavy strides
+	albasti = { pace = 2.2, lean = 0.6, steps = "", hover = true },           # drifts; no footfalls
+	sulmus = { pace = 2.4, lean = 0.65, steps = "light", hover = false },     # light, restless trickster
+	erlik = { pace = 2.8, lean = 0.25, steps = "heavy", hover = false },      # slow, lordly weight
+}
+const GAIT_DEFAULT := { pace = 2.6, lean = 0.45, steps = "medium", hover = false }
+
 const GRAVITY := 24.0
 const EYE := 1.62            ## eye height above the feet, metres
 const HEAD := 1.5            ## hits above this height (from the feet) are headshots
@@ -17,11 +33,25 @@ var team := 0
 var is_player := false
 var peer := 0                 ## a remote human's network id (host only); 0 for the local player and bots
 var player_name := ""         ## a human player's name, for the kill feed
+var ghost_code := 0           ## 0 in the world, 1 sunk into the ground, 2 hidden (for network replicas)
+var disguise_key := ""        ## the hero shape worn (Albastı), for network replicas
 var attack_n := 0             ## attacks played, so a network replica can play them too
 var ang := 0.0                ## facing (yaw) on the ground plane: 0 = +x (east), PI/2 = +z (south)
 var pitch := 0.0              ## look up (+) / down (-), radians
 var hp := 0.0
-var max_hp := 0.0
+var max_hp := 0.0             ## health only; armour and shields are separate pools on top
+var armor := 0.0
+var armor_max := 0.0
+var shield := 0.0
+var shield_max := 0.0
+var over := 0.0               ## overhealth: temporary, on top of everything, wears off
+var since_hurt := 9.0         ## seconds since the last damage (shields refill after 3)
+
+## Armour and shields per hero, taken out of the kit's total so balance stays the same.
+## Armour takes 30% less damage from each hit; shields refill on their own.
+const POOLS := { "alp": [150.0, 0.0], "tepegoz": [200.0, 0.0], "erlik": [75.0, 0.0],
+	"umay": [0.0, 75.0], "sulmus": [0.0, 75.0], "albasti": [0.0, 50.0] }
+const ARMOR_CUT := 0.3
 var r := 0.5
 var alive := true
 var respawn := 0.0
@@ -72,6 +102,13 @@ var _ring_mat: StandardMaterial3D
 var _shape: CollisionShape3D
 var _anim: AnimationTree
 var _move := 0.0
+var _gait := 0.0               ## walk cycle position (one cycle = two footfalls)
+var _yaw_vis := 0.0            ## the body's facing as drawn (eases after the true facing)
+var _acc := Vector2.ZERO       ## smoothed horizontal acceleration, for leaning
+var _prev_vel := Vector2.ZERO
+var _lean := Vector2.ZERO      ## forward and sideways tilt, radians
+var _run_len := 0.0            ## length of the run clip, seconds
+var step_due := ""             ## a footfall happened this frame: its sound kind (read by Match)
 var _fp := false
 var _ghost := false
 var _true_holder: Node3D       ## the real model while a disguise is worn
@@ -84,8 +121,11 @@ func setup(h: Dictionary, t: int, player: bool, skill: Vector3) -> void:
 	team = t
 	is_player = player
 	r = kit.radius
-	max_hp = kit.hp
-	hp = max_hp
+	var pool: Array = POOLS.get(String(h.key), [0.0, 0.0])
+	armor_max = pool[0]
+	shield_max = pool[1]
+	max_hp = kit.hp - armor_max - shield_max
+	refill()
 	name = h.name + (" (player)" if player else "")
 	if not player:
 		dmg_mul = skill.x
@@ -109,6 +149,7 @@ func setup(h: Dictionary, t: int, player: bool, skill: Vector3) -> void:
 	_holder = build_model(h, t, r / GameData.M, self)
 	_model_root = _holder.get_child(0)
 	_anim = _holder.get_meta("anim") if _holder.has_meta("anim") else null
+	_run_len = float(_anim.get_meta("run_len", 0.0)) if _anim != null else 0.0
 	_build_rings()
 
 
@@ -193,6 +234,7 @@ func can_act() -> bool:
 ## the model under the ground (hidden in the soil), otherwise it is hidden outright (swallowed).
 func set_ghost(on: bool, sink := true) -> void:
 	_ghost = on
+	ghost_code = (1 if sink else 2) if on else 0
 	collision_layer = 0 if on else World.LAYER_UNITS
 	collision_mask = World.LAYER_WORLD if on else (World.LAYER_WORLD | World.LAYER_UNITS)
 	_holder.position.y = -1.9 if (on and sink) else 0.0
@@ -204,6 +246,7 @@ func set_disguise(h: Dictionary) -> void:
 	clear_disguise()
 	if h.is_empty():
 		return
+	disguise_key = h.key
 	_true_holder = _holder
 	_true_anim = _anim
 	_true_holder.visible = false
@@ -211,21 +254,66 @@ func set_disguise(h: Dictionary) -> void:
 	_flash_meshes.clear()
 	_holder.visible = not _fp
 	_anim = _holder.get_meta("anim") if _holder.has_meta("anim") else null
+	_run_len = float(_anim.get_meta("run_len", 0.0)) if _anim != null else 0.0
 
 
 func clear_disguise() -> void:
+	disguise_key = ""
 	if _true_holder == null:
 		return
 	_holder.queue_free()
 	_holder = _true_holder
 	_flash_meshes.clear()
 	_anim = _true_anim
+	_run_len = float(_anim.get_meta("run_len", 0.0)) if _anim != null else 0.0
 	_true_holder = null
 	_holder.visible = not _fp
 
 
 func hp_frac() -> float:
-	return hp / max_hp
+	return minf(1.0, (hp + armor + shield) / total_max())
+
+
+func total_max() -> float:
+	return max_hp + armor_max + shield_max
+
+
+func total() -> float:
+	return hp + armor + shield + over
+
+
+func refill() -> void:
+	hp = max_hp
+	armor = armor_max
+	shield = shield_max
+	over = 0.0
+
+
+## Damage soaks into overhealth, then shields, then armour (which cuts each hit by 30%).
+## Returns what is left for health.
+func absorb(amt: float) -> float:
+	since_hurt = 0.0
+	var t := minf(over, amt)
+	over -= t
+	amt -= t
+	t = minf(shield, amt)
+	shield -= t
+	amt -= t
+	if armor > 0.0 and amt > 0.0:
+		var cut := amt * (1.0 - ARMOR_CUT)
+		t = minf(armor, cut)
+		armor -= t
+		amt = (cut - t) / (1.0 - ARMOR_CUT)
+	return amt
+
+
+## Shields refill 3 s after the last hit; overhealth wears off slowly.
+func tick_pools(dt: float) -> void:
+	since_hurt += dt
+	if since_hurt > 3.0 and shield < shield_max:
+		shield = minf(shield_max, shield + 35.0 * dt)
+	if over > 0.0:
+		over = maxf(0.0, over - 3.0 * dt)
 
 
 func dir2() -> Vector2:
@@ -271,12 +359,22 @@ func sync_visuals(time: float) -> void:
 	if not alive:
 		return
 	# The holder's -z must point along (cos ang, sin ang) on the ground; the model inside faces -z.
-	_holder.rotation.y = atan2(-cos(ang), -sin(ang))
+	var dt := get_physics_process_delta_time()
+	# Albastı in disguise walks (and steps) like the hero she imitates, so her gait does not give her away.
+	var g: Dictionary = GAIT.get(disguise_key if disguise_key != "" else String(hero.key), GAIT_DEFAULT)
+	# Facing: the player's own body follows their aim exactly; everyone else turns smoothly.
+	var yaw := atan2(-cos(ang), -sin(ang))
+	_yaw_vis = yaw if is_player else lerp_angle(_yaw_vis, yaw, 1.0 - exp(-dt * 20.0))
+	_holder.rotation.y = _yaw_vis
 	var moving := vel2.length() > 0.3
 	if _anim != null:
-		_animate(moving)
+		_animate(moving, g)
 	else:
 		_model_root.position.y = absf(sin(time * 11.0)) * 0.05 if moving else 0.0
+	_body_lean(dt, g)
+	if g.hover:
+		_model_root.position.y = 0.14 + sin(time * 2.1 + float(get_instance_id() % 7)) * 0.05
+	_footfalls(dt, g, moving)
 	_model_root.rotation.y = PI + (sin(time * 30.0) * 0.2 if stun > 0.0 else 0.0)
 	_shield.visible = shield_t > 0.0
 	var show := true
@@ -298,11 +396,46 @@ func play_attack() -> void:
 		_anim.set("parameters/shot/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 
 
-func _animate(moving: bool) -> void:
+func _animate(moving: bool, g: Dictionary) -> void:
 	var dt := get_physics_process_delta_time()
-	_move = move_toward(_move, 1.0 if moving else 0.0, dt * 6.0)
+	# Eases into the run quickly and out of it a little faster (a stop is quicker than a start).
+	_move = lerpf(_move, 1.0 if moving else 0.0, 1.0 - exp(-dt * (9.0 if moving else 12.0)))
 	_anim.set("parameters/move/blend_amount", _move)
-	_anim.set("parameters/pace/scale", clampf(vel2.length() / RUN_PACE, 0.7, 1.8) if moving else 1.0)
+	_anim.set("parameters/pace/scale", _pace_scale(g) if moving else 1.0)
+
+
+## Run clip speed: the stride stays the same length, so faster movement means quicker steps.
+func _pace_scale(g: Dictionary) -> float:
+	return clampf(vel2.length() / float(g.pace), 0.7, 1.8)
+
+
+## Leans into acceleration and turns (a share of the physical angle, atan(a / g)), springing back.
+func _body_lean(dt: float, g: Dictionary) -> void:
+	if dt <= 0.0:
+		return
+	var a := (vel2 - _prev_vel) / dt
+	_prev_vel = vel2
+	_acc = _acc.lerp(a.limit_length(30.0), 1.0 - exp(-dt * 8.0))
+	var fwd := Vector2(cos(ang), sin(ang))
+	var right := Vector2(-fwd.y, fwd.x)
+	var want := Vector2(atan(_acc.dot(fwd) / 9.8), atan(_acc.dot(right) / 9.8)) * float(g.lean)
+	want = want.clamp(Vector2(-0.22, -0.22), Vector2(0.22, 0.22))
+	if absf(want.x) < 0.01 and absf(want.y) < 0.01:
+		want = Vector2.ZERO
+	_lean = _lean.lerp(want, 1.0 - exp(-dt * 10.0))
+	_model_root.rotation.x = _lean.x
+	_model_root.rotation.z = _lean.y
+
+
+## Two footfalls per run cycle, kept in step with the run clip (same speed as the animation).
+func _footfalls(dt: float, g: Dictionary, moving: bool) -> void:
+	if not moving or g.steps == "" or _move < 0.5 or global_position.y - Steppe.height(global_position.x, global_position.z) > 0.4:
+		return
+	var cycle := _run_len if _run_len > 0.0 else 0.75
+	var before := floori(_gait * 2.0)
+	_gait += dt * _pace_scale(g) / cycle
+	if floori(_gait * 2.0) != before:
+		step_due = g.steps
 
 
 const UPPER_BONES := ["spine_02", "spine_03", "neck_01", "head", "clavicle", "upperarm", "lowerarm", "hand",
@@ -350,6 +483,7 @@ static func _anim_tree(ap: AnimationPlayer, root: Node) -> AnimationTree:
 	bt.connect_node("shot", 1, "atk")
 	bt.connect_node("output", 0, "shot")
 	var tree := AnimationTree.new()
+	tree.set_meta("run_len", ap.get_animation("run").length)
 	tree.name = "AnimationTree"
 	root.add_child(tree)
 	tree.anim_player = tree.get_path_to(ap)

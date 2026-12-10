@@ -69,15 +69,27 @@ var _fb_rating := 0
 var _fb_status := ""
 var _fb_box: TextEdit
 var _ip_box: LineEdit
+var _pass_box: LineEdit
+var lobby_tab := "rooms"             ## the room browser shows "rooms" or "friends"
+var _name_box: LineEdit
+var _face_msg := ""
+var _emblem: Texture2D
 
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	font = ThemeDB.fallback_font
+	# Barlow for text, Barlow Condensed Bold for titles and buttons (SIL Open Font License,
+	# assets/fonts/OFL.txt). Both cover Turkish; symbols they lack (✓ …) come from the engine font.
+	var body: FontFile = load("res://assets/fonts/Barlow-Medium.ttf")
+	var head: FontFile = load("res://assets/fonts/BarlowCondensed-Bold.ttf")
+	for f: FontFile in [body, head]:
+		f.fallbacks = [ThemeDB.fallback_font]
+		f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_AUTO
+	font = body
 	bold = FontVariation.new()
-	bold.base_font = font
-	bold.variation_embolden = 0.7
+	bold.base_font = head
+	bold.spacing_glyph = 1   # a little air between condensed capitals
 
 
 func _process(_dt: float) -> void:
@@ -153,6 +165,40 @@ func _draw_route_bar(r: Rect2, rt: Dictionary) -> void:
 	draw_circle(Vector2(fx, y), 10, Color(0, 0, 0, 0.6))
 	draw_circle(Vector2(fx, y), 8, cc)
 	draw_circle(Vector2(fx, y), 3.5, Color(1.0, 0.6, 0.2))
+
+
+const ARMOR_COL := Color(1.0, 0.68, 0.22)
+const SHIELD_COL := Color(0.42, 0.78, 1.0)
+const OVER_COL := Color(0.45, 1.0, 0.72)
+
+
+## One bar, as Overwatch draws it: health, then armour (orange), then shields (blue), then
+## overhealth (green) running past the end; a notch every 25 points.
+func health_bar(r: Rect2, u: Unit, health_col: Color, big: bool) -> void:
+	var full := u.total_max()
+	var span := full + u.over
+	var k := r.size.x / maxf(span, 1.0)
+	draw_rect(r.grow(1.0), Color(0, 0, 0, 0.6))
+	draw_rect(Rect2(r.position, Vector2(full * k, r.size.y)), Color(1, 1, 1, 0.08))
+	var x := r.position.x
+	# the missing part of each pool shows as a dim slot, so you see what armour or shield is gone
+	for part in [[u.hp, u.max_hp, health_col], [u.armor, u.armor_max, ARMOR_COL], [u.shield, u.shield_max, SHIELD_COL]]:
+		var have: float = part[0]
+		var cap: float = part[1]
+		if cap <= 0.0:
+			continue
+		var c: Color = part[2]
+		draw_rect(Rect2(x, r.position.y, have * k, r.size.y), c)
+		x += cap * k
+	if u.over > 0.0:
+		draw_rect(Rect2(r.position.x + full * k, r.position.y, u.over * k, r.size.y), OVER_COL)
+	# 25-point notches (every 50 on small bars, so they stay readable)
+	var step := 25.0 if big else 50.0
+	var n := step
+	while n < span - 1.0:
+		var nx := r.position.x + n * k
+		draw_line(Vector2(nx, r.position.y), Vector2(nx, r.end.y), Color(0, 0, 0, 0.55), 1.0 if not big else 1.5)
+		n += step
 
 
 func show_hurt() -> void:
@@ -231,6 +277,10 @@ func _draw() -> void:
 			_fb_box.visible = false
 		if _ip_box != null:
 			_ip_box.visible = false
+		if _pass_box != null:
+			_pass_box.visible = false
+		if _name_box != null:
+			_name_box.visible = false
 
 
 func _draw_loading() -> void:
@@ -245,6 +295,11 @@ func _draw_menu() -> void:
 	draw_rect(Rect2(0, 0, L + lw + 28.0, vh), Color(NIGHT, 0.88))
 	text(Rect2(L, T, lw, 18), Loc.t("eyebrow"), 12, GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
 	text(Rect2(L - 3, T + 14, lw, 100), "ÖTÜKEN", 84, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+	if _emblem == null:
+		_emblem = load("res://icon.svg")
+	var tw := bold.get_string_size("ÖTÜKEN", HORIZONTAL_ALIGNMENT_LEFT, -1, 84).x
+	if tw + 96.0 < lw:   # the wolf, the crescent and the warrior beside the name
+		draw_texture_rect(_emblem, Rect2(L + tw + 14.0, T + 26, 76, 76), false)
 	button(Rect2(L + lw - 104, T - 4, 104, 28), Loc.t("lang_button"), "lang", false, 12)
 	text_wrap(Rect2(L, T + 114, lw, 60), Loc.t("pitch"), 16, ASH)
 
@@ -396,9 +451,8 @@ func _draw_hud() -> void:
 			continue
 		var team_shown := (1 - v.team) if v.status("disguise") and foe else v.team
 		var g := cam.unproject_position(wp)
-		var bw := 46.0 if v.kit.id == GameData.Kit.TANK else 36.0
-		draw_rect(Rect2(g.x - bw / 2.0 - 1, g.y - 5, bw + 2, 7), Color(0, 0, 0, 0.6))
-		draw_rect(Rect2(g.x - bw / 2.0, g.y - 4, bw * v.hp_frac(), 5), GameData.TEAM_COLOR[team_shown])
+		var bw := clampf(v.total_max() / 5.0, 36.0, 64.0)
+		health_bar(Rect2(g.x - bw / 2.0, g.y - 5, bw, 6), v, GameData.TEAM_COLOR[team_shown], false)
 		if seen_through:
 			var dg := g + Vector2(0, -14)
 			draw_colored_polygon(PackedVector2Array([dg + Vector2(0, -7), dg + Vector2(6, 0), dg + Vector2(0, 7), dg + Vector2(-6, 0)]),
@@ -491,15 +545,33 @@ func _draw_hud() -> void:
 	draw_rect(pr, FELT)
 	frame(pr, LINE)
 	text(pr, "II", 20, BONE, HORIZONTAL_ALIGNMENT_CENTER, true, true)
+	if _mic_shown():
+		var vr := mic_rect()
+		var on: bool = main.voice.talking
+		draw_rect(vr, Color(0.25, 0.6, 0.3, 0.95) if on else FELT)
+		frame(vr, GOLD if main.voice.ptt_down else LINE, 2.0 if main.voice.ptt_down else 1.0)
+		_mic_icon(vr.get_center() + Vector2(0, -2), RED if main.voice.mic_failed else (BONE if on or Settings.voice_mode == "open" else ASH))
+		if not touch_mode and Settings.voice_mode == "ptt":
+			text(Rect2(vr.position + Vector2(36, 34), Vector2(14, 14)), "V", 11, GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
+		# who is talking
+		var sy := safe.position.y + 144.0
+		for id in main.voice.speaking.keys():
+			var pl: Dictionary = main.net.players.get(id, {})
+			if pl.is_empty():
+				continue
+			draw_circle(Vector2(safe.position.x + 22, sy + 9), 5.0, Color(0.45, 0.95, 0.5))
+			text(Rect2(safe.position.x + 32, sy, 200, 18), String(pl.name), 13, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+			sy += 20.0
 
 	# Player panel (bottom left, above the move stick area on phones)
 	var mr := Rect2(safe.position + Vector2(12, 74), Vector2(230, 60))
 	draw_rect(mr, FELT)
-	token(u.hero.key, mr.position + Vector2(-2, 30), 20, u.hero.color)
+	token(u.hero.key, mr.position + Vector2(-2, 30), 20, u.hero.color, 2.0, true)
 	text(Rect2(mr.position + Vector2(26, 6), Vector2(196, 20)), Loc.upper(String(u.hero.name)), 17, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
 	draw_rect(Rect2(mr.position + Vector2(10, 30), Vector2(210, 9)), Color(1, 1, 1, 0.1))
-	draw_rect(Rect2(mr.position + Vector2(10, 30), Vector2(210 * u.hp_frac(), 9)), GOLD)
-	text(Rect2(mr.position + Vector2(10, 42), Vector2(210, 16)), "%d / %d" % [ceili(u.hp), int(u.max_hp)], 11, ASH)
+	health_bar(Rect2(mr.position + Vector2(26, 29), Vector2(194, 11)), u, BONE, true)
+	var tot := u.hp + u.armor + u.shield
+	text(Rect2(mr.position + Vector2(26, 42), Vector2(194, 16)), ("%d / %d" % [ceili(tot), int(u.total_max())]) + ("  +%d" % ceili(u.over) if u.over >= 1.0 else ""), 11, ASH)
 
 	# Kill feed
 	var fy := safe.position.y + 84.0
@@ -518,10 +590,11 @@ func _draw_hud() -> void:
 				x -= w
 				text(Rect2(x, r.position.y, w + 2.0, r.size.y), part[0], 12, part[1], HORIZONTAL_ALIGNMENT_LEFT, part[2], true)
 				if part[2]:
+					var mine := String(part[0]).ends_with(Loc.t("you_lower"))
 					var hk := _key_of(String(part[0]).trim_suffix(Loc.t("you_lower")))
 					if hk != "":
 						x -= 14.0
-						token(hk, Vector2(x + 2.0, r.position.y + r.size.y * 0.5), 9, part[1], 1.5)
+						token(hk, Vector2(x + 2.0, r.position.y + r.size.y * 0.5), 9, part[1], 1.5, mine)
 						x -= 4.0
 		else:
 			text(Rect2(r.position.x + 8, r.position.y, r.size.x - 18, r.size.y), f.text, 12, BONE, HORIZONTAL_ALIGNMENT_RIGHT, false, true)
@@ -638,12 +711,15 @@ func icon(hero_key: String, slot: String) -> Texture2D:
 
 
 ## A hero's round portrait token (assets/tokens, rendered by tools/render_tokens.gd) with a ring.
-func token(hero_key: String, c: Vector2, r: float, ring: Color, ring_w := 2.0) -> void:
+## A round hero token. me: this is the local player, so show their own face photo if they chose one.
+func token(hero_key: String, c: Vector2, r: float, ring: Color, ring_w := 2.0, me := false) -> void:
 	var k := "token_" + hero_key
 	if not _icons.has(k):
 		var path := "res://assets/tokens/%s.png" % hero_key
 		_icons[k] = load(path) if ResourceLoader.exists(path) else null
 	var tex: Texture2D = _icons[k]
+	if me and Settings.face() != null:
+		tex = Settings.face()
 	draw_circle(c, r + ring_w, ring)
 	draw_circle(c, r, Color(0.1, 0.11, 0.15))
 	if tex == null:
@@ -703,7 +779,7 @@ func _draw_pause() -> void:
 	var p := Rect2((vw - 420.0) / 2.0, (vh - 362.0) / 2.0, 420, 362)
 	draw_rect(p, FELT)
 	frame(p, LINE)
-	text(Rect2(p.position + Vector2(24, 18), Vector2(p.size.x - 48, 60)), Loc.t("paused"), 52, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+	text(Rect2(p.position + Vector2(24, 18), Vector2(p.size.x - 48, 60)), Loc.t("paused"), 40, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
 	var y := p.position.y + 96.0
 	button(Rect2(p.position.x + 24, y, p.size.x - 48, 52), Loc.t("resume"), "resume", true, 20)
 	y += 62.0
@@ -750,7 +826,7 @@ func _draw_end() -> void:
 		draw_rect(Rect2(x, y + row_h - 1, w, 1), LINE)
 		draw_rect(Rect2(x, y + 4, 3, row_h - 8), GameData.TEAM_COLOR[r.team])
 		var c := GOLD if r.is_player else BONE
-		token(r.hero.key, Vector2(x + 20, y + row_h * 0.5), minf(10.0, row_h * 0.4), GameData.TEAM_COLOR[r.team], 1.5)
+		token(r.hero.key, Vector2(x + 20, y + row_h * 0.5), minf(10.0, row_h * 0.4), GameData.TEAM_COLOR[r.team], 1.5, r.is_player)
 		text(Rect2(x + 36, y, w * 0.5 - 26, row_h), r.hero.name + (Loc.t("you_lower") if r.is_player else ""), 14, c, HORIZONTAL_ALIGNMENT_LEFT, r.is_player, true)
 		text(Rect2(x + w * cols[1], y, w * 0.08, row_h), str(r.kills), 14, c, HORIZONTAL_ALIGNMENT_RIGHT, false, true)
 		text(Rect2(x + w * cols[2], y, w * 0.08, row_h), str(r.deaths), 14, c, HORIZONTAL_ALIGNMENT_RIGHT, false, true)
@@ -779,6 +855,8 @@ func _in_game() -> bool:
 func _game_region(p: Vector2) -> String:
 	if pause_rect().has_point(p):
 		return "pause"
+	if _mic_shown() and mic_rect().has_point(p):
+		return "mic"
 	if not touch_mode:
 		return ""
 	if p.distance_to(fire_centre()) < FIRE_R * 1.08:
@@ -873,6 +951,7 @@ func _on_touch(index: int, p: Vector2, pressed: bool) -> void:
 	if pressed:
 		match _game_region(p):
 			"pause": main.on_button("pause")
+			"mic": main.voice.ptt_down = not main.voice.ptt_down   # phones: tap to talk, tap to stop
 			"fire":
 				_fire_id = index
 				_fire_last = p
@@ -996,6 +1075,10 @@ func _draw_panel() -> void:
 		_fb_box.visible = false
 	if _ip_box != null and (panel != "lobby" or main.net.active()):
 		_ip_box.visible = false
+	if _pass_box != null and (panel != "lobby" or main.net.active()):
+		_pass_box.visible = false
+	if _name_box != null and panel != "settings":
+		_name_box.visible = false
 
 
 ## A row: label on the left, a set of choice buttons on the right.
@@ -1020,6 +1103,30 @@ func lobby_ip() -> String:
 	return _ip_box.text if _ip_box != null else ""
 
 
+func lobby_pass() -> String:
+	if _pass_box == null or _pass_box.text == "":
+		return OS.get_environment("OTUKEN_PASS")   # tests
+	return _pass_box.text
+
+
+func mic_rect() -> Rect2:
+	return Rect2(safe.position + Vector2(72, 10), Vector2(52, 52))
+
+
+func _mic_shown() -> bool:
+	return main.net.active() and Settings.voice_mode != "off"
+
+
+## A small microphone drawn with shapes (the font has no icon for it).
+func _mic_icon(c: Vector2, col: Color) -> void:
+	draw_rect(Rect2(c + Vector2(-5, -13), Vector2(10, 16)), col)
+	draw_circle(c + Vector2(0, -13), 5.0, col)
+	draw_circle(c + Vector2(0, 3), 5.0, col)
+	draw_arc(c + Vector2(0, 1), 9.0, 0.15, PI - 0.15, 12, col, 2.0)
+	draw_line(c + Vector2(0, 10), c + Vector2(0, 15), col, 2.0)
+	draw_line(c + Vector2(-5, 15), c + Vector2(5, 15), col, 2.0)
+
+
 ## Player matches: rooms on the local network, or a room by address; then the room itself.
 func _draw_lobby() -> void:
 	var net: Net = main.net
@@ -1033,24 +1140,60 @@ func _draw_lobby() -> void:
 	if not net.active():
 		text(Rect2(x, y, w, 40), Loc.t("vs_players"), 30, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
 		text(Rect2(x, y + 42, w, 18), Loc.t("net_you") % net.my_name, 13, ASH)
-		y += 72.0
-		text(Rect2(x, y, w, 18), Loc.t("net_rooms"), 12, GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
-		y += 24.0
-		if net.rooms.is_empty():
-			text_wrap(Rect2(x, y, w, 60), Loc.t("net_searching"), 14, ASH)
-			y += 60.0
-		for ip in net.rooms.keys().slice(0, 4):
-			var rm: Dictionary = net.rooms[ip]
-			var r := Rect2(x, y, w, 48)
-			draw_rect(r, FELT2)
-			text(Rect2(x + 14, y + 4, w * 0.6, 22), String(rm.get("name", "?")), 17, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
-			var mp := Maps.get_map(String(rm.get("map", "")))
-			text(Rect2(x + 14, y + 26, w * 0.6, 18), "%s · %s · %d/%d" % [Maps.txt(mp, "mode_name"), Maps.txt(mp, "name"), int(rm.get("n", 0)), Net.MAX_PLAYERS], 12, ASH)
-			button(Rect2(r.end.x - 130, y + 6, 120, 36), Loc.t("net_join"), "lob:join:" + String(ip), true, 15)
-			y += 56.0
-		y = maxf(y, p.position.y + 330.0)
-		button(Rect2(x, y, w, 52), Loc.t("net_host"), "lob:host", true, 20)
-		y += 70.0
+		text(Rect2(x + w * 0.5, y + 10, w * 0.5, 18), Loc.t("net_pf_" + Net.platform()), 13, GOLD, HORIZONTAL_ALIGNMENT_RIGHT, true)
+		y += 66.0
+		var tw := 220.0
+		button(Rect2(x, y, tw, 34), Loc.t("net_rooms"), "lob:tab:rooms", false, 13, lobby_tab == "rooms")
+		button(Rect2(x + tw + 8, y, tw, 34), Loc.t("net_friends") % Settings.friends.size(), "lob:tab:friends", false, 13, lobby_tab == "friends")
+		if Settings.group_leader != "":
+			button(Rect2(x + w - 150, y, 150, 34), Loc.t("net_ungroup"), "lob:ungroup", false, 12)
+		y += 44.0
+		if lobby_tab == "friends":
+			y = _draw_friends(net, x, y, w)
+		else:
+			if net.rooms.is_empty():
+				text_wrap(Rect2(x, y, w, 60), Loc.t("net_searching"), 14, ASH)
+				y += 60.0
+			for ip in net.rooms.keys().slice(0, 3):
+				var rm: Dictionary = net.rooms[ip]
+				var r := Rect2(x, y, w, 48)
+				draw_rect(r, FELT2)
+				var ids: Array = rm.get("ids", [])
+				var mark := ""
+				if Settings.group_leader != "" and Settings.group_leader in ids:
+					mark = Loc.t("net_group_here")
+				else:
+					for uid in ids:
+						if Settings.friends.has(uid):
+							mark = Loc.t("net_friend_here") % String(Settings.friends[uid])
+							break
+				if mark != "":
+					frame(r, GOLD, 2.0)
+				text(Rect2(x + 14, y + 4, w * 0.6, 22), String(rm.get("name", "?")), 17, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+				var mp := Maps.get_map(String(rm.get("map", "")))
+				var info := "%s · %s · %d/%d" % [Maps.txt(mp, "mode_name"), Maps.txt(mp, "name"), int(rm.get("n", 0)), Net.MAX_PLAYERS]
+				text(Rect2(x + 14, y + 26, w * 0.66, 18), info + ("  · " + mark if mark != "" else ""), 12, GOLD if mark != "" else ASH)
+				if rm.get("lock", false):
+					text(Rect2(r.end.x - 250, y + 6, 110, 36), Loc.t("net_locked"), 12, GOLD, HORIZONTAL_ALIGNMENT_RIGHT, true, true)
+				button(Rect2(r.end.x - 130, y + 6, 120, 36), Loc.t("net_join"), "lob:join:" + String(ip), true, 15)
+				y += 56.0
+		y = maxf(y, p.position.y + 300.0)
+		# the room password: set it when hosting, type it when joining a locked room
+		text(Rect2(x, y, w, 18), Loc.t("net_pass"), 12, GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
+		y += 22.0
+		if _pass_box == null:
+			_pass_box = LineEdit.new()
+			_pass_box.add_theme_font_override("font", font)
+			_pass_box.add_theme_font_size_override("font_size", 16)
+			_pass_box.placeholder_text = Loc.t("net_pass_hint")
+			_pass_box.secret = true
+			_pass_box.max_length = 24
+			add_child(_pass_box)
+		_pass_box.visible = true
+		_pass_box.position = Vector2(x, y)
+		_pass_box.size = Vector2(w * 0.42, 48)
+		button(Rect2(x + w * 0.42 + 10, y, w * 0.58 - 10, 48), Loc.t("net_host_locked") if lobby_pass().strip_edges() != "" else Loc.t("net_host"), "lob:host", true, 18)
+		y += 62.0
 		text(Rect2(x, y, w, 18), Loc.t("net_by_address"), 12, GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
 		y += 22.0
 		if _ip_box == null:
@@ -1063,7 +1206,7 @@ func _draw_lobby() -> void:
 		_ip_box.position = Vector2(x, y)
 		_ip_box.size = Vector2(w - 190, 44)
 		button(Rect2(x + w - 180, y, 180, 44), Loc.t("net_join"), "lob:join_ip", false, 15)
-		y += 54.0
+		y += 52.0
 		if net_msg_text() != "":
 			text(Rect2(x, y, w, 20), net_msg_text(), 13, RED)
 		button(Rect2(x, p.end.y - 60, w, 44), Loc.t("close"), "lob:close", false, 16)
@@ -1074,7 +1217,7 @@ func _draw_lobby() -> void:
 		return
 	# the room
 	text(Rect2(x, y, w * 0.7, 36), net.room_name, 26, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
-	text(Rect2(x + w * 0.6, y + 6, w * 0.4, 18), Loc.t("net_host_badge") if net.is_host() else Loc.t("net_joined"), 12, GOLD, HORIZONTAL_ALIGNMENT_RIGHT, true)
+	text(Rect2(x + w * 0.5, y + 6, w * 0.5, 18), (Loc.t("net_host_badge") if net.is_host() else Loc.t("net_joined")) + " · " + Loc.t("net_pf_" + Net.platform()) + ("  · " + Loc.t("net_locked") if net.locked else ""), 12, GOLD, HORIZONTAL_ALIGNMENT_RIGHT, true)
 	y += 42.0
 	var mw := (w - 16.0) / 3.0
 	for i in Maps.LIST.size():
@@ -1091,6 +1234,7 @@ func _draw_lobby() -> void:
 	y += 56.0
 	# two teams, five seats each; empty seats are bots
 	var cw := (w - 16.0) / 2.0
+	var mates := net.group_mates(net.my_id())
 	for t in 2:
 		var cx := x + t * (cw + 16.0)
 		text(Rect2(cx, y, cw, 18), Loc.upper(GameData.team_name(t)), 12, GameData.TEAM_COLOR[t], HORIZONTAL_ALIGNMENT_LEFT, true)
@@ -1101,14 +1245,29 @@ func _draw_lobby() -> void:
 			if int(pl.team) != t:
 				continue
 			var r := Rect2(cx, ry, cw, 38)
-			draw_rect(r, FELT2 if int(id) == net.my_id() else Color(0.12, 0.16, 0.26, 0.6))
-			token(String(pl.hero), Vector2(cx + 20, ry + 19), 14, GameData.TEAM_COLOR[t], 1.5)
-			text(Rect2(cx + 42, ry + 2, cw - 90, 20), String(pl.name), 14, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+			var mine := int(id) == net.my_id()
+			draw_rect(r, FELT2 if mine else Color(0.12, 0.16, 0.26, 0.6))
+			if int(id) in mates:   # your group: a gold edge
+				draw_rect(Rect2(cx, ry, 4, 38), GOLD)
+			if main.voice.is_speaking(int(id)):
+				frame(r, Color(0.45, 0.95, 0.5), 2.0)
+			token(String(pl.hero), Vector2(cx + 20, ry + 19), 14, GameData.TEAM_COLOR[t], 1.5, mine)
+			var nw := cw - 90.0 - (0.0 if mine else 126.0)
+			var uid := String(pl.get("uid", ""))
+			text(Rect2(cx + 42, ry + 2, nw, 20), String(pl.name) + (" *" if Net.is_friend(uid) else ""), 14, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
 			var hn := ""
 			for h in GameData.HEROES:
 				if h.key == pl.hero:
 					hn = h.name
-			text(Rect2(cx + 42, ry + 20, cw - 90, 16), hn, 11, ASH)
+			text(Rect2(cx + 42, ry + 20, nw, 16), hn, 11, ASH)
+			if not mine:   # ask into your group, add as a friend, mute their voice
+				var bx := r.end.x - 60.0 - 126.0
+				if not int(id) in mates:
+					button(Rect2(bx, ry + 6, 40, 26), Loc.t("net_b_group"), "lob:group:%d" % id, false, 10)
+				if not Net.is_friend(uid):
+					button(Rect2(bx + 42, ry + 6, 40, 26), Loc.t("net_b_friend"), "lob:friend:%d" % id, false, 10)
+				var mt: bool = main.voice.muted.get(int(id), false)
+				button(Rect2(bx + 84, ry + 6, 40, 26), Loc.t("net_b_unmute") if mt else Loc.t("net_b_mute"), "lob:mute:%d" % id, false, 10, mt)
 			text(Rect2(r.end.x - 60, ry, 52, 38), "✓" if pl.ready else "…", 18, GOLD if pl.ready else ASH, HORIZONTAL_ALIGNMENT_RIGHT, true, true)
 			ry += 42.0
 			seats += 1
@@ -1133,6 +1292,48 @@ func _draw_lobby() -> void:
 		var c := Vector2(x + 150 + i * 50.0, y + 18)
 		token(h.key, c, 19, GOLD if String(me.get("hero", "")) == h.key else LINE, 2.5 if String(me.get("hero", "")) == h.key else 1.5)
 		hit(Rect2(c - Vector2(22, 22), Vector2(44, 44)), "hero:" + h.key)
+	if not mates.is_empty():
+		button(Rect2(x + w - 130, y, 130, 36), Loc.t("net_ungroup"), "lob:ungroup", false, 12)
+	if net_msg_text() != "":
+		text(Rect2(x, p.end.y + 6, w, 20), net_msg_text(), 13, GOLD)
+	_draw_notes(x, p.position.y - 8.0, w)
+
+
+## Group and friend requests waiting for an answer, above the room panel.
+func _draw_notes(x: float, bottom: float, w: float) -> void:
+	var y := bottom
+	for i in range(main.notes.size() - 1, -1, -1):
+		var n: Dictionary = main.notes[i]
+		y -= 52.0
+		var r := Rect2(x, y, w, 46)
+		draw_rect(r, Color(FELT2, 0.98))
+		frame(r, GOLD, 2.0)
+		var msg := Loc.t("net_ask_group") if n.kind == "group" else Loc.t("net_ask_friend")
+		text(Rect2(x + 14, y, w - 260, 46), msg % String(n.name), 15, BONE, HORIZONTAL_ALIGNMENT_LEFT, true, true)
+		button(Rect2(r.end.x - 236, y + 6, 110, 34), Loc.t("net_yes"), "lob:yes:%d" % i, true, 14)
+		button(Rect2(r.end.x - 118, y + 6, 110, 34), Loc.t("net_no"), "lob:no:%d" % i, false, 14)
+
+
+## Friends, kept on this device. One shows as in a room when that room is on your network.
+func _draw_friends(net: Net, x: float, y: float, w: float) -> float:
+	if Settings.friends.is_empty():
+		text_wrap(Rect2(x, y, w, 60), Loc.t("net_no_friends"), 14, ASH)
+		return y + 70.0
+	for uid in Settings.friends.keys().slice(0, 3):
+		var r := Rect2(x, y, w, 44)
+		draw_rect(r, FELT2)
+		text(Rect2(x + 14, y, w * 0.4, 44), String(Settings.friends[uid]), 16, BONE, HORIZONTAL_ALIGNMENT_LEFT, true, true)
+		var ip := net.room_with(String(uid))
+		if ip != "":
+			text(Rect2(x + w * 0.4, y, w * 0.3, 44), Loc.t("net_in_room") % String(net.rooms[ip].get("name", "")), 12, GOLD, HORIZONTAL_ALIGNMENT_LEFT, false, true)
+			button(Rect2(r.end.x - 232, y + 5, 110, 34), Loc.t("net_join"), "lob:join:" + ip, true, 14)
+		else:
+			text(Rect2(x + w * 0.4, y, w * 0.3, 44), Loc.t("net_not_seen"), 12, ASH, HORIZONTAL_ALIGNMENT_LEFT, false, true)
+		button(Rect2(r.end.x - 116, y + 5, 106, 34), Loc.t("net_unfriend"), "lob:unfriend:" + String(uid), false, 12)
+		y += 50.0
+	if Settings.friends.size() > 3:
+		text(Rect2(x, y, w, 18), "+%d" % (Settings.friends.size() - 3), 12, ASH)
+	return y
 
 
 func net_msg_text() -> String:
@@ -1140,13 +1341,40 @@ func net_msg_text() -> String:
 
 
 func _draw_settings() -> void:
-	var p := _panel_rect(620, 660)
-	draw_rect(p, FELT)
+	var p := _panel_rect(620, 760)
+	draw_rect(p, Color(FELT, 1.0))
 	frame(p, LINE)
 	hit(p, "panel:none")
 	text(Rect2(p.position.x + 24, p.position.y + 16, p.size.x - 48, 40), Loc.t("settings"), 30, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
-	var step := minf(52.0, (p.size.y - 150.0) / 9.0)
+	var step := minf(52.0, (p.size.y - 150.0) / 13.0)
 	var y := p.position.y + 70.0
+	# the name other players see
+	text(Rect2(p.position.x + 24, y, p.size.x * 0.4, 40), Loc.t("set_name"), 15, BONE, HORIZONTAL_ALIGNMENT_LEFT, true, true)
+	if _name_box == null:
+		_name_box = LineEdit.new()
+		_name_box.max_length = 16
+		_name_box.add_theme_font_override("font", bold)
+		_name_box.add_theme_font_size_override("font_size", 16)
+		_name_box.text = Settings.player_name
+		_name_box.text_changed.connect(func(t: String) -> void:
+			var clean := t.strip_edges()
+			if clean != "":
+				Settings.player_name = clean
+				main.net.my_name = clean
+				Settings.save())
+		add_child(_name_box)
+	_name_box.visible = true
+	_name_box.position = Vector2(p.position.x + p.size.x * 0.42, y)
+	_name_box.size = Vector2(p.end.x - 24.0 - (p.position.x + p.size.x * 0.42), 40)
+	y += step
+	# appearance: your own face photo as your portrait (only on this device)
+	text(Rect2(p.position.x + 24, y, p.size.x * 0.4, 40), Loc.t("set_face"), 15, BONE, HORIZONTAL_ALIGNMENT_LEFT, true, true)
+	var fx0 := p.position.x + p.size.x * 0.42
+	token(main.chosen.key, Vector2(fx0 + 20, y + 20), 18, GOLD, 2.0, true)
+	var bw := (p.end.x - 24.0 - (fx0 + 48.0) - 8.0) / 2.0
+	button(Rect2(fx0 + 48, y, bw, 40), Loc.t("face_pick"), "set:face:pick", false, 13)
+	button(Rect2(fx0 + 56 + bw, y, bw, 40), Loc.t("face_off"), "set:face:off", false, 13, false)
+	y += step
 	_choice_row(p, y, Loc.t("set_view"), [Loc.t("view_tps"), Loc.t("view_fps")], ["set:view:tps", "set:view:fps"], 0 if Settings.third_person else 1)
 	y += step
 	_step_row(p, y, Loc.t("set_sens"), "%.1f×" % Settings.sensitivity, "set:sens")
@@ -1154,6 +1382,10 @@ func _draw_settings() -> void:
 	_choice_row(p, y, Loc.t("set_invert"), [Loc.t("off"), Loc.t("on")], ["set:inv:0", "set:inv:1"], 1 if Settings.invert_y else 0)
 	y += step
 	_step_row(p, y, Loc.t("set_volume"), Loc.pct(roundi(Settings.volume * 100.0)), "set:vol")
+	y += step
+	_choice_row(p, y, Loc.t("set_voice"), [Loc.t("off"), Loc.t("voice_ptt"), Loc.t("voice_open")], ["set:voice:off", "set:voice:ptt", "set:voice:open"], ["off", "ptt", "open"].find(Settings.voice_mode))
+	y += step
+	_step_row(p, y, Loc.t("set_voice_vol"), Loc.pct(roundi(Settings.voice_volume * 100.0)), "set:vvol")
 	y += step
 	_choice_row(p, y, Loc.t("set_quality"), [Loc.t("q_low"), Loc.t("q_med"), Loc.t("q_high")], ["set:q:0", "set:q:1", "set:q:2"], Settings.quality)
 	y += step
@@ -1164,6 +1396,8 @@ func _draw_settings() -> void:
 	_choice_row(p, y, Loc.t("set_fps"), [Loc.t("off"), Loc.t("on")], ["set:fps:0", "set:fps:1"], 1 if Settings.show_fps else 0)
 	y += step
 	_choice_row(p, y, Loc.t("set_lang"), ["Türkçe", "English"], ["set:lang:tr", "set:lang:en"], 0 if Loc.lang == "tr" else 1)
+	var note := _face_msg if _face_msg != "" else (Loc.t("voice_no_mic") if main.voice.mic_failed else Loc.t("face_note"))
+	text(Rect2(p.position.x + 24, p.end.y - 92, p.size.x - 48, 20), note, 12, RED if note != Loc.t("face_note") else ASH)
 	button(Rect2(p.position.x + 24, p.end.y - 64, p.size.x - 48, 48), Loc.t("close"), "panel:close", true, 18)
 
 
@@ -1251,12 +1485,22 @@ func on_panel_button(id: String) -> void:
 				"inv": Settings.invert_y = parts[2] == "1"
 				"vol": Settings.volume = clampf(snappedf(Settings.volume + (0.1 if parts[2] == "+" else -0.1), 0.1), 0.0, 1.0)
 				"q": Settings.quality = int(parts[2])
+				"voice":
+					Settings.voice_mode = parts[2]
+					main.voice.mic_failed = false   # try the microphone again
+				"vvol": Settings.voice_volume = clampf(snappedf(Settings.voice_volume + (0.1 if parts[2] == "+" else -0.1), 0.1), 0.0, 1.5)
 				"fps": Settings.show_fps = parts[2] == "1"
 				"dmg": Settings.damage_numbers = parts[2] == "1"
 				"vib":
 					Settings.vibration = parts[2] == "1"
 					Settings.buzz(40)
 				"lang": Loc.set_lang(parts[2])
+				"face":
+					_face_msg = ""
+					if parts[2] == "pick":
+						_pick_face()
+					else:
+						Settings.clear_face()
 			Settings.save()
 			main.apply_settings()
 		"fb":
@@ -1264,6 +1508,23 @@ func on_panel_button(id: String) -> void:
 				"kind": _fb_kind = parts[2]
 				"rate": _fb_rating = int(parts[2])
 				"send": _send_feedback()
+
+
+## Opens the system picture picker (the gallery on phones). Take a selfie with the camera app
+## first, then pick it here.
+func _pick_face() -> void:
+	var dlg := FileDialog.new()
+	dlg.use_native_dialog = true
+	dlg.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+	dlg.access = FileDialog.ACCESS_FILESYSTEM
+	dlg.filters = PackedStringArray(["*.jpg, *.jpeg, *.png, *.webp ; " + Loc.t("face_images")])
+	dlg.title = Loc.t("face_pick")
+	dlg.file_selected.connect(func(path: String) -> void:
+		_face_msg = "" if Settings.set_face_from(path) else Loc.t("face_bad")
+		dlg.queue_free())
+	dlg.canceled.connect(dlg.queue_free)
+	add_child(dlg)
+	dlg.popup_centered_ratio(0.8)
 
 
 func _send_feedback() -> void:

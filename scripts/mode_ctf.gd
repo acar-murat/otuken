@@ -4,7 +4,7 @@ extends RefCounted
 ## stands at its base. Touch the enemy tuğ to seize it, carry it to your own tuğ while yours is at
 ## home: that wins the round. A dropped tuğ goes home when its own side touches it, or after 12 s.
 
-const ROUND_TIME := 150.0
+const ROUND_TIME := 180.0
 const ROUNDS_TO_WIN := 2
 const MAX_ROUNDS := 5
 const TOUCH := 1.5            ## metres: pick up, return or score

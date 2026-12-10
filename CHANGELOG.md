@@ -2,6 +2,50 @@
 
 Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. While the major version is 0 the game is in early development and anything may change between minor versions.
 
+## 0.4.0 (2026-12-10)
+
+Friends, groups and voice chat, locked rooms, bigger maps with real cover, a new logo and new fonts.
+
+- Voice chat in player matches. In a match a voice carries about 30 m and comes from where the speaker stands, so enemies nearby can hear you too; your group always hears you wherever they are. In the room everyone hears everyone. Push to talk (hold V on a computer, tap the mic button on a phone) or open mic, a voice volume setting, and a mute button for each player. Nothing is recorded.
+- Friends: press FRIEND next to a player in a room. They are asked whether to add you back. Your friends list shows which room on your network a friend is in, with a button to join them.
+- Groups: press GROUP next to a player to invite them. A group sits on the same team, changes sides together, always hears each other, and a room with your group in it is marked in the room list.
+- Rooms can have a password. Locked rooms are marked in the list; a wrong or missing password is turned away with a clear message.
+- A new logo: a howling grey wolf and a Göktürk warrior with a tuğ on the Ötüken ridge, under the white crescent and star on Turkish red. It is the app icon and sits beside the title in the menu.
+- New fonts: Barlow for text and Barlow Condensed for titles and buttons (SIL Open Font License), sharper and easier to read on phones.
+- Phones play with phones and computers with computers: a room only lists and admits players of its own kind, and says why when it turns someone away.
+- The battlefields are 1.6 times larger (about 77 by 45 m), with longer round and cart timers to match.
+- More cover with more than one angle: walled yards at each camp with two exits, low stone walls around the objectives that can be shot over, tall ruined walls on the flanks, and a walled gate on the cart road.
+- Healing spots on every map: a small skin of kımız (+75, back in 12 s) and a big bronze cauldron of broth (+250, back in 25 s). Bots that are hurt go for them.
+- The kağnı is solid cover now. Its lantern and ring show what it is doing (moving, contested, rolling back), the oxen walk, nod and swish their tails, the cart rocks on the road, and it carries a tuğ, a shaman's drum and water skins.
+- Each hero moves in their own way: Tepegöz takes long, slow, heavy strides, Asena short quick ones, Albastı drifts above the ground. Heroes lean into turns and sudden starts, and other heroes turn smoothly.
+- Footsteps: light, medium, heavy and armoured steps, heard in 3D. Enemies are louder than allies, your own steps quietest; Albastı makes none.
+- Your own portrait: pick a photo of your face in Settings and it becomes your portrait in the HUD, the lobby, the kill feed and the end screen. It stays on your device; other players see your hero.
+- Smoother ability effects: shockwaves race out and break apart instead of fading evenly, domes and beams grow in with a little overshoot, sword swings sweep across with a bright leading edge, and glows are softer so fights stay readable.
+
+## 0.3.0 (2026-12-10)
+
+Maps and modes, player matches, and much clearer combat.
+
+- Three battlefields, each with its own mode:
+  - Kut Ağacı on Ötüken: hold the Kut Tree.
+  - Tuğ Kapma on the Orkhon steles: seize the enemy tuğ and bring it home, best of three rounds.
+  - Göç in Ergenekon: escort the ox cart carrying the smith's fire to the pass in the iron mountain. A guide line on the ground, checkpoints that add time, roll-back, overtime and a progress bar.
+- Player matches: rooms on the same Wi-Fi network, or join by address. Two sides of five; bots take empty seats. Ready up, the host picks the map and starts.
+- The main menu offers vs bots or a player match.
+- Hits are easy to read: a crosshair marker (white for a body hit, gold for a headshot, red with a ring for a kill), hit and headshot sounds, a flash on the enemy, damage numbers over their heads, and vibration on phones.
+- Settings: your name, third person (default) or first person, look speed, invert look, volume, graphics quality, damage numbers, vibration, FPS counter, language.
+- A feedback form, and a story page for every hero with tips on how to play them.
+- Portrait tokens beside hero names in the menu, the kill feed and the scoreboard.
+- A new app icon.
+
+## 0.2.0 (2026-12-08)
+
+The game moves to the Godot engine and becomes a first-person 5v5 shooter.
+
+- Godot 4.7 with Jolt physics, destructible voxel ground, Terrain3D scenery, Effekseer effects and Recast navigation.
+- 5v5 matches with realistic heroes, first-person hands and weapons, a kill feed and real sound effects.
+- Ability buttons show icons instead of text.
+
 ## 0.1.0 (2026-11-24)
 
 First playable version.

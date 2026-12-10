@@ -320,6 +320,7 @@ static func ult(m: Match, u: Unit) -> void:
 			u.give("lament_src", 8.0)
 			for a in _allies_in(m, u, u.pos2(), 12.0):
 				a.give("lament", 8.0)
+				a.over = maxf(a.over, 75.0)   # the lament steels them: overhealth
 				m.vfx.aura(a, Color(1.0, 0.45, 0.2), 8.0, 0.55, 10)
 			m.vfx.shockwave(u.global_position, 12.0, GOLD, 0.8, 0.06)
 			m.vfx.glow(u.chest(), GOLD, 3.0, 0.5)

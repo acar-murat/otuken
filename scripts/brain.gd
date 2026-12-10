@@ -69,7 +69,11 @@ static func think(m: Match, u: Unit, dt: float) -> Dictionary:
 	var goal := Vector2(INF, INF)
 	var pref := PREF[k]
 
-	if hp_r < 0.28 and k != GameData.Kit.TANK and u.pos2().distance_to(Steppe.SPAWN[u.team]) > 2.0 * M:
+	# Hurt: a healing kit if one is near (or badly hurt and nothing better), else back to camp.
+	var kit := m.kits.nearest(u.pos2()) if m.kits != null and hp_r < 0.5 else Vector2(INF, INF)
+	if kit.x != INF and (u.pos2().distance_to(kit) < 9.0 or (hp_r < 0.28 and u.pos2().distance_to(kit) < u.pos2().distance_to(Steppe.SPAWN[u.team]))):
+		goal = kit
+	elif hp_r < 0.28 and k != GameData.Kit.TANK and u.pos2().distance_to(Steppe.SPAWN[u.team]) > 2.0 * M:
 		goal = Steppe.SPAWN[u.team]
 	elif t != null:
 		var dir := (t.pos2() - u.pos2()) / maxf(dist, 0.001)

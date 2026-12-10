@@ -11,6 +11,23 @@ var muted := false
 var _clips := {}
 var _players: Array[AudioStreamPlayer] = []
 var _next := 0
+var _players3d: Array[AudioStreamPlayer3D] = []
+var _next3d := 0
+var _last_step := {}           ## kind -> last variant played, so the same one never plays twice in a row
+
+## Footsteps: thump (Hz, level), grass/dirt noise (level, brightness 0..1), length (s), metal jingle
+## level, low "weight" layer level (heard on phone speakers, which cannot play deep bass).
+const STEPS := {
+	light = [130.0, 0.12, 0.34, 0.45, 0.08, 0.0, 0.0],
+	medium = [95.0, 0.3, 0.3, 0.3, 0.11, 0.0, 0.05],
+	armored = [90.0, 0.3, 0.28, 0.3, 0.12, 0.09, 0.05],
+	heavy = [52.0, 0.75, 0.24, 0.14, 0.24, 0.0, 0.3],
+}
+const STEP_VARIANTS := 5
+## How loud and how far: [dB, audible metres]. Enemies are loud (you need to hear them coming);
+## allies and your own steps sit back so they do not mask them.
+const STEP_MIX := { light = [-9.0, 18.0], medium = [-8.0, 22.0], armored = [-7.0, 24.0], heavy = [-4.0, 30.0] }
+const STEP_REL_DB := [-10.0, -7.0, 0.0]   ## self, ally, enemy
 
 const DIR := "res://assets/sounds/"
 ## Clip name -> [volume in dB, pitch spread]. Clips not listed play at 0 dB with no spread.
@@ -49,6 +66,17 @@ func _ready() -> void:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
 		_players.append(p)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2207
+	for kind in STEPS:
+		for v in STEP_VARIANTS:
+			_make_step("step_%s_%d" % [kind, v], STEPS[kind], rng)
+	for i in 14:
+		var p3 := AudioStreamPlayer3D.new()
+		p3.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
+		p3.unit_size = 4.0
+		add_child(p3)
+		_players3d.append(p3)
 
 
 func _make(clip_name: String, f0: float, f1: float, dur: float, wave: Wave, vol: float) -> void:
@@ -75,6 +103,63 @@ func _make(clip_name: String, f0: float, f1: float, dur: float, wave: Wave, vol:
 	s.stereo = false
 	s.data = data
 	_clips[clip_name] = s
+
+
+## One footfall: a low thump, a heel-then-toe burst of grass and dirt noise, and for some heroes a
+## jingle of armour or a deeper weight layer. Every variant differs a little in pitch and timing.
+func _make_step(clip_name: String, k: Array, rng: RandomNumberGenerator) -> void:
+	var f: float = k[0] * rng.randf_range(0.9, 1.1)
+	var dur: float = k[4] * rng.randf_range(0.9, 1.15)
+	var n := int(RATE * (dur + 0.06))
+	var toe := rng.randf_range(0.018, 0.03)
+	var bright: float = k[3] * rng.randf_range(0.85, 1.15)
+	var data := PackedByteArray()
+	data.resize(n * 2)
+	var lp := 0.0
+	var ph := 0.0
+	var bells := [rng.randf_range(2700, 3000), rng.randf_range(3500, 3900), rng.randf_range(4300, 4700)]
+	for i in n:
+		var t := float(i) / RATE
+		var att := minf(1.0, t / 0.002)
+		ph += f * (1.0 - 0.35 * minf(1.0, t / dur)) / RATE
+		var thump: float = sin(ph * TAU) * exp(-t / (dur * 0.3)) * k[1]
+		lp += bright * (rng.randf_range(-1.0, 1.0) - lp)
+		var heel := exp(-t / (dur * 0.22))
+		var toe_env := exp(-maxf(0.0, t - toe) / (dur * 0.3)) * (1.0 if t >= toe else 0.0) * 0.7
+		var grit: float = lp * (heel + toe_env) * k[2] * 2.2
+		var jingle := 0.0
+		if k[5] > 0.0 and t > 0.008:
+			for b in bells:
+				jingle += sin(t * float(b) * TAU) * exp(-(t - 0.008) / 0.07)
+			jingle *= k[5] / 3.0
+		var weight: float = sin(t * 150.0 * TAU) * exp(-t / (dur * 0.25)) * k[6]
+		var x := (thump + grit + jingle + weight) * att
+		data.encode_s16(i * 2, int(clampf(x, -1.0, 1.0) * 32767.0))
+	var st := AudioStreamWAV.new()
+	st.format = AudioStreamWAV.FORMAT_16_BITS
+	st.mix_rate = RATE
+	st.stereo = false
+	st.data = data
+	_clips[clip_name] = st
+
+
+## A footstep at a place in the world. rel: 0 your own, 1 an ally's, 2 an enemy's.
+func step(kind: String, at: Vector3, rel: int) -> void:
+	if muted or not STEPS.has(kind):
+		return
+	var v := randi() % STEP_VARIANTS
+	if v == int(_last_step.get(kind, -1)):
+		v = (v + 1) % STEP_VARIANTS
+	_last_step[kind] = v
+	var p := _players3d[_next3d]
+	_next3d = (_next3d + 1) % _players3d.size()
+	var mix: Array = STEP_MIX[kind]
+	p.stream = _clips["step_%s_%d" % [kind, v]]
+	p.volume_db = float(mix[0]) + STEP_REL_DB[clampi(rel, 0, 2)]
+	p.max_distance = mix[1]
+	p.pitch_scale = randf_range(0.94, 1.06)
+	p.global_position = at
+	p.play()
 
 
 ## Two clips laid over each other (the shorter one at the start).

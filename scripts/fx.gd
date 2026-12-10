@@ -1,5 +1,16 @@
 class_name Fx
 extends Node3D
+
+## Network play: on the host every effect call is recorded (name and arguments) and sent to the
+## other players, who replay it with replay().
+var recording := false
+var rec: Array = []
+
+
+func replay(calls: Array) -> void:
+	for c: Array in calls:
+		if has_method(c[0]):
+			callv(c[0], c.slice(1))
 ## Visual effects. Effekseer effects play when a matching res://effects/<name>.efkefc exists;
 ## otherwise (and on platforms without the Effekseer extension) Godot particles and rings stand in.
 
@@ -30,6 +41,8 @@ func _ready() -> void:
 
 ## Plays an Effekseer effect by name if its file exists. Returns false when the caller should fall back.
 func effect(effect_name: String, at: Vector3, scale_mul := 1.0) -> bool:
+	if recording:
+		rec.append(["effect", effect_name, at, scale_mul])
 	if not effekseer_ok:
 		return false
 	if not _effects.has(effect_name):
@@ -49,10 +62,14 @@ func effect(effect_name: String, at: Vector3, scale_mul := 1.0) -> bool:
 
 
 func ring(p: Vector2, r0: float, r1: float, life: float, col: Color, width := 0.14) -> void:
+	if recording:
+		rec.append(["ring", p, r0, r1, life, col, width])
 	_add_shape({ kind = "ring", p = p, r0 = r0, r1 = r1, life = life, max = life, col = col, w = width })
 
 
 func swing(p: Vector2, ang: float, arc: float, radius: float, life: float, col: Color) -> void:
+	if recording:
+		rec.append(["swing", p, ang, arc, radius, life, col])
 	_add_shape({ kind = "arc", p = p, ang = ang, arc = arc, r0 = radius * 0.65, r1 = radius, life = life, max = life, col = col, w = 0.0 })
 
 
@@ -70,6 +87,8 @@ func _add_shape(s: Dictionary) -> void:
 
 
 func burst(at: Vector3, col: Color, n: int, speed: float) -> void:
+	if recording:
+		rec.append(["burst", at, col, n, speed])
 	var p := CPUParticles3D.new()
 	p.mesh = _bit_mesh
 	p.amount = maxi(1, n)
@@ -92,10 +111,16 @@ func burst(at: Vector3, col: Color, n: int, speed: float) -> void:
 
 ## Earth thrown up by a crater.
 func dirt(at: Vector3, radius: float) -> void:
+	if recording:
+		rec.append(["dirt", at, radius])
+	var was := recording
+	recording = false
 	if effect("crater", at, radius / 3.0):
+		recording = was
 		return
 	burst(at + Vector3(0, 0.3, 0), Color(0.38, 0.27, 0.17), int(14 * radius), 6.0 + radius)
 	ring(Vector2(at.x, at.z), radius * 0.4, radius * 1.4, 0.6, Color(0.6, 0.5, 0.35, 0.8), 0.3)
+	recording = was
 
 
 func text(at: Vector3, s: String, col: Color) -> void:
@@ -123,14 +148,15 @@ func tick(dt: float) -> void:
 func _draw_shape(s: Dictionary) -> void:
 	var k: float = 1.0 - s.life / s.max
 	var c: Color = s.col
-	c.a *= 1.0 - k
+	c = c.lerp(Color(1, 1, 1, c.a), pow(1.0 - k, 4.0) * 0.5)   # white-hot at first
+	c.a *= 1.0 - k * k                                         # holds, then fades
 	var im: ImmediateMesh = s.mesh
 	im.clear_surfaces()
 	im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
 	var p: Vector2 = s.p
 	var y := Steppe.height(p.x, p.y) + 0.12
 	if s.kind == "ring":
-		var rad: float = lerpf(s.r0, s.r1, k)
+		var rad: float = lerpf(s.r0, s.r1, Vfx.ease_out_expo(k))   # races out, then settles
 		var w: float = s.w
 		for i in 41:
 			var a := TAU * i / 40.0
@@ -140,12 +166,19 @@ func _draw_shape(s: Dictionary) -> void:
 			im.surface_set_color(c)
 			im.surface_add_vertex(Vector3(p.x + d.x * (rad + w), y, p.y + d.y * (rad + w)))
 	else:
+		# a sweep: the blade's edge crosses the arc in the first third of the life (fast, then
+		# slowing), the trail behind it thins and the tail catches up with the head to finish
 		var a0: float = s.ang - s.arc * 0.5
+		var head := Vfx.ease_out_expo(k / 0.35)
+		var tail := pow(clampf((k - 0.2) / 0.8, 0.0, 1.0), 1.6)
 		for i in 15:
-			var a: float = a0 + s.arc * i / 14.0
+			var f := lerpf(tail, head, i / 14.0)
+			var a: float = a0 + s.arc * f
 			var d := Vector2(cos(a), sin(a))
-			im.surface_set_color(Color(c.r, c.g, c.b, c.a * 0.15))
+			var lead := pow(i / 14.0, 2.0)            # brightest at the leading edge
+			var cc := Color(c.r, c.g, c.b, c.a * (0.25 + 0.75 * lead))
+			im.surface_set_color(Color(cc.r, cc.g, cc.b, cc.a * 0.15))
 			im.surface_add_vertex(Vector3(p.x + d.x * s.r0, y + 0.9, p.y + d.y * s.r0))
-			im.surface_set_color(c)
+			im.surface_set_color(cc)
 			im.surface_add_vertex(Vector3(p.x + d.x * s.r1, y + 0.9, p.y + d.y * s.r1))
 	im.surface_end()

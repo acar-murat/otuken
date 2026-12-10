@@ -4,11 +4,12 @@ extends RefCounted
 ## ground mesh, craters, spawning and the navigation mesh, so they always agree.
 ## Called from voxel worker threads: everything here must stay read-only after init().
 
-const HX := 24.0        ## half width of the playable field (x)
-const HZ := 14.0        ## half depth of the playable field (z)
+const S := 1.6          ## the field was 48 x 28 m; landmark positions in world.gd are multiplied by this
+const HX := 24.0 * S    ## half width of the playable field (x)
+const HZ := 14.0 * S    ## half depth of the playable field (z)
 const POINT := Vector2.ZERO
 const POINT_R := 3.4
-const SPAWN: Array[Vector2] = [Vector2(-20.5, 0.0), Vector2(20.5, 0.0)]
+const SPAWN: Array[Vector2] = [Vector2(-20.5 * S, 0.0), Vector2(20.5 * S, 0.0)]
 const SPAWN_R := 3.3
 
 enum Ob { BALBAL, ROCK, TREE }
@@ -17,6 +18,9 @@ enum Ob { BALBAL, ROCK, TREE }
 
 static var kurgans: Array[Vector4] = []
 static var obstacles: Array[Vector4] = []
+static var kits: Array[Vector3] = []  ## healing spots: x, z, big (see Maps.kits)
+static var walls: Array = []          ## [x, z, length, direction (deg), height]: see Maps.walls
+const WALL_T := 0.8                   ## wall thickness, metres
 ## Craters dug during a match: x, y (sphere centre height), z, radius.
 static var craters: Array[Vector4] = []
 static var _noise: FastNoiseLite
@@ -46,6 +50,8 @@ static func init() -> void:
 	_noise.seed = 7 + Maps.LIST.find(m) * 31
 	kurgans = Maps.kurgans(m)
 	obstacles = Maps.obstacles(m)
+	walls = Maps.walls(m)
+	kits = Maps.kits(m)
 	_flat.clear()
 	if m.mode == "control":
 		_flat.append(POINT)
@@ -127,6 +133,19 @@ static func height(x: float, z: float) -> float:
 ## stays below ~37 degrees, so heroes can always walk back out.
 static func crater_sphere(x: float, z: float, radius: float) -> Vector4:
 	return Vector4(x, height(x, z) + 0.8 * radius, z, radius)
+
+
+## Distance from p to the nearest wall's surface (negative inside one); INF with no walls.
+static func wall_distance(p: Vector2) -> float:
+	var best := INF
+	for w: Array in walls:
+		var dir := Vector2.from_angle(deg_to_rad(float(w[3])))
+		var c := Vector2(w[0], w[1])
+		var half: float = float(w[2]) * 0.5
+		var a := c - dir * half
+		var t := clampf((p - a).dot(dir), 0.0, float(w[2]))
+		best = minf(best, p.distance_to(a + dir * t) - WALL_T * 0.5)
+	return best
 
 
 static func clamp_to_field(p: Vector2, r: float) -> Vector2:
