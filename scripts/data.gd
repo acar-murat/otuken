@@ -76,3 +76,66 @@ static func side(s: int) -> Array[Dictionary]:
 		if h.side == s:
 			out.append(h)
 	return out
+
+
+# ------------------------------------------------------------------------------ Turkish texts
+
+const TEAM_NAME_TR: Array[String] = ["Tengri'nin Ordusu", "Erlik'in Ordası"]
+const TEAM_TAGLINE_TR: Array[String] = ["Gök kubbenin kahramanları", "Yeraltının ruhları"]
+const DIFFICULTY_NAME_TR: Array[String] = ["Kolay", "Normal", "Zor"]
+
+const KITS_TR: Array[Dictionary] = [
+	{ role = "Tank",
+		weapon_text = "Geniş yakın dövüş savuruşu, 42 hasar.",
+		skill_text = "3 sn kalkan kaldır. Önden gelen hasarın %85'ini engeller.",
+		ult_text = "Yere vur: bir krater açılır, yakındaki her düşman 1,6 sn sersemler ve 70 hasar alır." },
+	{ role = "Hasar",
+		weapon_text = "Hızlı pençe darbeleri, 22 hasar.",
+		skill_text = "İleri atıl; yolundaki herkese 55 hasar ver.",
+		ult_text = "7 sn boyunca avlanan üç ruh kurdu çağır." },
+	{ role = "Hasar",
+		weapon_text = "Uzun menzilli atışlar, 30 hasar. Tepeler okları keser.",
+		skill_text = "Yelpaze biçiminde beş ok fırlat.",
+		ult_text = "Tüm alanı geçip yere hendek açan tek bir atış, 170 hasar." },
+	{ role = "Destek",
+		weapon_text = "Işık okları, 15 hasar. Yakındaki dostlar zamanla iyileşir.",
+		skill_text = "Etrafındaki tüm dostlarını 90 can iyileştir.",
+		ult_text = "Etrafındaki dostları tamamen iyileştir ve 3 sn dokunulmaz yap." },
+]
+
+const HEROES_TR := {
+	"alp": { title = "Sakaların Hükümdarı", weapon = "Kağan Kılıcı", skill = "Keçe Kalkan", ult = "Turan'ın Kükreyişi",
+		lore = "Divanü Lügati't-Türk'teki sagularda yası tutulan Saka hükümdarı. Boylar atlarını sürebilsin diye safı o tutar." },
+	"asena": { title = "Boz Dişi Kurt", weapon = "Boz Dişler", skill = "Atılış", ult = "Bozkurt Sürüsü",
+		lore = "Katledilen bir boyun hayatta kalan son çocuğunu emzirdi. Soyundan Göktürk kağanlarının soyu Aşina doğdu." },
+	"mergen": { title = "Av Tanrısı", weapon = "Avcı Yayı", skill = "Beş Tüy", ult = "Tengri'nin Oku",
+		lore = "Altay inanışında avın ve sağduyunun tanrısı. Oku, hedeflendiği şeyi asla ıskalamaz." },
+	"umay": { title = "Ocağın Anası", weapon = "Ocak Işığı", skill = "Ana Duası", ult = "Umay'ın Kanatları",
+		lore = "Anaları ve yeni doğanları koruyan tanrıça. Kanatlarını gerdiği yerde ocak sönmez." },
+	"tepegoz": { title = "Tek Gözlü Dev", weapon = "Çoban Sopası", skill = "Taş Deri", ult = "Yer Sarsan",
+		lore = "Dede Korkut Kitabı'nın devi; bir çobanla bir periden doğdu. Kör noktasını yalnızca Basat buldu." },
+	"albasti": { title = "Kızıl Gece Ruhu", weapon = "Gece Pençeleri", skill = "Gölge Sıçrayışı", ult = "Karanlığın Tazıları",
+		lore = "Geceleri gelen kızıl saçlı bir ruh. Hızlı ve acımasız; soğuk demirden hâlâ korkar." },
+	"sulmus": { title = "Erlik'in Ayartıcıları", weapon = "Lanet Okları", skill = "Büyü Yelpazesi", ult = "Kara Kuyruklu Yıldız",
+		lore = "Erlik'in, insanları doğru yoldan saptırmak için yeryüzüne gönderdiği iblisler." },
+	"erlik": { title = "Tamu'nun Efendisi", weapon = "Tamu Ateşi", skill = "Kara Şifa", ult = "Tamu Tahtı",
+		lore = "Ülgen'in kardeşi ve rakibi, yeraltının hükümdarı. Ölüleri tutar, kendi adamlarını kara ateşle iyileştirir." },
+}
+
+
+## A hero's or kit's text in the interface language (falls back to English).
+static func txt(d: Dictionary, field: String) -> String:
+	if Loc.lang == "tr":
+		if d.has("key") and HEROES_TR.has(d.key) and HEROES_TR[d.key].has(field):
+			return HEROES_TR[d.key][field]
+		if d.has("id") and not d.has("key") and KITS_TR[d.id].has(field):
+			return KITS_TR[d.id][field]
+	return String(d[field])
+
+
+static func team_name(t: int) -> String:
+	return TEAM_NAME_TR[t] if Loc.lang == "tr" else TEAM_NAME[t]
+
+
+static func difficulty_name(d: int) -> String:
+	return DIFFICULTY_NAME_TR[d] if Loc.lang == "tr" else DIFFICULTY_NAME[d]

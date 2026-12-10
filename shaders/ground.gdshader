@@ -1,19 +1,31 @@
 shader_type spatial;
-// Steppe ground: grass and ochre patches, bare earth inside craters and on steep banks, and the
-// field's markings painted in place (the OpenGL renderer has no decals): the rune-ringed sacred
-// circle under the Kut Tree and a shanyrak emblem at each camp.
+// Steppe ground from photo-scanned textures (ambientCG, CC0): steppe grass with dry, mossy
+// patches, a worn road, dark soil inside craters, rock on steep banks. Textures are projected
+// from above (and from the sides on steep ground), each sampled at two scales so the repeat does
+// not show. The field's markings are painted in place (the OpenGL renderer has no decals): the
+// rune-ringed sacred circle under the Kut Tree and a shanyrak emblem at each camp.
 render_mode cull_back, diffuse_burley;
 
-uniform vec3 grass : source_color = vec3(0.27, 0.36, 0.20);
-uniform vec3 ochre : source_color = vec3(0.46, 0.40, 0.24);
-uniform vec3 earth : source_color = vec3(0.32, 0.22, 0.14);
-uniform vec3 road : source_color = vec3(0.43, 0.37, 0.27);
+uniform sampler2D grass_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D grass_nrm : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D moss_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D moss_nrm : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D soil_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D soil_nrm : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D rock_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D rock_nrm : hint_normal, filter_linear_mipmap, repeat_enable;
+
+uniform vec3 grass_tint : source_color = vec3(0.92, 0.94, 0.72);   // lawn green toward steppe gold
+uniform vec3 dry_tint : source_color = vec3(1.14, 1.0, 0.74);
+uniform vec3 soil_tint : source_color = vec3(0.46, 0.33, 0.24);
+uniform vec3 road_tint : source_color = vec3(0.95, 0.8, 0.62);
 uniform vec3 point_col : source_color = vec3(0.91, 0.71, 0.29);
 uniform vec3 team0_col : source_color = vec3(0.37, 0.69, 1.0);
 uniform vec3 team1_col : source_color = vec3(1.0, 0.36, 0.28);
 uniform float point_r = 3.4;
 uniform float spawn_x = 20.5;
 uniform float spawn_r = 3.3;
+uniform float normal_strength = 0.9;
 
 varying vec3 wpos;
 varying vec3 wnrm;
@@ -59,6 +71,21 @@ float shanyrak(vec2 p) {
 	return m;
 }
 
+// Two scales of the same texture, the larger turned, mixed by noise: no visible repeat.
+vec3 two_scale(sampler2D t, vec2 q, float s, float k) {
+	vec3 a = texture(t, q / s).rgb;
+	vec2 r = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * q;
+	vec3 b = texture(t, r / (s * 3.7)).rgb;
+	return mix(a, b, k);
+}
+vec2 two_scale_n(sampler2D t, vec2 q, float s, float k) {
+	vec2 a = texture(t, q / s).rg * 2.0 - 1.0;
+	vec2 r = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * q;
+	vec2 b = texture(t, r / (s * 3.7)).rg * 2.0 - 1.0;
+	b = mat2(vec2(0.8, -0.6), vec2(0.6, 0.8)) * b;   // turn the larger sample's normals back
+	return mix(a, b, k);
+}
+
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wnrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
@@ -66,16 +93,52 @@ void vertex() {
 
 void fragment() {
 	vec2 q = wpos.xz;
-	float n = vnoise(q * 0.12) * 0.65 + vnoise(q * 0.6) * 0.35;
-	vec3 c = mix(grass, ochre, smoothstep(0.42, 0.78, n));
-	c *= 0.93 + 0.14 * vnoise(q * 0.33);
+	float macro = vnoise(q * 0.07) * 0.6 + vnoise(q * 0.23) * 0.4;
+	float k = smoothstep(0.3, 0.7, vnoise(q * 0.15 + 13.0));
+
+	// Grass, drying to gold in patches, with mossy bare ground showing through.
+	vec3 grass = two_scale(grass_tex, q, 2.6, k) * grass_tint;
+	vec3 moss = two_scale(moss_tex, q, 2.2, k);
+	float dry = smoothstep(0.45, 0.8, macro);
+	vec3 c = mix(grass, grass * dry_tint, dry);
+	float bare = smoothstep(0.62, 0.85, vnoise(q * 0.4 + 5.0) * 0.6 + macro * 0.5);
+	c = mix(c, moss * dry_tint * 0.95, bare * 0.75);
+	vec2 n2 = mix(two_scale_n(grass_nrm, q, 2.6, k), two_scale_n(moss_nrm, q, 2.2, k), bare * 0.75);
+	c *= 0.9 + 0.2 * vnoise(q * 0.5);
+
 	// A worn road from camp to camp through the sacred circle.
 	float road_z = 1.9 * sin(q.x / spawn_x * 3.14159);
-	c = mix(c, road, (1.0 - smoothstep(0.4, 1.1, abs(q.y - road_z))) * 0.5);
-	// Bare earth where the ground has been dug out or is steep.
-	float dug = clamp((-wpos.y - 0.25) * 1.6, 0.0, 1.0);
-	float steep = smoothstep(0.2, 0.55, 1.0 - wnrm.y);
-	c = mix(c, earth * (0.8 + 0.4 * n), max(dug, steep));
+	float road = (1.0 - smoothstep(0.5, 1.3, abs(q.y - road_z + (vnoise(q * 0.8) - 0.5) * 0.5))) * 0.8 * step(abs(q.x), spawn_x);
+	c = mix(c, moss * road_tint * 0.8, road);
+	n2 = mix(n2, two_scale_n(moss_nrm, q, 2.2, k), road);
+
+	// Dark soil where the ground has been dug out.
+	float dug = clamp((-wpos.y - 0.2) * 1.4, 0.0, 1.0);
+	if (dug > 0.0) {
+		vec3 soil = two_scale(soil_tex, q, 1.6, k) * soil_tint;
+		c = mix(c, soil, dug);
+		n2 = mix(n2, two_scale_n(soil_nrm, q, 1.6, k), dug);
+	}
+
+	// Rock on steep banks, projected from the sides as well as from above.
+	float steep = smoothstep(0.22, 0.5, 1.0 - wnrm.y);
+	vec3 wn = normalize(wnrm + vec3(n2.x, 0.0, n2.y) * normal_strength);
+	if (steep > 0.0) {
+		vec3 bw = pow(abs(wnrm), vec3(4.0));
+		bw /= bw.x + bw.y + bw.z;
+		vec3 rx = texture(rock_tex, wpos.zy / 3.0).rgb;
+		vec3 ry = texture(rock_tex, wpos.xz / 3.0).rgb;
+		vec3 rz = texture(rock_tex, wpos.xy / 3.0).rgb;
+		vec3 rock = (rx * bw.x + ry * bw.y + rz * bw.z) * vec3(1.02, 0.96, 0.88);
+		vec2 nx = texture(rock_nrm, wpos.zy / 3.0).rg * 2.0 - 1.0;
+		vec2 ny = texture(rock_nrm, wpos.xz / 3.0).rg * 2.0 - 1.0;
+		vec2 nz = texture(rock_nrm, wpos.xy / 3.0).rg * 2.0 - 1.0;
+		vec3 rn = normalize(wnrm + (vec3(0.0, nx.y, nx.x) * bw.x + vec3(ny.x, 0.0, ny.y) * bw.y + vec3(nz.x, nz.y, 0.0) * bw.z) * normal_strength);
+		c = mix(c, rock * (0.85 + 0.3 * macro), steep);
+		wn = normalize(mix(wn, rn, steep));
+	}
+	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
+
 	// Markings, only evaluated near where they are (they are costly per pixel on phones).
 	float dp = length(q);
 	if (dp < point_r + 0.2) {
@@ -91,5 +154,6 @@ void fragment() {
 		c = mix(c, tc, shanyrak(p) * 0.85);
 	}
 	ALBEDO = c;
-	ROUGHNESS = 0.95;
+	ROUGHNESS = 0.92;
+	SPECULAR = 0.25;
 }

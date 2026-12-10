@@ -11,24 +11,18 @@ const POINT_R := 3.4
 const SPAWN: Array[Vector2] = [Vector2(-20.5, 0.0), Vector2(20.5, 0.0)]
 const SPAWN_R := 3.3
 
-## Kurgans: burial mounds made of voxels, so they can be blasted away. x, z, radius, height.
-const KURGANS_WEST: Array[Vector4] = [Vector4(-10.0, 0.0, 2.6, 2.3), Vector4(-7.4, 8.3, 3.0, 2.7), Vector4(-7.4, -8.3, 3.0, 2.7)]
-
 enum Ob { BALBAL, ROCK, TREE }
-## Static obstacles (indestructible stone): x, z, radius, type.
-const OBSTACLES_WEST: Array[Vector4] = [
-	Vector4(-14.4, 6.8, 0.85, Ob.BALBAL), Vector4(-14.4, -6.8, 0.85, Ob.BALBAL),
-	Vector4(-4.6, 3.5, 0.67, Ob.BALBAL), Vector4(-4.6, -3.5, 0.67, Ob.BALBAL),
-	Vector4(-12.2, 3.0, 0.52, Ob.BALBAL), Vector4(-12.2, -3.0, 0.52, Ob.BALBAL),
-	Vector4(-2.2, 10.5, 1.1, Ob.ROCK), Vector4(-2.2, -10.5, 1.1, Ob.ROCK),
-	Vector4(-17.6, 9.25, 1.0, Ob.ROCK), Vector4(-17.6, -9.25, 1.0, Ob.ROCK),
-]
+## Kurgans (x, z, radius, height) and static obstacles (x, z, radius, type) come from the map:
+## see Maps.LIST.
 
 static var kurgans: Array[Vector4] = []
 static var obstacles: Array[Vector4] = []
 ## Craters dug during a match: x, y (sphere centre height), z, radius.
 static var craters: Array[Vector4] = []
 static var _noise: FastNoiseLite
+static var map_key := ""
+static var _flat: Array[Vector2] = []   ## flattened circles: the sacred point or the tuğ bases
+static var _path: Array = []            ## the cart road, flattened into a track
 
 ## Height grid over the field and its banks (0.5 m cells): craters update only the cells they
 ## touch, so height() costs the same however many craters there are.
@@ -41,20 +35,23 @@ static var _grid := PackedFloat32Array()
 
 
 static func init() -> void:
-	if _noise != null:
+	if _noise != null and map_key == Maps.current:
 		return
-	_noise = FastNoiseLite.new()
-	_noise.seed = 7
-	_noise.frequency = 0.05
-	_noise.fractal_octaves = 3
-	for k in KURGANS_WEST:
-		kurgans.append(k)
-		if k.x != 0.0:
-			kurgans.append(Vector4(-k.x, k.y, k.z, k.w))
-	for o in OBSTACLES_WEST:
-		obstacles.append(o)
-		obstacles.append(Vector4(-o.x, o.y, o.z, o.w))
-	obstacles.append(Vector4(0.0, 0.0, 0.55, Ob.TREE))
+	if _noise == null:
+		_noise = FastNoiseLite.new()
+		_noise.frequency = 0.05
+		_noise.fractal_octaves = 3
+	var m := Maps.get_map()
+	map_key = m.key
+	_noise.seed = 7 + Maps.LIST.find(m) * 31
+	kurgans = Maps.kurgans(m)
+	obstacles = Maps.obstacles(m)
+	_flat.clear()
+	if m.mode == "control":
+		_flat.append(POINT)
+	for f in m.get("flags", []):
+		_flat.append(f)
+	_path = m.get("path", [])
 	reset_craters()
 
 
@@ -95,9 +92,14 @@ static func base_height(x: float, z: float) -> float:
 		var ds := Vector2(x, z).distance_to(s)
 		if ds < SPAWN_R + 1.5:
 			h = lerpf(0.0, h, smoothstep(SPAWN_R, SPAWN_R + 1.5, ds))
-	var dp := Vector2(x, z).length()
-	if dp < POINT_R + 1.0:
-		h = lerpf(0.0, h, smoothstep(POINT_R, POINT_R + 1.0, dp))
+	for f in _flat:
+		var dp := Vector2(x, z).distance_to(f)
+		if dp < POINT_R + 1.0:
+			h = lerpf(0.0, h, smoothstep(POINT_R, POINT_R + 1.0, dp))
+	if not _path.is_empty():
+		var dr := Maps.path_distance(_path, Vector2(x, z))
+		if dr < 3.2:
+			h = lerpf(h * 0.12, h, smoothstep(1.6, 3.2, dr))
 	# The field rises into steep banks at its edges.
 	var e := maxf(absf(x) - HX, absf(z) - HZ)
 	if e > -1.0:

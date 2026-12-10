@@ -1,7 +1,8 @@
 class_name GameScreen
 extends Control
-## Immediate-mode UI: menu, HUD, pause and results are redrawn every frame on a 720-high virtual
-## canvas. Handles multi-touch (two thumb sticks and tap buttons) and mouse/keyboard on desktop.
+## Immediate-mode UI: menu, first-person HUD, pause and results, redrawn every frame on a
+## 720-high virtual canvas. Handles multi-touch (move stick, swipe-to-look, fire/jump/skill/ult
+## buttons) and mouse/keyboard on desktop (captured mouse-look).
 
 const NIGHT := Color(0.043, 0.059, 0.102)
 const FELT := Color(0.08, 0.11, 0.17, 0.94)
@@ -11,32 +12,63 @@ const ASH := Color(0.56, 0.59, 0.67)
 const GOLD := Color(0.91, 0.71, 0.29)
 const INK := Color(0.1, 0.07, 0.02)
 const LINE := Color(0.94, 0.9, 0.82, 0.16)
+const RED := Color(1.0, 0.36, 0.28)
 const STICK_R := 58.0
-const ULT_R := 62.0
-const SKILL_R := 48.0
+const FIRE_R := 62.0
+const JUMP_R := 40.0
+const SKILL_R := 44.0
+const ULT_R := 46.0
+const ALT_R := 38.0
+const TOUCH_LOOK := 0.0055     ## radians per virtual pixel of swipe
+const MOUSE_LOOK := 0.0024     ## radians per pixel of mouse motion
+const PITCH_LIMIT := 1.35
 
 var main: Node
 var font: Font
+var _icons := {}
 var bold: FontVariation
 var safe := Rect2()
 var vw := 1280.0
 var vh := 720.0
 
+## The player's view angles; the HUD owns them because input moves them every frame.
+var look_yaw := 0.0
+var look_pitch := 0.0
+
 # Touch state
 var _move_id := -1
-var _aim_id := -1
 var _move_origin := Vector2.ZERO
 var _move_cur := Vector2.ZERO
-var _aim_origin := Vector2.ZERO
-var _aim_cur := Vector2.ZERO
-var _button_touch := {}      ## touch index -> button id it started on
+var _look_id := -1
+var _look_last := Vector2.ZERO
+var _fire_id := -1
+var _fire_last := Vector2.ZERO
+var _button_touch := {}      ## touch index -> menu button id it started on
 var _hits: Array[Dictionary] = []
 var _pressed_id := ""
 var touch_mode := false
 var skill_q := false
+var skill2_q := false
+var alt_q := false
 var ult_q := false
+var _alt_id := -1
+var jump_q := false
 var mouse_pos := Vector2.ZERO
 var mouse_down := false
+var mouse_right := false
+
+# Feedback
+var _hit_t := -10.0
+var _hit_head := false
+var _hit_kill := false
+var _hurt_t := -10.0
+var _dmg: Array[Dictionary] = []   ## damage numbers over targets' heads: unit, amount, head, kill, t
+var panel := ""                    ## open overlay: "", "settings", "feedback" or "story"
+var _fb_kind := "bug"
+var _fb_rating := 0
+var _fb_status := ""
+var _fb_box: TextEdit
+var _ip_box: LineEdit
 
 
 func _ready() -> void:
@@ -50,6 +82,81 @@ func _ready() -> void:
 
 func _process(_dt: float) -> void:
 	queue_redraw()
+
+
+func _now() -> float:
+	return Time.get_ticks_msec() / 1000.0
+
+
+func show_hit(headshot: bool, killed: bool) -> void:
+	_hit_t = _now()
+	_hit_head = headshot
+	_hit_kill = killed
+
+
+## The player's damage on a target. Rapid hits on the same target add up into one number that
+## pops on every hit, the way Overwatch shows it; a pause of 1 s starts a new number.
+func show_damage(target: Unit, amount: float, headshot: bool, killed: bool) -> void:
+	if not Settings.damage_numbers:
+		return
+	var now := _now()
+	for d in _dmg:
+		if d.unit == target and now - d.t < 1.0 and not d.kill:
+			d.amount += amount
+			d.head = d.head or headshot
+			d.kill = killed
+			d.t = now
+			return
+	_dmg.append({ unit = target, amount = amount, head = headshot, kill = killed, t = now, pos = target.global_position })
+	if _dmg.size() > 12:
+		_dmg.pop_front()
+
+
+func _draw_damage(cam: Camera3D, now: float) -> void:
+	for i in range(_dmg.size() - 1, -1, -1):
+		var d: Dictionary = _dmg[i]
+		var age: float = now - d.t
+		if age > 1.4:
+			_dmg.remove_at(i)
+			continue
+		if is_instance_valid(d.unit):
+			d.pos = (d.unit as Unit).global_position
+		var wp: Vector3 = d.pos + Vector3(0, 2.75 + age * 0.5, 0)
+		if cam.is_position_behind(wp):
+			continue
+		var sp := cam.unproject_position(wp)
+		var pop := 1.0 + 0.45 * clampf(1.0 - age / 0.12, 0.0, 1.0)   # swells on each hit, then settles
+		var a := clampf((1.4 - age) / 0.4, 0.0, 1.0)
+		var col := RED if d.kill else (GOLD if d.head else BONE)
+		var size := int(round((42.0 if d.head or d.kill else 34.0) * pop))
+		var s := str(roundi(d.amount))
+		var w := bold.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		var r := Rect2(sp.x - w / 2.0, sp.y - size, w + 4.0, size + 6.0)
+		for o in [Vector2(2, 2), Vector2(-1, 1), Vector2(1, -1)]:
+			text(Rect2(r.position + o, r.size), s, size, Color(0, 0, 0, 0.7 * a), HORIZONTAL_ALIGNMENT_LEFT, true)
+		text(r, s, size, Color(col, a), HORIZONTAL_ALIGNMENT_LEFT, true)
+
+
+## Overwatch-style payload progress: the road as a bar, checkpoint ticks, the cart riding on it.
+func _draw_route_bar(r: Rect2, rt: Dictionary) -> void:
+	var y := r.position.y + r.size.y * 0.5
+	var ac: Color = GameData.TEAM_COLOR[ModeEscort.ATTACK]
+	draw_rect(Rect2(r.position.x, y - 3, r.size.x, 6), Color(0, 0, 0, 0.55))
+	var fx := r.position.x + r.size.x * clampf(rt.frac, 0, 1)
+	draw_rect(Rect2(r.position.x, y - 3, fx - r.position.x, 6), ac)
+	for f in rt.cps:
+		var cx := r.position.x + r.size.x * float(f)
+		var reached := float(rt.frac) >= float(f)
+		draw_rect(Rect2(cx - 2, y - 8, 4, 16), ac if reached else BONE)
+	draw_circle(Vector2(r.end.x, y), 6, Color(1.0, 0.45, 0.15))
+	var cc := RED if rt.contested else (ac if rt.moving else BONE)
+	draw_circle(Vector2(fx, y), 10, Color(0, 0, 0, 0.6))
+	draw_circle(Vector2(fx, y), 8, cc)
+	draw_circle(Vector2(fx, y), 3.5, Color(1.0, 0.6, 0.2))
+
+
+func show_hurt() -> void:
+	_hurt_t = _now()
 
 
 func _layout() -> void:
@@ -117,11 +224,18 @@ func _draw() -> void:
 			_draw_hud()
 			_draw_pause()
 		main.State.ENDED: _draw_end()
+	if panel != "" and main.state != main.State.PLAYING and main.state != main.State.LOADING:
+		_draw_panel()
+	else:
+		if _fb_box != null:
+			_fb_box.visible = false
+		if _ip_box != null:
+			_ip_box.visible = false
 
 
 func _draw_loading() -> void:
 	draw_rect(Rect2(0, 0, vw, vh), Color(NIGHT, 0.6))
-	text(Rect2(0, vh * 0.45, vw, 40), "Raising the steppe…", 26, BONE, HORIZONTAL_ALIGNMENT_CENTER, true)
+	text(Rect2(0, vh * 0.45, vw, 40), Loc.t("loading"), 26, BONE, HORIZONTAL_ALIGNMENT_CENTER, true)
 
 
 func _draw_menu() -> void:
@@ -129,47 +243,51 @@ func _draw_menu() -> void:
 	var T := safe.position.y + 20.0
 	var lw := minf(500.0, vw * 0.4)
 	draw_rect(Rect2(0, 0, L + lw + 28.0, vh), Color(NIGHT, 0.88))
-	text(Rect2(L, T, lw, 18), "THE SACRED PLAIN OF THE GÖKTÜRKS", 12, GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
+	text(Rect2(L, T, lw, 18), Loc.t("eyebrow"), 12, GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
 	text(Rect2(L - 3, T + 14, lw, 100), "ÖTÜKEN", 84, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
-	text_wrap(Rect2(L, T + 114, lw, 60), "Four against four on ground you can break. Hold the Kut Tree at the heart of the steppe until your side's claim reaches 100%.", 16, ASH)
+	button(Rect2(L + lw - 104, T - 4, 104, 28), Loc.t("lang_button"), "lang", false, 12)
+	text_wrap(Rect2(L, T + 114, lw, 60), Loc.t("pitch"), 16, ASH)
 
 	var y := T + 182.0
-	var tw := (lw - 8.0) / 2.0
-	for s in 2:
-		var r := Rect2(L + s * (tw + 8.0), y, tw, 56)
-		var tc: Color = GameData.TEAM_COLOR[s]
-		var sel: bool = main.side == s
-		draw_rect(r, Color(tc, 0.16) if sel else Color(0.12, 0.16, 0.26, 0.5))
-		frame(r, tc if sel else LINE, 2.0 if sel else 1.0)
-		text(Rect2(r.position + Vector2(12, 8), Vector2(r.size.x - 16, 24)), GameData.TEAM_NAME[s].to_upper(), 18, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
-		text(Rect2(r.position + Vector2(12, 33), Vector2(r.size.x - 16, 18)), GameData.TEAM_TAGLINE[s], 12, ASH)
-		hit(r, "side:%d" % s)
-
-	y += 66.0
+	text(Rect2(L, y, lw, 18), Loc.t("choose"), 12, ASH, HORIZONTAL_ALIGNMENT_LEFT, true)
+	y += 22.0
 	var cw := (lw - 10.0) / 2.0
-	var ch := 86.0
-	var list := GameData.side(main.side)
+	var ch := 50.0
+	var list := GameData.HEROES
 	for i in list.size():
 		var h: Dictionary = list[i]
-		var r := Rect2(L + (i % 2) * (cw + 10.0), y + (i / 2) * (ch + 10.0), cw, ch)
+		var r := Rect2(L + (i % 2) * (cw + 10.0), y + (i / 2) * (ch + 8.0), cw, ch)
 		var sel: bool = h == main.chosen
 		draw_rect(r, FELT2 if sel else FELT)
 		frame(r, GOLD if sel else LINE, 2.0 if sel else 1.0)
-		var c := r.position + Vector2(32, ch / 2.0)
-		draw_circle(c, 19, GameData.TEAM_COLOR[h.side])
-		draw_circle(c, 15, h.color)
-		text(Rect2(r.position + Vector2(62, 18), Vector2(cw - 68, 26)), String(h.name).to_upper(), 19, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
-		text(Rect2(r.position + Vector2(62, 47), Vector2(cw - 68, 20)), String(GameData.kit_of(h).role).to_upper(), 12, GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
+		token(h.key, r.position + Vector2(26, ch / 2.0), 19, h.color if sel else GameData.TEAM_COLOR[h.side])
+		text(Rect2(r.position + Vector2(50, 5), Vector2(cw - 56, 24)), Loc.upper(String(h.name)), 17, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+		text(Rect2(r.position + Vector2(50, 28), Vector2(cw - 56, 18)), Loc.upper(GameData.txt(GameData.kit_of(h), "role")), 11, GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
 		hit(r, "hero:%s" % h.key)
 
-	y += 2.0 * (ch + 10.0) + 6.0
-	text(Rect2(L, y, lw, 18), "RIVAL STRENGTH", 12, ASH, HORIZONTAL_ALIGNMENT_LEFT, true)
+	y += ceilf(list.size() / 2.0) * (ch + 8.0) + 8.0
+	text(Rect2(L, y, lw, 18), Loc.t("map"), 12, ASH, HORIZONTAL_ALIGNMENT_LEFT, true)
+	y += 22.0
+	var mw := (lw - 16.0) / 3.0
+	for i in Maps.LIST.size():
+		var mp: Dictionary = Maps.LIST[i]
+		var r := Rect2(L + i * (mw + 8.0), y, mw, 48)
+		button(r, "", "map:" + mp.key, false, 14, Maps.current == mp.key)
+		text(Rect2(r.position + Vector2(0, 5), Vector2(mw, 20)), Maps.txt(mp, "mode_name"), 15, BONE, HORIZONTAL_ALIGNMENT_CENTER, true)
+		text(Rect2(r.position + Vector2(0, 26), Vector2(mw, 16)), Maps.txt(mp, "name"), 11, GOLD, HORIZONTAL_ALIGNMENT_CENTER, true)
+	y += 58.0
+	text(Rect2(L, y, lw, 18), Loc.t("rival"), 12, ASH, HORIZONTAL_ALIGNMENT_LEFT, true)
 	y += 22.0
 	var bw := (lw - 16.0) / 3.0
 	for d in 3:
-		button(Rect2(L + d * (bw + 8.0), y, bw, 40), GameData.DIFFICULTY_NAME[d], "diff:%d" % d, false, 16, main.difficulty == d)
+		button(Rect2(L + d * (bw + 8.0), y, bw, 40), GameData.difficulty_name(d), "diff:%d" % d, false, 16, main.difficulty == d)
 	y += 52.0
-	text_wrap(Rect2(L, y, lw, 80), "Phone: left thumb moves, right thumb aims and fires (hold it still to auto-aim). Tap the round buttons for skill and ultimate.\nKeyboard: WASD, mouse to aim, click to fire, E skill, Q ultimate, Esc pause.", 13, ASH)
+	var hb := (lw - 8.0) / 2.0
+	button(Rect2(L, y, hb, 40), Loc.t("settings"), "panel:settings", false, 15)
+	button(Rect2(L + hb + 8.0, y, hb, 40), Loc.t("feedback"), "panel:feedback", false, 15)
+	y += 50.0
+	if y + 70.0 < safe.end.y - 28.0:
+		text_wrap(Rect2(L, y, lw, 80), Loc.t("controls"), 12, ASH)
 	text(Rect2(L, safe.end.y - 24, lw, 18), "v%s · %s" % [ProjectSettings.get_setting("application/config/version"), main.tech_line], 12, ASH)
 
 	# Hero detail panel
@@ -184,38 +302,60 @@ func _draw_menu() -> void:
 	var x := px + 20.0
 	var w := pw - 40.0
 	var yy := py + 18.0
-	text(Rect2(x, yy, w, 18), "%s  ·  %d HEALTH" % [String(k.role).to_upper(), int(k.hp)], 12, GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
+	k = AbilityData.kit_for(hero)
+	text(Rect2(x, yy, w, 18), Loc.t("health") % [Loc.upper(GameData.txt(k, "role")), int(k.hp)], 12, GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
 	yy += 20.0
-	text(Rect2(x - 2, yy, w, 48), String(hero.name).to_upper(), 36, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
-	yy += 46.0
-	text(Rect2(x, yy, w, 20), hero.title, 14, ASH)
+	token(hero.key, Vector2(x + 26, yy + 26), 25, hero.color, 2.5)
+	text(Rect2(x + 60, yy, w - 60, 48), Loc.upper(String(hero.name)), 36 if bold.get_string_size(Loc.upper(String(hero.name)), HORIZONTAL_ALIGNMENT_LEFT, -1, 36).x < w - 64 else 28, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+	button(Rect2(px + pw - 20.0 - 104.0, py + 14.0, 104, 28), Loc.t("story"), "panel:story", false, 12)
+	yy += 58.0
+	text(Rect2(x, yy, w, 20), GameData.txt(hero, "title"), 14, ASH)
 	yy += 26.0
-	yy += text_wrap(Rect2(x, yy, w, 200), hero.lore, 14, BONE) + 14.0
-	yy = _ability(x, yy, w, "WEAPON", hero.weapon, k.weapon_text)
-	yy = _ability(x, yy, w, "SKILL", hero.skill, k.skill_text)
-	_ability(x, yy, w, "ULTIMATE", hero.ult, k.ult_text)
-	button(Rect2(x, py + ph - 20.0 - 60.0, w, 60), "RIDE OUT", "ride", true, 26)
+	yy += text_wrap(Rect2(x, yy, w, 200), GameData.txt(hero, "lore"), 13, BONE) + 10.0
+	for slot in AbilityData.SLOTS:
+		yy = _ability(x, yy, w, Loc.t("slot_" + slot), AbilityData.name_of(hero.key, slot), AbilityData.text_of(hero.key, slot), icon(hero.key, slot))
+	var hb2 := (w - 10.0) / 2.0
+	button(Rect2(x, py + ph - 20.0 - 60.0, hb2, 60), Loc.t("vs_bots"), "ride", true, 19)
+	button(Rect2(x + hb2 + 10.0, py + ph - 20.0 - 60.0, hb2, 60), Loc.t("vs_players"), "vs_players", true, 19)
 	main.menu_hero_vx = ((L + lw + 28.0) + px) * 0.5 / vw
 
 
-func _ability(x: float, y: float, w: float, label: String, ability_name: String, desc: String) -> float:
-	text(Rect2(x, y + 2, 76, 16), label, 11, ASH, HORIZONTAL_ALIGNMENT_LEFT, true)
-	text(Rect2(x + 80, y, w - 80, 20), ability_name, 15, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
-	var h := text_wrap(Rect2(x + 80, y + 20, w - 80, 80), desc, 13, ASH)
-	return y + 20.0 + h + 12.0
+func _ability(x: float, y: float, w: float, label: String, ability_name: String, desc: String, tex: Texture2D = null) -> float:
+	text(Rect2(x, y + 2, 76, 14), label, 10, GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
+	_draw_icon(tex, Vector2(x + 92, y + 16), 26, Color(GOLD, 0.9))
+	text(Rect2(x + 112, y, w - 112, 18), ability_name, 14, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+	var h := text_wrap(Rect2(x + 112, y + 18, w - 112, 80), desc, 11, ASH)
+	return y + 18.0 + h + 7.0
 
+
+# ------------------------------------------------------------------------------ HUD layout
 
 func pause_rect() -> Rect2:
 	return Rect2(safe.position + Vector2(12, 10), Vector2(52, 52))
 
 
-func ult_centre() -> Vector2:
-	return Vector2(safe.end.x - 30.0 - ULT_R, safe.end.y - 26.0 - ULT_R)
+func fire_centre() -> Vector2:
+	return Vector2(safe.end.x - 150.0, safe.end.y - 150.0)
+
+
+func jump_centre() -> Vector2:
+	return Vector2(safe.end.x - 55.0, safe.end.y - 55.0)
 
 
 func skill_centre() -> Vector2:
-	var u := ult_centre()
-	return Vector2(u.x - ULT_R - 24.0 - SKILL_R, safe.end.y - 26.0 - SKILL_R)
+	return Vector2(safe.end.x - 290.0, safe.end.y - 70.0)
+
+
+func ult_centre() -> Vector2:
+	return Vector2(safe.end.x - 55.0, safe.end.y - 215.0)
+
+
+func skill2_centre() -> Vector2:
+	return Vector2(safe.end.x - 300.0, safe.end.y - 172.0)
+
+
+func alt_centre() -> Vector2:
+	return Vector2(safe.end.x - 245.0, safe.end.y - 268.0)
 
 
 func _draw_hud() -> void:
@@ -224,17 +364,45 @@ func _draw_hud() -> void:
 		return
 	var u := m.player
 	var cam: Camera3D = main.camera
-	# Health bars and damage numbers over the field
+	var now := _now()
+
+	# Hurt flash around the screen edges.
+	var hurt := clampf(1.0 - (now - _hurt_t) / 0.45, 0.0, 1.0)
+	if hurt > 0.0:
+		for i in 6:
+			var w := 18.0 + i * 14.0
+			var a := 0.12 * hurt * (1.0 - i / 6.0)
+			draw_rect(Rect2(0, 0, vw, w), Color(RED, a))
+			draw_rect(Rect2(0, vh - w, vw, w), Color(RED, a))
+			draw_rect(Rect2(0, 0, w, vh), Color(RED, a))
+			draw_rect(Rect2(vw - w, 0, w, vh), Color(RED, a))
+
+	# Health bars over heroes you can see (enemies only in line of sight).
+	# Marked (Judgment) and revealed (Sirius) foes show through hills, as does every foe while the
+	# pack hunts with you (Leader of the Pack). A disguised Albastı wears your colour.
 	for v in m.units:
-		if not v.alive:
+		if not v.alive or v == u or v.status("hidden") or v.status("under") or v.status("swallowed"):
 			continue
-		var wp := v.global_position + Vector3(0, 2.7, 0)
+		var wp := v.global_position + Vector3(0, 2.35, 0)
 		if cam.is_position_behind(wp):
 			continue
+		var foe := v.team != u.team
+		var seen_through := foe and (v.status("mark") or v.status("reveal") or u.status("sight"))
+		if not seen_through and cam.global_position.distance_to(wp) > 45.0:
+			continue
+		if foe and not seen_through and not main.world.line_of_sight(cam.global_position, v.chest()):
+			continue
+		if u.status("nightmare") and foe and cam.global_position.distance_to(wp) > 8.0:
+			continue
+		var team_shown := (1 - v.team) if v.status("disguise") and foe else v.team
 		var g := cam.unproject_position(wp)
-		var bw := 54.0 if v.kit.id == GameData.Kit.TANK else 42.0
-		draw_rect(Rect2(g.x - bw / 2.0 - 1, g.y - 5, bw + 2, 9), Color(0, 0, 0, 0.6))
-		draw_rect(Rect2(g.x - bw / 2.0, g.y - 4, bw * v.hp_frac(), 7), GOLD if v.is_player else GameData.TEAM_COLOR[v.team])
+		var bw := 46.0 if v.kit.id == GameData.Kit.TANK else 36.0
+		draw_rect(Rect2(g.x - bw / 2.0 - 1, g.y - 5, bw + 2, 7), Color(0, 0, 0, 0.6))
+		draw_rect(Rect2(g.x - bw / 2.0, g.y - 4, bw * v.hp_frac(), 5), GameData.TEAM_COLOR[team_shown])
+		if seen_through:
+			var dg := g + Vector2(0, -14)
+			draw_colored_polygon(PackedVector2Array([dg + Vector2(0, -7), dg + Vector2(6, 0), dg + Vector2(0, 7), dg + Vector2(-6, 0)]),
+				Color(0.6, 1.0, 0.45) if v.status("mark") else Color(0.75, 0.88, 1.0))
 	for t in m.fx.texts:
 		if cam.is_position_behind(t.pos):
 			continue
@@ -243,24 +411,59 @@ func _draw_hud() -> void:
 		c.a = clampf(t.life * 2.0, 0.0, 1.0)
 		text(Rect2(g.x - 40, g.y - 12, 80, 24), t.text, 20, c, HORIZONTAL_ALIGNMENT_CENTER, true)
 
-	# Direction to the Kut Tree when it is off screen
-	var tree := Vector3(0, 1.5, 0)
-	if not cam.is_position_behind(tree):
-		var pg := cam.unproject_position(tree)
-		if pg.x < 0 or pg.y < 0 or pg.x > vw or pg.y > vh:
-			var c := Vector2(clampf(pg.x, safe.position.x + 50, safe.end.x - 50), clampf(pg.y, safe.position.y + 100, safe.end.y - 40))
-			draw_circle(c, 10, GameData.TEAM_COLOR[m.owner_team] if m.owner_team >= 0 else GOLD)
-			text(Rect2(c.x - 60, c.y + 12, 120, 18), "KUT TREE", 12, BONE, HORIZONTAL_ALIGNMENT_CENTER, true)
+	# Crosshair and hit marker.
+	var cc := Vector2(vw, vh) * 0.5
+	if u.alive:
+		var gap := 5.0
+		var len := 9.0
+		var xc := Color(1, 1, 1, 0.9)
+		for d in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
+			draw_line(cc + d * gap, cc + d * (gap + len), Color(0, 0, 0, 0.5), 4.0)
+			draw_line(cc + d * gap, cc + d * (gap + len), xc, 2.0)
+		draw_circle(cc, 1.6, xc)
+	# Hit marker: a white X for a body hit, a bigger gold X for a headshot, a thick red X and a
+	# ring for a kill. It pops out on the hit and fades; the kill marker stays a little longer.
+	var life := 0.45 if _hit_kill else 0.3
+	var hage := now - _hit_t
+	var hit_a := clampf(1.0 - hage / life, 0.0, 1.0)
+	if hit_a > 0.0:
+		var hc := RED if _hit_kill else (GOLD if _hit_head else Color(1, 1, 1))
+		var pop := 1.0 + 0.35 * clampf(1.0 - hage / 0.08, 0.0, 1.0)
+		var r0 := (9.0 if _hit_head or _hit_kill else 8.0) * pop
+		var r1 := (24.0 if _hit_kill else (22.0 if _hit_head else 17.0)) * pop
+		var wdt := 4.0 if _hit_kill or _hit_head else 3.0
+		for d in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+			var n: Vector2 = d.normalized()
+			draw_line(cc + n * r0, cc + n * r1, Color(0, 0, 0, 0.55 * hit_a), wdt + 2.5)
+			draw_line(cc + n * r0, cc + n * r1, Color(hc, hit_a), wdt)
+		if _hit_kill:
+			draw_arc(cc, 30.0 * pop, 0, TAU, 40, Color(RED, hit_a), 3.0)
 
-	# Thumb sticks
-	if _move_id >= 0:
-		draw_arc(_move_origin, STICK_R, 0, TAU, 48, Color(1, 1, 1, 0.35), 4.0)
-		draw_circle(_knob(_move_origin, _move_cur), 24, Color(1, 1, 1, 0.4))
-	elif touch_mode and m.time < 15.0:
-		draw_arc(safe.position + Vector2(130, safe.size.y - 130), STICK_R, 0, TAU, 48, Color(1, 1, 1, 0.15), 4.0)
-	if _aim_id >= 0:
-		draw_arc(_aim_origin, STICK_R, 0, TAU, 48, Color(GOLD, 0.4), 4.0)
-		draw_circle(_knob(_aim_origin, _aim_cur), 24, Color(GOLD, 0.45))
+	_draw_damage(cam, now)
+	if Settings.show_fps:
+		text(Rect2(safe.position.x + 12, safe.position.y + 140, 120, 18), "%d FPS" % Engine.get_frames_per_second(), 13, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+
+	# Objective markers: over the objective when on screen, at the screen edge when not.
+	for mk in m.marks():
+		var wp: Vector3 = mk.pos
+		var behind := cam.is_position_behind(wp)
+		var pg := cam.unproject_position(wp)
+		if behind or pg.x < 0 or pg.y < 0 or pg.x > vw or pg.y > vh:
+			var dir := (pg - cc).normalized() * (-1.0 if behind else 1.0)
+			pg = cc + dir * minf(vw, vh) * 0.42
+		draw_circle(pg, 10, Color(0, 0, 0, 0.5))
+		draw_circle(pg, 8, mk.col)
+		text(Rect2(pg.x - 70, pg.y + 11, 140, 18), mk.label, 11, BONE, HORIZONTAL_ALIGNMENT_CENTER, true)
+
+	# Touch controls
+	if touch_mode:
+		if _move_id >= 0:
+			draw_arc(_move_origin, STICK_R, 0, TAU, 48, Color(1, 1, 1, 0.35), 4.0)
+			draw_circle(_knob(_move_origin, _move_cur), 24, Color(1, 1, 1, 0.4))
+		elif m.time < 15.0:
+			draw_arc(safe.position + Vector2(130, safe.size.y - 130), STICK_R, 0, TAU, 48, Color(1, 1, 1, 0.15), 4.0)
+		_round_button(fire_centre(), FIRE_R, icon(m.player.hero.key, "fire"), _fire_id >= 0, RED)
+		_round_button(jump_centre(), JUMP_R, icon("any", "jump"), false, BONE)
 
 	# Score panel
 	var sw := minf(580.0, vw - 300.0)
@@ -268,28 +471,20 @@ func _draw_hud() -> void:
 	draw_rect(sr, FELT)
 	frame(sr, LINE)
 	var colw := (sw - 150.0) / 2.0
+	var info := m.hud(u.team)
 	for t in 2:
 		var x := sr.position.x + 12.0 if t == 0 else sr.end.x - 12.0 - colw
 		var al := HORIZONTAL_ALIGNMENT_LEFT if t == 0 else HORIZONTAL_ALIGNMENT_RIGHT
 		text(Rect2(x, sr.position.y + 7, colw, 14), main.team_label[t], 11, BONE if t == u.team else ASH, al, true)
-		text(Rect2(x, sr.position.y + 20, colw, 30), "%d%%" % int(m.score[t]), 26, GameData.TEAM_COLOR[t], al, true)
+		text(Rect2(x, sr.position.y + 20, colw, 30), info.big[t], 26, GameData.TEAM_COLOR[t], al, true)
 		draw_rect(Rect2(x, sr.position.y + 52, colw, 5), Color(1, 1, 1, 0.1))
-		var fw := colw * clampf(m.score[t] / 100.0, 0, 1)
+		var fw := colw * clampf(info.frac[t], 0, 1)
 		draw_rect(Rect2(x if t == 0 else x + colw - fw, sr.position.y + 52, fw, 5), GameData.TEAM_COLOR[t])
-	var left := int(ceil(maxf(0.0, Match.MATCH_TIME - m.time)))
+	var left := int(ceil(info.time_left))
 	text(Rect2(sr.get_center().x - 75, sr.position.y + 8, 150, 28), "%d:%02d" % [left / 60, left % 60], 24, BONE, HORIZONTAL_ALIGNMENT_CENTER, true)
-	var st := ""
-	var stc := ASH
-	if m.on_point[0] > 0 and m.on_point[1] > 0:
-		st = "CONTESTED"
-		stc = GOLD
-	elif m.owner_team < 0:
-		var p := roundi(absf(m.prog))
-		st = "CLAIMING %d%%" % p if p > 1 else "TREE UNCLAIMED"
-	else:
-		st = "YOUR TREE" if m.owner_team == u.team else "ENEMY TREE"
-		stc = GameData.TEAM_COLOR[m.owner_team]
-	text(Rect2(sr.get_center().x - 75, sr.position.y + 40, 150, 16), st, 11, stc, HORIZONTAL_ALIGNMENT_CENTER, true)
+	text(Rect2(sr.get_center().x - 85, sr.position.y + 40, 170, 16), info.status, 11, info.status_col, HORIZONTAL_ALIGNMENT_CENTER, true)
+	if info.has("route"):
+		_draw_route_bar(Rect2(sr.position.x + 40.0, sr.end.y + 6.0, sr.size.x - 80.0, 22.0), info.route)
 
 	# Pause button
 	var pr := pause_rect()
@@ -297,10 +492,11 @@ func _draw_hud() -> void:
 	frame(pr, LINE)
 	text(pr, "II", 20, BONE, HORIZONTAL_ALIGNMENT_CENTER, true, true)
 
-	# Player panel
+	# Player panel (bottom left, above the move stick area on phones)
 	var mr := Rect2(safe.position + Vector2(12, 74), Vector2(230, 60))
 	draw_rect(mr, FELT)
-	text(Rect2(mr.position + Vector2(10, 6), Vector2(210, 20)), String(u.hero.name).to_upper(), 17, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+	token(u.hero.key, mr.position + Vector2(-2, 30), 20, u.hero.color)
+	text(Rect2(mr.position + Vector2(26, 6), Vector2(196, 20)), Loc.upper(String(u.hero.name)), 17, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
 	draw_rect(Rect2(mr.position + Vector2(10, 30), Vector2(210, 9)), Color(1, 1, 1, 0.1))
 	draw_rect(Rect2(mr.position + Vector2(10, 30), Vector2(210 * u.hp_frac(), 9)), GOLD)
 	text(Rect2(mr.position + Vector2(10, 42), Vector2(210, 16)), "%d / %d" % [ceili(u.hp), int(u.max_hp)], 11, ASH)
@@ -311,29 +507,111 @@ func _draw_hud() -> void:
 		var r := Rect2(safe.end.x - 12.0 - 330.0, fy, 330, 24)
 		draw_rect(r, Color(0.04, 0.06, 0.1, 0.75))
 		draw_rect(Rect2(r.end.x - 3, r.position.y, 3, r.size.y), GameData.TEAM_COLOR[f.team])
-		text(Rect2(r.position.x + 8, r.position.y, r.size.x - 18, r.size.y), f.text, 12, BONE, HORIZONTAL_ALIGNMENT_RIGHT, false, true)
+		if f.has("a"):
+			if f.mine:
+				draw_rect(r, Color(GOLD, 0.8), false, 1.0)
+			# Right to left: victim, arrow, killer, each name in its own team colour.
+			var x := r.end.x - 12.0
+			for part in [[f.b, GameData.TEAM_COLOR[f.bt], true], ["  ▸  ", BONE, false], [f.a, GameData.TEAM_COLOR[f.at], true]]:
+				var fnt: Font = bold if part[2] else font
+				var w := fnt.get_string_size(part[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+				x -= w
+				text(Rect2(x, r.position.y, w + 2.0, r.size.y), part[0], 12, part[1], HORIZONTAL_ALIGNMENT_LEFT, part[2], true)
+				if part[2]:
+					var hk := _key_of(String(part[0]).trim_suffix(Loc.t("you_lower")))
+					if hk != "":
+						x -= 14.0
+						token(hk, Vector2(x + 2.0, r.position.y + r.size.y * 0.5), 9, part[1], 1.5)
+						x -= 4.0
+		else:
+			text(Rect2(r.position.x + 8, r.position.y, r.size.x - 18, r.size.y), f.text, 12, BONE, HORIZONTAL_ALIGNMENT_RIGHT, false, true)
 		fy += 28.0
 
-	# Ability buttons
-	var skill_ready := u.skill_t <= 0.0
-	_ability_button(skill_centre(), SKILL_R, 1.0 if skill_ready else 1.0 - u.skill_t / u.kit.skill_cd, skill_ready and u.alive, u.hero.skill, "", "E")
-	_ability_button(ult_centre(), ULT_R, u.ult / 100.0, u.ult >= 100.0 and u.alive, u.hero.ult, "%d%%" % int(u.ult), "Q")
+	# Ability buttons (touch) or key hints (PC)
+	var key: String = u.hero.key
+	var slots := [["alt", alt_centre(), ALT_R, u.alt_t, Loc.t("rmb")], ["skill2", skill2_centre(), SKILL_R, u.skill2_t, "Shift"],
+		["skill", skill_centre(), SKILL_R, u.skill_t, "E"]]
+	for i in slots.size():
+		var sl: Array = slots[i]
+		var cd := AbilityData.cooldown(key, sl[0])
+		var wait: float = sl[3]
+		var ready := wait <= 0.0 and u.alive
+		_ability_button(sl[1], sl[2], 1.0 if wait <= 0.0 else 1.0 - wait / cd, ready, icon(key, sl[0]),
+			"" if wait <= 0.0 else str(ceili(wait)), sl[4], i)
+	_ability_button(ult_centre(), ULT_R, u.ult / 100.0, u.ult >= 100.0 and u.alive, icon(key, "ult"), Loc.pct(int(u.ult)), "Q", 3)
+	_draw_status(u)
 
 	# Banner
-	var age: float = Time.get_ticks_msec() / 1000.0 - main.banner_time
+	var age: float = now - main.banner_time
 	if age < 2.8 and main.banner_title != "":
 		var a := clampf((2.8 - age) / 0.6, 0, 1)
-		var br := Rect2((vw - 440.0) / 2.0, vh * 0.22, 440, 72)
+		var br := Rect2((vw - 440.0) / 2.0, vh * 0.2, 440, 72)
 		draw_rect(br, Color(0.04, 0.06, 0.1, 0.8 * a))
-		text(Rect2(br.position + Vector2(0, 8), Vector2(br.size.x, 36)), main.banner_title.to_upper(), 30, Color(BONE, a), HORIZONTAL_ALIGNMENT_CENTER, true)
+		text(Rect2(br.position + Vector2(0, 8), Vector2(br.size.x, 36)), Loc.upper(main.banner_title), 30, Color(BONE, a), HORIZONTAL_ALIGNMENT_CENTER, true)
 		text(Rect2(br.position + Vector2(0, 46), Vector2(br.size.x, 20)), main.banner_sub, 13, Color(ASH, a), HORIZONTAL_ALIGNMENT_CENTER)
 
 	# Death notice
 	if not u.alive:
 		var dr := Rect2((vw - 320.0) / 2.0, vh * 0.4, 320, 76)
 		draw_rect(dr, Color(0.04, 0.06, 0.1, 0.85))
-		text(Rect2(dr.position + Vector2(0, 8), Vector2(dr.size.x, 36)), "FALLEN", 32, BONE, HORIZONTAL_ALIGNMENT_CENTER, true)
-		text(Rect2(dr.position + Vector2(0, 46), Vector2(dr.size.x, 20)), "Back at camp in %d" % ceili(u.respawn), 14, ASH, HORIZONTAL_ALIGNMENT_CENTER)
+		text(Rect2(dr.position + Vector2(0, 8), Vector2(dr.size.x, 36)), Loc.t("fallen"), 32, BONE, HORIZONTAL_ALIGNMENT_CENTER, true)
+		text(Rect2(dr.position + Vector2(0, 46), Vector2(dr.size.x, 20)), Loc.t("respawn") % ceili(u.respawn), 14, ASH, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+var _vig: Texture2D
+
+
+## A soft dark edge, clear in the middle.
+func _vignette() -> Texture2D:
+	if _vig == null:
+		var g := Gradient.new()
+		g.set_color(0, Color(1, 1, 1, 0))
+		g.set_color(1, Color(1, 1, 1, 1))
+		g.add_point(0.45, Color(1, 1, 1, 0))
+		g.add_point(0.8, Color(1, 1, 1, 0.75))
+		var t := GradientTexture2D.new()
+		t.gradient = g
+		t.fill = GradientTexture2D.FILL_RADIAL
+		t.fill_from = Vector2(0.5, 0.5)
+		t.fill_to = Vector2(1.0, 0.5)
+		t.width = 128
+		t.height = 128
+		_vig = t
+	return _vig
+
+
+## Screen effects and labels for what is being done to the player.
+func _draw_status(u: Unit) -> void:
+	if not u.alive:
+		return
+	if u.status("blind"):
+		draw_rect(Rect2(0, 0, vw, vh), Color(0.92, 0.96, 1.0, clampf(u.st.blind / 2.0, 0.0, 1.0) * 0.7))
+	if u.status("nightmare") or u.status("swallowed") or u.status("hidden") or u.status("under"):
+		var col := Color(0.14, 0.09, 0.04) if (u.status("hidden") or u.status("under")) else (Color(0.3, 0.02, 0.04) if u.status("swallowed") else Color(0.02, 0.0, 0.04))
+		var strength := 1.0 if u.status("nightmare") or u.status("swallowed") else 0.7
+		draw_texture_rect(_vignette(), Rect2(0, 0, vw, vh), false, Color(col, strength))
+		if u.status("swallowed"):
+			draw_rect(Rect2(0, 0, vw, vh), Color(col, 0.5))
+	if u.status("astray"):
+		for i in 5:
+			var w := 14.0 + i * 12.0
+			var a := 0.1 * (1.0 - i / 5.0)
+			var pc := Color(0.62, 0.38, 1.0, a)
+			draw_rect(Rect2(0, 0, vw, w), pc)
+			draw_rect(Rect2(0, vh - w, vw, w), pc)
+	# Labels under the player panel.
+	var chips: Array[String] = []
+	for s in ["stun", "blind", "astray", "nightmare", "pinned", "root", "swallowed", "hidden", "mark", "slow", "noheal", "burn",
+			"lament", "haste", "ring", "disguise", "under", "sight"]:
+		if (s == "stun" and u.stun > 0.0) or u.status(s):
+			chips.append(Loc.t("st_" + s))
+	var x := safe.position.x + 12.0
+	var y := safe.position.y + 140.0
+	for ch in chips:
+		var w := font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 16.0
+		draw_rect(Rect2(x, y, w, 20), Color(0.04, 0.06, 0.1, 0.8))
+		text(Rect2(x, y, w, 20), ch, 11, GOLD, HORIZONTAL_ALIGNMENT_CENTER, true, true)
+		x += w + 6.0
 
 
 func _knob(origin: Vector2, cur: Vector2) -> Vector2:
@@ -343,33 +621,97 @@ func _knob(origin: Vector2, cur: Vector2) -> Vector2:
 	return origin + d
 
 
-func _ability_button(c: Vector2, r: float, fill: float, ready: bool, ability_name: String, big: String, key: String) -> void:
+func _round_button(c: Vector2, r: float, tex: Texture2D, held: bool, col: Color) -> void:
+	draw_circle(c, r, Color(0.03, 0.04, 0.07, 0.5))   # dark backing so the icon reads over bright grass
+	draw_circle(c, r, Color(col, 0.45 if held else 0.2))
+	draw_arc(c, r, 0, TAU, 40, Color(col, 0.85), 3.0)
+	_draw_icon(tex, c, r * 1.05, Color(BONE, 0.95 if held else 0.8))
+
+
+## An ability icon (assets/icons/<hero>_<slot>.svg, white on transparent), cached.
+func icon(hero_key: String, slot: String) -> Texture2D:
+	var k := hero_key + "_" + slot
+	if not _icons.has(k):
+		var path := "res://assets/icons/%s.svg" % k
+		_icons[k] = load(path) if ResourceLoader.exists(path) else null
+	return _icons[k]
+
+
+## A hero's round portrait token (assets/tokens, rendered by tools/render_tokens.gd) with a ring.
+func token(hero_key: String, c: Vector2, r: float, ring: Color, ring_w := 2.0) -> void:
+	var k := "token_" + hero_key
+	if not _icons.has(k):
+		var path := "res://assets/tokens/%s.png" % hero_key
+		_icons[k] = load(path) if ResourceLoader.exists(path) else null
+	var tex: Texture2D = _icons[k]
+	draw_circle(c, r + ring_w, ring)
+	draw_circle(c, r, Color(0.1, 0.11, 0.15))
+	if tex == null:
+		return
+	var pts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	for i in 32:
+		var a := TAU * i / 32.0
+		var d := Vector2(cos(a), sin(a))
+		pts.append(c + d * r)
+		uvs.append(Vector2(0.5, 0.5) + d * 0.5)
+	draw_polygon(pts, PackedColorArray([Color.WHITE]), uvs, tex)
+
+
+## A hero key from a display name (the kill feed carries names).
+func _key_of(hero_name: String) -> String:
+	for h in GameData.HEROES:
+		if String(h.name) == hero_name:
+			return h.key
+	return ""
+
+
+func _draw_icon(tex: Texture2D, c: Vector2, size: float, col: Color) -> void:
+	if tex != null:
+		draw_texture_rect(tex, Rect2(c - Vector2(size, size) / 2.0, Vector2(size, size)), false, col)
+
+
+func _ability_button(c: Vector2, r: float, fill: float, ready: bool, tex: Texture2D, big: String, key: String, idx := 0) -> void:
+	if not touch_mode:
+		# PC: a row of compact key hints: icon, key, and the countdown while it recharges.
+		var w := 92.0
+		c = Vector2(safe.end.x - 56.0 - (3 - idx) * (w + 8.0), safe.end.y - 44.0)
+		var rr := Rect2(c.x - w / 2.0, c.y - 22, w, 44)
+		draw_rect(rr, GOLD if ready else FELT)
+		draw_rect(Rect2(rr.position.x, rr.end.y - 3, rr.size.x * clampf(fill, 0, 1), 3), Color(BONE, 0.6))
+		var ink_pc := INK if ready else BONE
+		_draw_icon(tex, Vector2(rr.position.x + 24, c.y - 1), 32, Color(ink_pc, 1.0 if ready else 0.55))
+		text(Rect2(rr.position.x + 44, rr.position.y + 2, w - 48, 20), key, 12, ink_pc, HORIZONTAL_ALIGNMENT_CENTER, true)
+		if big != "":
+			text(Rect2(rr.position.x + 44, rr.position.y + 20, w - 48, 20), big, 12, ink_pc, HORIZONTAL_ALIGNMENT_CENTER, true)
+		return
 	draw_circle(c, r, Color(0, 0, 0, 0.45))
 	if not ready and fill > 0.001:
 		draw_arc(c, r - 3.0, -PI / 2.0, -PI / 2.0 + TAU * clampf(fill, 0, 1), 48, Color(BONE, 0.55), 5.0)
 	draw_circle(c, r - 6.0, GOLD if ready else Color(0.08, 0.11, 0.17, 0.94))
 	var ink := INK if ready else BONE
-	if big != "":
-		text(Rect2(c.x - r, c.y - r * 0.62, 2 * r, 28), big, 22, ink, HORIZONTAL_ALIGNMENT_CENTER, true)
-		text(Rect2(c.x - r + 8, c.y + 2, 2 * r - 16, 30), ability_name, 11, ink, HORIZONTAL_ALIGNMENT_CENTER, true)
+	if big != "" and not ready:
+		# Recharging: a dim icon under the countdown (seconds, or the ultimate's percent).
+		_draw_icon(tex, c, r * 1.15, Color(BONE, 0.25))
+		text(Rect2(c.x - r, c.y - 12, 2 * r, 24), big, 20, BONE, HORIZONTAL_ALIGNMENT_CENTER, true, true)
 	else:
-		text(Rect2(c.x - r + 6, c.y - 8, 2 * r - 12, 20), ability_name, 12, ink, HORIZONTAL_ALIGNMENT_CENTER, true)
-	if not touch_mode:
-		text(Rect2(c.x - r, c.y + r - 20, 2 * r, 14), key, 11, INK if ready else ASH, HORIZONTAL_ALIGNMENT_CENTER, true)
+		_draw_icon(tex, c, r * 1.15, ink)
 
 
 func _draw_pause() -> void:
 	draw_rect(Rect2(0, 0, vw, vh), Color(0.03, 0.04, 0.07, 0.8))
-	var p := Rect2((vw - 420.0) / 2.0, (vh - 300.0) / 2.0, 420, 300)
+	var p := Rect2((vw - 420.0) / 2.0, (vh - 362.0) / 2.0, 420, 362)
 	draw_rect(p, FELT)
 	frame(p, LINE)
-	text(Rect2(p.position + Vector2(24, 18), Vector2(p.size.x - 48, 60)), "PAUSED", 52, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+	text(Rect2(p.position + Vector2(24, 18), Vector2(p.size.x - 48, 60)), Loc.t("paused"), 52, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
 	var y := p.position.y + 96.0
-	button(Rect2(p.position.x + 24, y, p.size.x - 48, 52), "RESUME", "resume", true, 20)
+	button(Rect2(p.position.x + 24, y, p.size.x - 48, 52), Loc.t("resume"), "resume", true, 20)
 	y += 62.0
-	button(Rect2(p.position.x + 24, y, p.size.x - 48, 52), "SOUND: OFF" if main.sfx.muted else "SOUND: ON", "sound", false, 18)
+	var hb := (p.size.x - 56.0) / 2.0
+	button(Rect2(p.position.x + 24, y, hb, 52), Loc.t("settings"), "panel:settings", false, 17)
+	button(Rect2(p.position.x + 32 + hb, y, hb, 52), Loc.t("feedback"), "panel:feedback", false, 17)
 	y += 62.0
-	button(Rect2(p.position.x + 24, y, p.size.x - 48, 52), "LEAVE MATCH", "quit", false, 18)
+	button(Rect2(p.position.x + 24, y, p.size.x - 48, 52), Loc.t("leave"), "quit", false, 18)
 
 
 func _draw_end() -> void:
@@ -379,33 +721,37 @@ func _draw_end() -> void:
 	var draw_game := m.winner < 0
 	var won := m.winner == u.team
 	var pw := minf(660.0, vw - 40.0)
-	var ph := minf(vh - 40.0, 560.0)
+	var ph := minf(vh - 40.0, 600.0)
 	var p := Rect2((vw - pw) / 2.0, (vh - ph) / 2.0, pw, ph)
 	draw_rect(p, FELT)
 	frame(p, LINE)
 	var x := p.position.x + 24.0
 	var w := pw - 48.0
 	var y := p.position.y + 16.0
-	text(Rect2(x - 2, y, w, 70), "DRAW" if draw_game else ("VICTORY" if won else "DEFEAT"), 60, BONE if draw_game else (GOLD if won else GameData.TEAM_COLOR[1]), HORIZONTAL_ALIGNMENT_LEFT, true)
+	text(Rect2(x - 2, y, w, 70), Loc.t("draw") if draw_game else (Loc.t("victory") if won else Loc.t("defeat")), 60, BONE if draw_game else (GOLD if won else RED), HORIZONTAL_ALIGNMENT_LEFT, true)
 	y += 72.0
 	var mine := int(m.score[u.team])
-	var sub := "Neither side could hold the tree."
-	if not draw_game:
-		sub = ("%s holds Ötüken. Your claim reached %d%%." % [GameData.TEAM_NAME[u.team], mine]) if won else ("%s took Ötüken. Your side reached %d%%." % [GameData.TEAM_NAME[1 - u.team], mine])
+	var sub := Loc.t("draw_sub")
+	if m.mode != "control":
+		var info := m.hud(u.team)
+		sub = Loc.t("final_score") % [Maps.txt(Maps.get_map(), "mode_name"), info.big[0], info.big[1]]
+	elif not draw_game:
+		sub = (Loc.t("won_sub") % [GameData.team_name(u.team), Loc.pct(mine)]) if won else (Loc.t("lost_sub") % [GameData.team_name(1 - u.team), Loc.pct(mine)])
 	text(Rect2(x, y, w, 20), sub, 14, ASH)
 	y += 32.0
 	var cols := [0.0, 0.5, 0.6, 0.7, 0.85]
-	var heads := ["HERO", "K", "D", "DAMAGE", "HEALING"]
+	var heads := [Loc.t("col_hero"), Loc.t("col_k"), Loc.t("col_d"), Loc.t("col_dmg"), Loc.t("col_heal")]
 	for i in heads.size():
 		text(Rect2(x + w * cols[i], y, w * 0.5 if i == 0 else w * 0.15, 16), heads[i], 11, ASH, HORIZONTAL_ALIGNMENT_LEFT if i == 0 else HORIZONTAL_ALIGNMENT_RIGHT, true)
 	y += 20.0
 	var rows: Array = main.end_rows
-	var row_h := minf(28.0, (p.end.y - 84.0 - y) / maxf(1.0, rows.size()))
+	var row_h := minf(26.0, (p.end.y - 84.0 - y) / maxf(1.0, rows.size()))
 	for r in rows:
 		draw_rect(Rect2(x, y + row_h - 1, w, 1), LINE)
 		draw_rect(Rect2(x, y + 4, 3, row_h - 8), GameData.TEAM_COLOR[r.team])
 		var c := GOLD if r.is_player else BONE
-		text(Rect2(x + 10, y, w * 0.5, row_h), r.hero.name + (" (you)" if r.is_player else ""), 14, c, HORIZONTAL_ALIGNMENT_LEFT, r.is_player, true)
+		token(r.hero.key, Vector2(x + 20, y + row_h * 0.5), minf(10.0, row_h * 0.4), GameData.TEAM_COLOR[r.team], 1.5)
+		text(Rect2(x + 36, y, w * 0.5 - 26, row_h), r.hero.name + (Loc.t("you_lower") if r.is_player else ""), 14, c, HORIZONTAL_ALIGNMENT_LEFT, r.is_player, true)
 		text(Rect2(x + w * cols[1], y, w * 0.08, row_h), str(r.kills), 14, c, HORIZONTAL_ALIGNMENT_RIGHT, false, true)
 		text(Rect2(x + w * cols[2], y, w * 0.08, row_h), str(r.deaths), 14, c, HORIZONTAL_ALIGNMENT_RIGHT, false, true)
 		text(Rect2(x + w * cols[3], y, w * 0.13, row_h), str(roundi(r.dealt)), 14, c, HORIZONTAL_ALIGNMENT_RIGHT, false, true)
@@ -413,8 +759,8 @@ func _draw_end() -> void:
 		y += row_h
 	var bw := (w - 12.0) / 2.0
 	var by := p.end.y - 24.0 - 52.0
-	button(Rect2(x, by, bw, 52), "REMATCH", "again", true, 20)
-	button(Rect2(x + bw + 12, by, bw, 52), "CHANGE HERO", "menu", false, 18)
+	button(Rect2(x, by, bw, 52), Loc.t("rematch"), "again", true, 20)
+	button(Rect2(x + bw + 12, by, bw, 52), Loc.t("change_hero"), "menu", false, 18)
 
 
 # ------------------------------------------------------------------------------ input
@@ -433,11 +779,27 @@ func _in_game() -> bool:
 func _game_region(p: Vector2) -> String:
 	if pause_rect().has_point(p):
 		return "pause"
-	if p.distance_to(ult_centre()) < ULT_R * 1.08:
+	if not touch_mode:
+		return ""
+	if p.distance_to(fire_centre()) < FIRE_R * 1.08:
+		return "fire"
+	if p.distance_to(jump_centre()) < JUMP_R * 1.15:
+		return "jump"
+	if p.distance_to(ult_centre()) < ULT_R * 1.12:
 		return "ult"
 	if p.distance_to(skill_centre()) < SKILL_R * 1.12:
 		return "skill"
+	if p.distance_to(skill2_centre()) < SKILL_R * 1.12:
+		return "skill2"
+	if p.distance_to(alt_centre()) < ALT_R * 1.12:
+		return "alt"
 	return ""
+
+
+func _look(delta: Vector2, sens: float) -> void:
+	sens *= Settings.sensitivity
+	look_yaw = wrapf(look_yaw + delta.x * sens, -PI, PI)
+	look_pitch = clampf(look_pitch - delta.y * sens * (-1.0 if Settings.invert_y else 1.0), -PITCH_LIMIT, PITCH_LIMIT)
 
 
 func _input(event: InputEvent) -> void:
@@ -451,20 +813,29 @@ func _input(event: InputEvent) -> void:
 			_move_cur = event.position
 			if (_move_cur - _move_origin).length() > STICK_R * 1.4:
 				_move_origin = _move_cur - (_move_cur - _move_origin).normalized() * STICK_R * 1.4
-		elif event.index == _aim_id:
-			_aim_cur = event.position
+		elif event.index == _look_id:
+			_look(event.position - _look_last, TOUCH_LOOK)
+			_look_last = event.position
+		elif event.index == _fire_id:
+			_look(event.position - _fire_last, TOUCH_LOOK)   # drag the fire button to aim while shooting
+			_fire_last = event.position
+	elif event is InputEventMouseMotion:
+		mouse_pos = event.position
+		if _in_game() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			_look(event.relative, MOUSE_LOOK)
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
+		mouse_right = event.pressed and _in_game() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+		if mouse_right:
+			alt_q = true
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		mouse_pos = event.position
 		mouse_down = event.pressed
 		if _in_game():
-			if event.pressed:
-				var g := _game_region(event.position)
-				if g == "pause":
+			if event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+				if pause_rect().has_point(event.position):
 					main.on_button("pause")
-				elif g == "ult":
-					ult_q = true
-				elif g == "skill":
-					skill_q = true
+				else:
+					main.capture_mouse()
 		else:
 			if event.pressed:
 				_pressed_id = _hit_id(event.position)
@@ -473,12 +844,16 @@ func _input(event: InputEvent) -> void:
 				if id != "" and id == _pressed_id:
 					main.on_button(id)
 				_pressed_id = ""
-	elif event is InputEventMouseMotion:
-		mouse_pos = event.position
 	elif event is InputEventKey and event.pressed and not event.echo:
+		if panel != "":
+			if event.keycode == KEY_ESCAPE:
+				close_panel()
+			return   # typing feedback: keys are text, not game controls
 		match event.keycode:
-			KEY_E, KEY_SHIFT: skill_q = true
+			KEY_E: skill_q = true
+			KEY_SHIFT: skill2_q = true
 			KEY_Q: ult_q = true
+			KEY_SPACE: jump_q = true
 			KEY_ESCAPE, KEY_P: main.on_button("pause_toggle")
 
 
@@ -496,73 +871,429 @@ func _on_touch(index: int, p: Vector2, pressed: bool) -> void:
 			_pressed_id = ""
 		return
 	if pressed:
-		var g := _game_region(p)
-		if g == "pause":
-			main.on_button("pause")
-		elif g == "ult":
-			ult_q = true
-		elif g == "skill":
-			skill_q = true
-		elif p.x < vw * 0.5 and _move_id < 0:
-			_move_id = index
-			_move_origin = p
-			_move_cur = p
-		elif p.x >= vw * 0.5 and _aim_id < 0:
-			_aim_id = index
-			_aim_origin = p
-			_aim_cur = p
+		match _game_region(p):
+			"pause": main.on_button("pause")
+			"fire":
+				_fire_id = index
+				_fire_last = p
+			"jump": jump_q = true
+			"ult": ult_q = true
+			"skill": skill_q = true
+			"skill2": skill2_q = true
+			"alt":
+				_alt_id = index
+				alt_q = true
+			_:
+				if p.x < vw * 0.45 and _move_id < 0:
+					_move_id = index
+					_move_origin = p
+					_move_cur = p
+				elif _look_id < 0:
+					_look_id = index
+					_look_last = p
 	else:
 		if index == _move_id:
 			_move_id = -1
-		if index == _aim_id:
-			_aim_id = -1
+		if index == _look_id:
+			_look_id = -1
+		if index == _fire_id:
+			_fire_id = -1
+		if index == _alt_id:
+			_alt_id = -1
 
 
 func reset_input() -> void:
 	_move_id = -1
-	_aim_id = -1
+	_look_id = -1
+	_fire_id = -1
+	_alt_id = -1
 	_button_touch.clear()
 	skill_q = false
+	skill2_q = false
+	alt_q = false
+	mouse_right = false
 	ult_q = false
+	jump_q = false
 	mouse_down = false
 
 
-## The player's intent for this frame, in ground-plane terms.
-func read_player(u: Unit, cam: Camera3D) -> Dictionary:
-	var cmd := { move = Vector2.ZERO, fire = false, has_aim = false, auto_aim = false, aim = 0.0, skill = false, ult = false }
-	var mv := Vector2(Input.get_axis("ui_left", "ui_right"), Input.get_axis("ui_up", "ui_down"))
-	if Input.is_physical_key_pressed(KEY_A): mv.x -= 1.0
-	if Input.is_physical_key_pressed(KEY_D): mv.x += 1.0
-	if Input.is_physical_key_pressed(KEY_W): mv.y -= 1.0
-	if Input.is_physical_key_pressed(KEY_S): mv.y += 1.0
+## The player's intent this frame: view angles, move stick relative to the view (x = strafe right,
+## y = forward), and buttons.
+func read_player() -> Dictionary:
+	var mv := Vector2.ZERO
+	if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT): mv.x -= 1.0
+	if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT): mv.x += 1.0
+	if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP): mv.y += 1.0
+	if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN): mv.y -= 1.0
 	if _move_id >= 0:
 		var d := _move_cur - _move_origin
 		if d.length() > 6.0:
-			mv = d / maxf(d.length(), STICK_R)   # screen up is north (-z), screen right is east (+x)
-	cmd.move = mv.normalized() * minf(1.0, mv.length()) if mv.length() > 1.0 else mv
-	var space := Input.is_physical_key_pressed(KEY_SPACE)
-	if _aim_id >= 0:
-		cmd.fire = true
-		var d := _aim_cur - _aim_origin
-		if d.length() > 16.0:
-			cmd.has_aim = true
-			cmd.aim = atan2(d.y, d.x)
-		else:
-			cmd.auto_aim = true
-	elif not touch_mode and DisplayServer.mouse_get_mode() == DisplayServer.MOUSE_MODE_VISIBLE:
-		var over_ui := _game_region(mouse_pos) != ""
-		var from := cam.project_ray_origin(mouse_pos)
-		var dir := cam.project_ray_normal(mouse_pos)
-		if dir.y < -0.01:
-			var hit_p := from + dir * ((u.global_position.y + 1.0 - from.y) / dir.y)
-			cmd.has_aim = true
-			cmd.aim = atan2(hit_p.z - u.global_position.z, hit_p.x - u.global_position.x)
-		cmd.fire = (mouse_down and not over_ui) or space
-	elif space:
-		cmd.fire = true
-		cmd.auto_aim = true
-	cmd.skill = skill_q
-	cmd.ult = ult_q
+			var n := d / maxf(d.length(), STICK_R)
+			mv = Vector2(n.x, -n.y)   # stick up = forward
+	if mv.length() > 1.0:
+		mv = mv.normalized()
+	var fire := _fire_id >= 0 or (mouse_down and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED)
+	# Alt fire repeats while held (right mouse button or the ALT button).
+	var alt := alt_q or _alt_id >= 0 or (mouse_right and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED)
+	var cmd := { move = mv, yaw = look_yaw, pitch = look_pitch, fire = fire, jump = jump_q or Input.is_physical_key_pressed(KEY_SPACE),
+		alt = alt, skill = skill_q, skill2 = skill2_q, ult = ult_q }
 	skill_q = false
+	skill2_q = false
+	alt_q = false
 	ult_q = false
+	jump_q = false
 	return cmd
+
+
+# ------------------------------------------------------------------------------ panels: settings, feedback, story
+
+## Where feedback is sent (HTTP POST, JSON body). Empty: feedback is only saved on the device,
+## in user://feedback/. Set it to a form or webhook endpoint to collect it.
+const FEEDBACK_URL := ""
+
+
+func open_panel(which: String) -> void:
+	panel = which
+	_fb_status = ""
+	if which == "feedback":
+		_fb_rating = 0
+		_fb_kind = "bug"
+		if _fb_box == null:
+			_fb_box = TextEdit.new()
+			_fb_box.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+			_fb_box.add_theme_font_override("font", font)
+			_fb_box.add_theme_font_size_override("font_size", 16)
+			add_child(_fb_box)
+		_fb_box.text = ""
+		_fb_box.placeholder_text = Loc.t("fb_hint")
+	main.release_mouse()
+
+
+func close_panel() -> void:
+	panel = ""
+	if _fb_box != null:
+		_fb_box.visible = false
+		_fb_box.release_focus()
+	if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
+		DisplayServer.virtual_keyboard_hide()
+
+
+func _panel_rect(w: float, h: float) -> Rect2:
+	w = minf(w, vw - 32.0)
+	h = minf(h, vh - 24.0)
+	return Rect2((vw - w) / 2.0, (vh - h) / 2.0, w, h)
+
+
+func _draw_panel() -> void:
+	draw_rect(Rect2(0, 0, vw, vh), Color(0.02, 0.03, 0.05, 0.78))
+	hit(Rect2(0, 0, vw, vh), "panel:none")   # swallows taps outside the panel
+	match panel:
+		"settings": _draw_settings()
+		"feedback": _draw_feedback()
+		"story": _draw_story()
+		"lobby": _draw_lobby()
+	if panel != "feedback" and _fb_box != null:
+		_fb_box.visible = false
+	if _ip_box != null and (panel != "lobby" or main.net.active()):
+		_ip_box.visible = false
+
+
+## A row: label on the left, a set of choice buttons on the right.
+func _choice_row(p: Rect2, y: float, label: String, choices: Array, ids: Array, current: int) -> void:
+	text(Rect2(p.position.x + 24, y, p.size.x * 0.4, 40), label, 15, BONE, HORIZONTAL_ALIGNMENT_LEFT, true, true)
+	var x0 := p.position.x + p.size.x * 0.42
+	var w := (p.end.x - 24.0 - x0 - 8.0 * (choices.size() - 1)) / choices.size()
+	for i in choices.size():
+		button(Rect2(x0 + i * (w + 8.0), y, w, 40), choices[i], ids[i], false, 14, i == current)
+
+
+func _step_row(p: Rect2, y: float, label: String, value: String, id: String) -> void:
+	text(Rect2(p.position.x + 24, y, p.size.x * 0.4, 40), label, 15, BONE, HORIZONTAL_ALIGNMENT_LEFT, true, true)
+	var x0 := p.position.x + p.size.x * 0.42
+	var w := p.end.x - 24.0 - x0
+	button(Rect2(x0, y, 56, 40), "−", id + ":-", false, 20)
+	text(Rect2(x0 + 56, y, w - 112, 40), value, 16, GOLD, HORIZONTAL_ALIGNMENT_CENTER, true, true)
+	button(Rect2(x0 + w - 56, y, 56, 40), "+", id + ":+", false, 20)
+
+
+func lobby_ip() -> String:
+	return _ip_box.text if _ip_box != null else ""
+
+
+## Player matches: rooms on the local network, or a room by address; then the room itself.
+func _draw_lobby() -> void:
+	var net: Net = main.net
+	var p := _panel_rect(760, 560)
+	draw_rect(p, Color(FELT, 1.0))
+	frame(p, LINE)
+	hit(p, "panel:none")
+	var x := p.position.x + 24.0
+	var w := p.size.x - 48.0
+	var y := p.position.y + 16.0
+	if not net.active():
+		text(Rect2(x, y, w, 40), Loc.t("vs_players"), 30, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+		text(Rect2(x, y + 42, w, 18), Loc.t("net_you") % net.my_name, 13, ASH)
+		y += 72.0
+		text(Rect2(x, y, w, 18), Loc.t("net_rooms"), 12, GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
+		y += 24.0
+		if net.rooms.is_empty():
+			text_wrap(Rect2(x, y, w, 60), Loc.t("net_searching"), 14, ASH)
+			y += 60.0
+		for ip in net.rooms.keys().slice(0, 4):
+			var rm: Dictionary = net.rooms[ip]
+			var r := Rect2(x, y, w, 48)
+			draw_rect(r, FELT2)
+			text(Rect2(x + 14, y + 4, w * 0.6, 22), String(rm.get("name", "?")), 17, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+			var mp := Maps.get_map(String(rm.get("map", "")))
+			text(Rect2(x + 14, y + 26, w * 0.6, 18), "%s · %s · %d/%d" % [Maps.txt(mp, "mode_name"), Maps.txt(mp, "name"), int(rm.get("n", 0)), Net.MAX_PLAYERS], 12, ASH)
+			button(Rect2(r.end.x - 130, y + 6, 120, 36), Loc.t("net_join"), "lob:join:" + String(ip), true, 15)
+			y += 56.0
+		y = maxf(y, p.position.y + 330.0)
+		button(Rect2(x, y, w, 52), Loc.t("net_host"), "lob:host", true, 20)
+		y += 70.0
+		text(Rect2(x, y, w, 18), Loc.t("net_by_address"), 12, GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
+		y += 22.0
+		if _ip_box == null:
+			_ip_box = LineEdit.new()
+			_ip_box.add_theme_font_override("font", font)
+			_ip_box.add_theme_font_size_override("font_size", 16)
+			_ip_box.placeholder_text = "192.168.1.20"
+			add_child(_ip_box)
+		_ip_box.visible = true
+		_ip_box.position = Vector2(x, y)
+		_ip_box.size = Vector2(w - 190, 44)
+		button(Rect2(x + w - 180, y, 180, 44), Loc.t("net_join"), "lob:join_ip", false, 15)
+		y += 54.0
+		if net_msg_text() != "":
+			text(Rect2(x, y, w, 20), net_msg_text(), 13, RED)
+		button(Rect2(x, p.end.y - 60, w, 44), Loc.t("close"), "lob:close", false, 16)
+		return
+	if net.players.is_empty():
+		text(Rect2(x, y, w, 40), Loc.t("net_connecting"), 26, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+		button(Rect2(x, p.end.y - 60, w, 44), Loc.t("net_leave"), "lob:leave", false, 16)
+		return
+	# the room
+	text(Rect2(x, y, w * 0.7, 36), net.room_name, 26, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+	text(Rect2(x + w * 0.6, y + 6, w * 0.4, 18), Loc.t("net_host_badge") if net.is_host() else Loc.t("net_joined"), 12, GOLD, HORIZONTAL_ALIGNMENT_RIGHT, true)
+	y += 42.0
+	var mw := (w - 16.0) / 3.0
+	for i in Maps.LIST.size():
+		var mp: Dictionary = Maps.LIST[i]
+		var r := Rect2(x + i * (mw + 8.0), y, mw, 44)
+		if net.is_host():
+			button(r, "", "lob:map:" + mp.key, false, 14, net.map_key == mp.key)
+		else:
+			draw_rect(r, FELT2 if net.map_key == mp.key else Color(0.12, 0.16, 0.26, 0.5))
+			if net.map_key == mp.key:
+				frame(r, GOLD, 2.0)
+		text(Rect2(r.position + Vector2(0, 3), Vector2(mw, 20)), Maps.txt(mp, "mode_name"), 14, BONE, HORIZONTAL_ALIGNMENT_CENTER, true)
+		text(Rect2(r.position + Vector2(0, 24), Vector2(mw, 16)), Maps.txt(mp, "name"), 11, GOLD, HORIZONTAL_ALIGNMENT_CENTER, true)
+	y += 56.0
+	# two teams, five seats each; empty seats are bots
+	var cw := (w - 16.0) / 2.0
+	for t in 2:
+		var cx := x + t * (cw + 16.0)
+		text(Rect2(cx, y, cw, 18), Loc.upper(GameData.team_name(t)), 12, GameData.TEAM_COLOR[t], HORIZONTAL_ALIGNMENT_LEFT, true)
+		var ry := y + 22.0
+		var seats := 0
+		for id in net.players:
+			var pl: Dictionary = net.players[id]
+			if int(pl.team) != t:
+				continue
+			var r := Rect2(cx, ry, cw, 38)
+			draw_rect(r, FELT2 if int(id) == net.my_id() else Color(0.12, 0.16, 0.26, 0.6))
+			token(String(pl.hero), Vector2(cx + 20, ry + 19), 14, GameData.TEAM_COLOR[t], 1.5)
+			text(Rect2(cx + 42, ry + 2, cw - 90, 20), String(pl.name), 14, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+			var hn := ""
+			for h in GameData.HEROES:
+				if h.key == pl.hero:
+					hn = h.name
+			text(Rect2(cx + 42, ry + 20, cw - 90, 16), hn, 11, ASH)
+			text(Rect2(r.end.x - 60, ry, 52, 38), "✓" if pl.ready else "…", 18, GOLD if pl.ready else ASH, HORIZONTAL_ALIGNMENT_RIGHT, true, true)
+			ry += 42.0
+			seats += 1
+		while seats < Match.TEAM_SIZE:
+			draw_rect(Rect2(cx, ry, cw, 38), Color(1, 1, 1, 0.03))
+			text(Rect2(cx + 14, ry, cw - 20, 38), Loc.t("net_bot_seat"), 13, Color(ASH, 0.6), HORIZONTAL_ALIGNMENT_LEFT, false, true)
+			ry += 42.0
+			seats += 1
+	y += 22.0 + 42.0 * Match.TEAM_SIZE + 8.0
+	var me: Dictionary = net.players.get(net.my_id(), {})
+	var bw := (w - 24.0) / 4.0
+	button(Rect2(x, y, bw, 48), Loc.t("net_team"), "lob:team", false, 14)
+	button(Rect2(x + bw + 8, y, bw, 48), Loc.t("net_not_ready") if me.get("ready", false) else Loc.t("net_ready"), "lob:ready", false, 14, me.get("ready", false))
+	if net.is_host():
+		var ok := net.all_ready()
+		button(Rect2(x + 2 * (bw + 8), y, bw, 48), Loc.t("net_start") if ok else Loc.t("net_wait"), "lob:start" if ok else "panel:none", ok, 15)
+	button(Rect2(x + 3 * (bw + 8), y, bw, 48), Loc.t("net_leave"), "lob:leave", false, 14)
+	y += 58.0
+	text(Rect2(x, y + 10, 120, 18), Loc.t("net_hero_hint"), 12, ASH, HORIZONTAL_ALIGNMENT_LEFT, true)
+	for i in GameData.HEROES.size():
+		var h: Dictionary = GameData.HEROES[i]
+		var c := Vector2(x + 150 + i * 50.0, y + 18)
+		token(h.key, c, 19, GOLD if String(me.get("hero", "")) == h.key else LINE, 2.5 if String(me.get("hero", "")) == h.key else 1.5)
+		hit(Rect2(c - Vector2(22, 22), Vector2(44, 44)), "hero:" + h.key)
+
+
+func net_msg_text() -> String:
+	return main.net_msg
+
+
+func _draw_settings() -> void:
+	var p := _panel_rect(620, 660)
+	draw_rect(p, FELT)
+	frame(p, LINE)
+	hit(p, "panel:none")
+	text(Rect2(p.position.x + 24, p.position.y + 16, p.size.x - 48, 40), Loc.t("settings"), 30, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+	var step := minf(52.0, (p.size.y - 150.0) / 9.0)
+	var y := p.position.y + 70.0
+	_choice_row(p, y, Loc.t("set_view"), [Loc.t("view_tps"), Loc.t("view_fps")], ["set:view:tps", "set:view:fps"], 0 if Settings.third_person else 1)
+	y += step
+	_step_row(p, y, Loc.t("set_sens"), "%.1f×" % Settings.sensitivity, "set:sens")
+	y += step
+	_choice_row(p, y, Loc.t("set_invert"), [Loc.t("off"), Loc.t("on")], ["set:inv:0", "set:inv:1"], 1 if Settings.invert_y else 0)
+	y += step
+	_step_row(p, y, Loc.t("set_volume"), Loc.pct(roundi(Settings.volume * 100.0)), "set:vol")
+	y += step
+	_choice_row(p, y, Loc.t("set_quality"), [Loc.t("q_low"), Loc.t("q_med"), Loc.t("q_high")], ["set:q:0", "set:q:1", "set:q:2"], Settings.quality)
+	y += step
+	_choice_row(p, y, Loc.t("set_dmg"), [Loc.t("off"), Loc.t("on")], ["set:dmg:0", "set:dmg:1"], 1 if Settings.damage_numbers else 0)
+	y += step
+	_choice_row(p, y, Loc.t("set_vib"), [Loc.t("off"), Loc.t("on")], ["set:vib:0", "set:vib:1"], 1 if Settings.vibration else 0)
+	y += step
+	_choice_row(p, y, Loc.t("set_fps"), [Loc.t("off"), Loc.t("on")], ["set:fps:0", "set:fps:1"], 1 if Settings.show_fps else 0)
+	y += step
+	_choice_row(p, y, Loc.t("set_lang"), ["Türkçe", "English"], ["set:lang:tr", "set:lang:en"], 0 if Loc.lang == "tr" else 1)
+	button(Rect2(p.position.x + 24, p.end.y - 64, p.size.x - 48, 48), Loc.t("close"), "panel:close", true, 18)
+
+
+func _draw_feedback() -> void:
+	var p := _panel_rect(640, 560)
+	draw_rect(p, FELT)
+	frame(p, LINE)
+	hit(p, "panel:none")
+	var x := p.position.x + 24.0
+	var w := p.size.x - 48.0
+	text(Rect2(x, p.position.y + 16, w, 40), Loc.t("feedback"), 30, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+	text_wrap(Rect2(x, p.position.y + 56, w, 40), Loc.t("fb_intro"), 13, ASH)
+	var y := p.position.y + 92.0
+	_choice_row(p, y, Loc.t("fb_kind"), [Loc.t("fb_bug"), Loc.t("fb_idea"), Loc.t("fb_other")], ["fb:kind:bug", "fb:kind:idea", "fb:kind:other"],
+		["bug", "idea", "other"].find(_fb_kind))
+	y += 52.0
+	text(Rect2(x, y, p.size.x * 0.4, 40), Loc.t("fb_rating"), 15, BONE, HORIZONTAL_ALIGNMENT_LEFT, true, true)
+	var sx := p.position.x + p.size.x * 0.42
+	for i in 5:
+		var c := Vector2(sx + 22 + i * 46, y + 20)
+		_star(c, 17.0, GOLD if i < _fb_rating else Color(BONE, 0.25))
+		hit(Rect2(c - Vector2(22, 22), Vector2(44, 44)), "fb:rate:%d" % (i + 1))
+	y += 54.0
+	var box := Rect2(x, y, w, p.end.y - 84.0 - y - 22.0)
+	_fb_box.visible = true
+	_fb_box.position = box.position
+	_fb_box.size = box.size
+	hit(box, "panel:none")
+	if _fb_status != "":
+		text(Rect2(x, box.end.y + 2, w, 20), _fb_status, 13, GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
+	var bw := (w - 12.0) / 2.0
+	button(Rect2(x, p.end.y - 64, bw, 48), Loc.t("fb_send"), "fb:send", true, 18)
+	button(Rect2(x + bw + 12, p.end.y - 64, bw, 48), Loc.t("close"), "panel:close", false, 18)
+
+
+func _star(c: Vector2, r: float, col: Color) -> void:
+	var pts := PackedVector2Array()
+	for i in 10:
+		var a := -PI / 2.0 + i * PI / 5.0
+		pts.append(c + Vector2(cos(a), sin(a)) * (r if i % 2 == 0 else r * 0.45))
+	draw_colored_polygon(pts, col)
+
+
+func _draw_story() -> void:
+	var hero: Dictionary = main.chosen
+	var p := _panel_rect(760, 640)
+	draw_rect(p, FELT)
+	frame(p, LINE)
+	hit(p, "panel:none")
+	var x := p.position.x + 28.0
+	var w := p.size.x - 56.0
+	var y := p.position.y + 18.0
+	text(Rect2(x, y, w, 18), Loc.upper(GameData.txt(AbilityData.kit_for(hero), "role")), 12, GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
+	y += 18.0
+	token(hero.key, Vector2(x + 24, y + 24), 23, hero.color, 2.5)
+	text(Rect2(x + 56, y, w - 56, 46), Loc.upper(String(hero.name)), 34, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+	y += 54.0
+	text(Rect2(x, y, w, 20), GameData.txt(hero, "title"), 14, ASH)
+	y += 30.0
+	var st := HeroStory.get_story(hero.key)
+	text(Rect2(x, y, w, 18), Loc.t("story_myth"), 12, GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
+	y += 20.0
+	y += text_wrap(Rect2(x, y, w, 300), st.story, 14, BONE) + 14.0
+	text(Rect2(x, y, w, 18), Loc.t("story_play"), 12, GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
+	y += 20.0
+	for tip in st.tips:
+		draw_circle(Vector2(x + 5, y + 9), 3.0, GOLD)
+		y += text_wrap(Rect2(x + 16, y, w - 16, 80), tip, 13, BONE) + 6.0
+	y += 6.0
+	text(Rect2(x, y, w, 20), Loc.t("story_diff") % ["●".repeat(st.difficulty) + "○".repeat(3 - st.difficulty)], 13, ASH, HORIZONTAL_ALIGNMENT_LEFT, true)
+	button(Rect2(x, p.end.y - 64, w, 48), Loc.t("close"), "panel:close", true, 18)
+
+
+func on_panel_button(id: String) -> void:
+	var parts := id.split(":")
+	match parts[0]:
+		"panel":
+			match parts[1]:
+				"close": close_panel()
+				"settings", "feedback", "story": open_panel(parts[1])
+		"set":
+			match parts[1]:
+				"view": Settings.third_person = parts[2] == "tps"
+				"sens": Settings.sensitivity = clampf(snappedf(Settings.sensitivity + (0.1 if parts[2] == "+" else -0.1), 0.1), 0.4, 2.0)
+				"inv": Settings.invert_y = parts[2] == "1"
+				"vol": Settings.volume = clampf(snappedf(Settings.volume + (0.1 if parts[2] == "+" else -0.1), 0.1), 0.0, 1.0)
+				"q": Settings.quality = int(parts[2])
+				"fps": Settings.show_fps = parts[2] == "1"
+				"dmg": Settings.damage_numbers = parts[2] == "1"
+				"vib":
+					Settings.vibration = parts[2] == "1"
+					Settings.buzz(40)
+				"lang": Loc.set_lang(parts[2])
+			Settings.save()
+			main.apply_settings()
+		"fb":
+			match parts[1]:
+				"kind": _fb_kind = parts[2]
+				"rate": _fb_rating = int(parts[2])
+				"send": _send_feedback()
+
+
+func _send_feedback() -> void:
+	var msg := _fb_box.text.strip_edges() if _fb_box != null else ""
+	if msg == "" and _fb_rating == 0:
+		_fb_status = Loc.t("fb_empty")
+		return
+	var m: Match = main.match_node
+	var data := {
+		kind = _fb_kind, rating = _fb_rating, text = msg,
+		version = ProjectSettings.get_setting("application/config/version"),
+		os = OS.get_name(), device = OS.get_model_name(), lang = Loc.lang,
+		hero = String(main.chosen.key), in_match = m != null and not m.demo,
+		quality = Settings.quality, view = "tps" if Settings.third_person else "fps",
+		fps = Engine.get_frames_per_second(), time = Time.get_datetime_string_from_system(true),
+	}
+	DirAccess.make_dir_recursive_absolute("user://feedback")
+	var f := FileAccess.open("user://feedback/%d.json" % Time.get_unix_time_from_system(), FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(data, "\t"))
+		f.close()
+	if FEEDBACK_URL != "":
+		var req := HTTPRequest.new()
+		add_child(req)
+		req.request_completed.connect(func(_r: int, code: int, _h: PackedStringArray, _b: PackedByteArray) -> void:
+			_fb_status = Loc.t("fb_sent") if code >= 200 and code < 300 else Loc.t("fb_saved")
+			req.queue_free())
+		req.request(FEEDBACK_URL, ["Content-Type: application/json"], HTTPClient.METHOD_POST, JSON.stringify(data))
+		_fb_status = Loc.t("fb_sending")
+	else:
+		_fb_status = Loc.t("fb_saved")
+	_fb_box.text = ""
+	_fb_rating = 0

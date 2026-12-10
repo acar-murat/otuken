@@ -21,3 +21,7 @@ android/build/
 .vs/
 .idea/
 .vscode/
+
+# Python caches
+__pycache__/
+*.pyc

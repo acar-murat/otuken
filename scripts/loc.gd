@@ -1,0 +1,177 @@
+class_name Loc
+extends RefCounted
+## Interface language. Turkish is the default; English is the alternative. The choice is saved in
+## user://settings.cfg. Hero and kit texts live in GameData with "_tr" variants (see GameData.txt).
+
+const LANGS: Array[String] = ["tr", "en"]
+const SETTINGS := "user://settings.cfg"
+
+static var lang := "tr"
+
+const S := {
+	"en": {
+		"eyebrow": "THE SACRED PLAIN OF THE GÖKTÜRKS",
+		"pitch": "Five against five, on ground you can break. Hold the Kut Tree until your side's claim reaches 100%.",
+		"choose": "CHOOSE YOUR HERO",
+		"rival": "RIVAL STRENGTH",
+		"controls": "Phone: left thumb moves, right thumb swipes to look; hold FIRE (drag it to aim). Buttons for alt fire, jump, both skills and the ultimate.\nPC: WASD, mouse to look, left click fires, right click alt fire, Space jump, E and Shift skills, Q ultimate, Esc pause.",
+		"slot_fire": "WEAPON", "slot_alt": "ALT FIRE", "slot_skill": "SKILL 1", "slot_skill2": "SKILL 2", "slot_ult": "ULTIMATE", "slot_passive": "PASSIVE",
+		"rmb": "R-Click",
+		"feed_saved": "%s kept %s alive", "feed_revived": "%s brought back %s",
+		"st_stun": "STUNNED", "st_blind": "BLINDED", "st_astray": "LED ASTRAY", "st_nightmare": "NIGHTMARE", "st_pinned": "PINNED DOWN",
+		"st_root": "SNARED", "st_swallowed": "SWALLOWED", "st_hidden": "HIDDEN IN THE SOIL", "st_mark": "MARKED", "st_slow": "SLOWED",
+		"st_noheal": "CANNOT HEAL", "st_burn": "BURNING", "st_lament": "LAMENT", "st_haste": "SWIFT", "st_ring": "PERI'S RING",
+		"st_disguise": "DISGUISED", "st_under": "UNDERGROUND", "st_sight": "THE PACK SEES ALL",
+		"health": "%s  ·  %d HEALTH",
+		"weapon": "WEAPON", "skill": "SKILL", "ultimate": "ULTIMATE",
+		"ride": "RIDE OUT",
+		"loading": "Raising the steppe…",
+		"you": " (YOU)", "you_lower": " (you)",
+		"map": "BATTLEFIELD", "tug": "TUĞ", "tug_carried": "TUĞ TAKEN", "cart": "KAĞNI",
+		"feed_seized": "%s seized the tuğ!", "feed_dropped": "The %s tuğ is on the ground", "feed_returned": "The %s tuğ is home",
+		"feed_captured": "%s brought the tuğ home: a round for %s", "feed_checkpoint": "The cart reached checkpoint %d",
+		"tug_seized": "Tuğ seized", "tug_seized_sub": "Carry it to your own tuğ.",
+		"tug_taken": "Our tuğ is taken", "tug_taken_sub": "Catch the carrier before they reach their base.",
+		"tug_both": "BOTH TUĞS TAKEN", "tug_ours_have": "WE HOLD THEIR TUĞ", "tug_they_have": "THEY HOLD OUR TUĞ",
+		"round_n": "ROUND %d", "round_next": "ROUND %d SOON", "round_won": "Round won", "round_lost": "Round lost", "round_draw": "Round drawn",
+		"ctf_sub": "Seize the enemy tuğ, keep yours.", "checkpoint": "Checkpoint %d", "overtime": "OVERTIME", "cp_n": "%d/%d", "cart_start": "START", "checkpoint_sub": "+%d seconds",
+		"cart_moving": "THE CART MOVES", "cart_contested": "CART CONTESTED", "cart_back": "THE CART ROLLS BACK",
+		"cart_attack": "ESCORT THE CART", "cart_defend": "STOP THE CART",
+		"start_ctf": "Seize the Tuğ", "start_escort_a": "Escort the kağnı", "start_escort_d": "Stop the kağnı",
+		"start_escort_sub": "Stand by the cart to move it to the pass in the iron mountain.",
+		"final_score": "%s · final score %s – %s",
+		"vs_bots": "VS BOTS", "vs_players": "PLAYER MATCH", "net_you": "You play as %s",
+		"net_rooms": "ROOMS ON THIS NETWORK", "net_searching": "Searching… Rooms on the same Wi-Fi network appear here. Or host one yourself.",
+		"net_join": "JOIN", "net_host": "HOST A ROOM", "net_by_address": "JOIN BY ADDRESS (LOCAL OR INTERNET)",
+		"net_connecting": "Connecting…", "net_leave": "LEAVE", "net_host_badge": "YOU HOST", "net_joined": "JOINED",
+		"net_bot_seat": "Bot", "net_team": "SWITCH SIDE", "net_ready": "READY", "net_not_ready": "NOT READY",
+		"net_start": "START", "net_wait": "WAITING…", "net_hero_hint": "HERO", "net_room_of": "%s's room",
+		"net_failed": "Could not connect.", "net_host_left": "The host left the match.", "net_cant_host": "Could not open a room (%s).",
+		"contested": "CONTESTED", "claiming": "CLAIMING %s", "unclaimed": "TREE UNCLAIMED",
+		"our_tree": "YOUR TREE", "enemy_tree": "ENEMY TREE", "kut_tree": "KUT TREE",
+		"fire": "FIRE", "jump": "JUMP",
+		"fallen": "FALLEN", "respawn": "Back at camp in %d",
+		"settings": "SETTINGS", "feedback": "FEEDBACK", "story": "STORY", "close": "CLOSE", "on": "On", "off": "Off",
+		"set_view": "Camera", "view_tps": "Third person", "view_fps": "First person", "set_sens": "Look sensitivity",
+		"set_invert": "Invert vertical look", "set_volume": "Volume", "set_quality": "Graphics", "q_low": "Low",
+		"q_med": "Medium", "q_high": "High", "set_fps": "Show FPS", "set_dmg": "Damage numbers", "set_vib": "Vibration", "set_lang": "Language",
+		"fb_intro": "Found a bug or have an idea? Tell us. Your game version and device are attached automatically.",
+		"fb_kind": "Type", "fb_bug": "Bug", "fb_idea": "Idea", "fb_other": "Other", "fb_rating": "Your rating",
+		"fb_hint": "What happened, or what would make the game better?", "fb_send": "SEND",
+		"fb_empty": "Write something or give a rating first.", "fb_sending": "Sending...",
+		"fb_sent": "Thank you! Your feedback was sent.", "fb_saved": "Thank you! Your feedback was saved.",
+		"story_myth": "IN THE MYTHS", "story_play": "HOW TO PLAY", "story_diff": "Difficulty: %s",
+		"paused": "PAUSED", "resume": "RESUME", "sound_on": "SOUND: ON", "sound_off": "SOUND: OFF", "leave": "LEAVE MATCH",
+		"victory": "VICTORY", "defeat": "DEFEAT", "draw": "DRAW",
+		"draw_sub": "Neither side could hold the tree.",
+		"won_sub": "%s holds Ötüken. Your side's claim reached %s.",
+		"lost_sub": "%s took Ötüken. Your side reached %s.",
+		"col_hero": "HERO", "col_k": "K", "col_d": "D", "col_dmg": "DAMAGE", "col_heal": "HEALING",
+		"rematch": "REMATCH", "change_hero": "CHANGE HERO",
+		"start_title": "Hold the Kut Tree", "start_sub": "Stand under its branches. Break the ground if you must.",
+		"taken_title": "Tree taken", "taken_sub": "Hold it to raise your claim",
+		"lost_title": "Tree lost", "lost_sub2": "Stand under the branches to win it back",
+		"feed_kill": "%s  ▸  %s", "feed_ult": "%s: %s!", "feed_took": "%s took the Kut Tree",
+		"lang_button": "TÜRKÇE",
+	},
+	"tr": {
+		"eyebrow": "GÖKTÜRKLERİN KUTSAL OVASI",
+		"pitch": "Beşe beş, yıkılabilir arazide. Tarafının hâkimiyeti %100'e ulaşana dek Kut Ağacı'nı elinde tut.",
+		"choose": "KAHRAMANINI SEÇ",
+		"rival": "RAKİP GÜCÜ",
+		"controls": "Telefon: sol başparmakla yürü, sağ başparmağı kaydırarak bak; ATEŞ düğmesine basılı tut (sürükleyerek nişan al). İkincil atış, zıplama, iki beceri ve nihai güç için ayrı düğmeler var.\nPC: WASD ile yürü, fareyle bak; sol tık ateş, sağ tık ikincil atış, Boşluk zıplar, E ve Shift beceriler, Q nihai güç, Esc duraklatır.",
+		"slot_fire": "SİLAH", "slot_alt": "İKİNCİL", "slot_skill": "BECERİ 1", "slot_skill2": "BECERİ 2", "slot_ult": "NİHAİ GÜÇ", "slot_passive": "PASİF",
+		"rmb": "Sağ Tık",
+		"feed_saved": "%s, %s adlı dostunu ölümün elinden aldı", "feed_revived": "%s, %s adlı dostunu diriltti",
+		"st_stun": "SERSEMLEDİN", "st_blind": "GÖZLERİN KAMAŞTI", "st_astray": "YOLUNU ŞAŞIRDIN", "st_nightmare": "KARABASAN", "st_pinned": "ÜSTÜNE ÇÖKÜLDÜ",
+		"st_root": "KAPANA KISILDIN", "st_swallowed": "YUTULDUN", "st_hidden": "TOPRAKTA SAKLISIN", "st_mark": "İŞARETLENDİN", "st_slow": "YAVAŞLADIN",
+		"st_noheal": "İYİLEŞEMEZSİN", "st_burn": "YANIYORSUN", "st_lament": "AĞIT", "st_haste": "HIZLISIN", "st_ring": "PERİ'NİN YÜZÜĞÜ",
+		"st_disguise": "KILIK DEĞİŞTİRDİN", "st_under": "YERALTINDASIN", "st_sight": "SÜRÜ HER ŞEYİ GÖRÜYOR",
+		"health": "%s  ·  %d CAN",
+		"weapon": "SİLAH", "skill": "BECERİ", "ultimate": "NİHAİ GÜÇ",
+		"ride": "ATLAN!",
+		"loading": "Bozkır hazırlanıyor…",
+		"you": " (SEN)", "you_lower": " (sen)",
+		"map": "SAVAŞ ALANI", "tug": "TUĞ", "tug_carried": "TUĞ KAPILDI", "cart": "KAĞNI",
+		"feed_seized": "%s tuğu kaptı!", "feed_dropped": "%s tuğu yerde", "feed_returned": "%s tuğu yerine döndü",
+		"feed_captured": "%s tuğu getirdi: raunt %s tarafının", "feed_checkpoint": "Kağnı %d. konak yerine vardı",
+		"tug_seized": "Tuğ kapıldı", "tug_seized_sub": "Onu kendi tuğunun yanına götür.",
+		"tug_taken": "Tuğumuz kapıldı", "tug_taken_sub": "Taşıyan üssüne varmadan onu yakala.",
+		"tug_both": "İKİ TUĞ DA KAPILDI", "tug_ours_have": "ONLARIN TUĞU BİZDE", "tug_they_have": "TUĞUMUZ ONLARDA",
+		"round_n": "%d. RAUNT", "round_next": "%d. RAUNT BAŞLIYOR", "round_won": "Raunt bizim", "round_lost": "Raunt onların", "round_draw": "Raunt berabere",
+		"ctf_sub": "Düşman tuğunu kap, kendininkini koru.", "checkpoint": "%d. konak", "overtime": "UZATMA", "cp_n": "%d/%d", "cart_start": "BAŞLANGIÇ", "checkpoint_sub": "+%d saniye",
+		"cart_moving": "KAĞNI İLERLİYOR", "cart_contested": "KAĞNI ÇEKİŞMELİ", "cart_back": "KAĞNI GERİ KAYIYOR",
+		"cart_attack": "KAĞNIYI GÖTÜR", "cart_defend": "KAĞNIYI DURDUR",
+		"start_ctf": "Tuğ Kapma", "start_escort_a": "Kağnıyı götür", "start_escort_d": "Kağnıyı durdur",
+		"start_escort_sub": "Kağnıyı demir dağdaki geçide yürütmek için yanında dur.",
+		"final_score": "%s · sonuç %s – %s",
+		"vs_bots": "BOTLARA KARŞI", "vs_players": "OYUNCU MAÇI", "net_you": "Adın: %s",
+		"net_rooms": "BU AĞDAKİ ODALAR", "net_searching": "Aranıyor… Aynı Wi-Fi ağındaki odalar burada görünür. Ya da kendin bir oda kur.",
+		"net_join": "KATIL", "net_host": "ODA KUR", "net_by_address": "ADRESLE KATIL (YEREL YA DA İNTERNET)",
+		"net_connecting": "Bağlanıyor…", "net_leave": "AYRIL", "net_host_badge": "ODA SENİN", "net_joined": "KATILDIN",
+		"net_bot_seat": "Bot", "net_team": "TARAF DEĞİŞTİR", "net_ready": "HAZIRIM", "net_not_ready": "HAZIR DEĞİLİM",
+		"net_start": "BAŞLAT", "net_wait": "BEKLENİYOR…", "net_hero_hint": "KAHRAMAN", "net_room_of": "%s odası",
+		"net_failed": "Bağlanılamadı.", "net_host_left": "Oda sahibi maçtan ayrıldı.", "net_cant_host": "Oda açılamadı (%s).",
+		"contested": "ÇEKİŞMELİ", "claiming": "ALINIYOR %s", "unclaimed": "AĞAÇ SAHİPSİZ",
+		"our_tree": "AĞAÇ SİZDE", "enemy_tree": "AĞAÇ DÜŞMANDA", "kut_tree": "KUT AĞACI",
+		"fire": "ATEŞ", "jump": "ZIPLA",
+		"fallen": "DÜŞTÜN", "respawn": "%d sn sonra obaya dönüyorsun",
+		"settings": "AYARLAR", "feedback": "GERİ BİLDİRİM", "story": "HİKÂYESİ", "close": "KAPAT", "on": "Açık", "off": "Kapalı",
+		"set_view": "Kamera", "view_tps": "Üçüncü şahıs", "view_fps": "Birinci şahıs", "set_sens": "Bakış hassasiyeti",
+		"set_invert": "Dikey bakışı ters çevir", "set_volume": "Ses düzeyi", "set_quality": "Grafik", "q_low": "Düşük",
+		"q_med": "Orta", "q_high": "Yüksek", "set_fps": "FPS göster", "set_dmg": "Hasar sayıları", "set_vib": "Titreşim", "set_lang": "Dil",
+		"fb_intro": "Bir hata mı buldun, bir fikrin mi var? Bize yaz. Oyun sürümün ve cihazın otomatik eklenir.",
+		"fb_kind": "Tür", "fb_bug": "Hata", "fb_idea": "Öneri", "fb_other": "Diğer", "fb_rating": "Puanın",
+		"fb_hint": "Ne oldu, ya da oyunu ne daha iyi yapardı?", "fb_send": "GÖNDER",
+		"fb_empty": "Önce bir şey yaz ya da puan ver.", "fb_sending": "Gönderiliyor...",
+		"fb_sent": "Teşekkürler! Geri bildirimin gönderildi.", "fb_saved": "Teşekkürler! Geri bildirimin kaydedildi.",
+		"story_myth": "MİTLERDE", "story_play": "NASIL OYNANIR", "story_diff": "Zorluk: %s",
+		"paused": "DURAKLATILDI", "resume": "DEVAM", "sound_on": "SES: AÇIK", "sound_off": "SES: KAPALI", "leave": "MAÇTAN ÇIK",
+		"victory": "ZAFER", "defeat": "YENİLGİ", "draw": "BERABERE",
+		"draw_sub": "İki taraf da ağacı elinde tutamadı.",
+		"won_sub": "Ötüken'e %s hükmediyor. Tarafının hâkimiyeti: %s.",
+		"lost_sub": "Ötüken'i %s aldı. Tarafının hâkimiyeti: %s.",
+		"col_hero": "KAHRAMAN", "col_k": "ÖLDÜRME", "col_d": "ÖLÜM", "col_dmg": "HASAR", "col_heal": "İYİLEŞTİRME",
+		"rematch": "RÖVANŞ", "change_hero": "KAHRAMAN DEĞİŞTİR",
+		"start_title": "Kut Ağacı'nı tut", "start_sub": "Dallarının altında dur. Gerekirse toprağı yar.",
+		"taken_title": "Ağaç alındı", "taken_sub": "Hâkimiyetinizi artırmak için elinizde tutun",
+		"lost_title": "Ağaç kaybedildi", "lost_sub2": "Geri almak için dallarının altına gir",
+		"feed_kill": "%s  ▸  %s", "feed_ult": "%s: %s!", "feed_took": "%s, Kut Ağacı'nı aldı",
+		"lang_button": "ENGLISH",
+	},
+}
+
+
+static func t(key: String) -> String:
+	var table: Dictionary = S.get(lang, S.en)
+	return table.get(key, S.en.get(key, key))
+
+
+## A percentage the way the language writes it: "%42" in Turkish, "42%" in English.
+static func pct(n: int) -> String:
+	return ("%%%d" % n) if lang == "tr" else ("%d%%" % n)
+
+
+static func upper(s: String) -> String:
+	# Turkish dotted/dotless i: i → İ, ı → I (String.to_upper would turn i into I).
+	if lang == "tr":
+		s = s.replace("i", "İ").replace("ı", "I")
+	return s.to_upper()
+
+
+static func load_settings() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(SETTINGS) == OK:
+		var l: String = cfg.get_value("ui", "lang", "tr")
+		if LANGS.has(l):
+			lang = l
+
+
+static func set_lang(l: String) -> void:
+	if not LANGS.has(l):
+		return
+	lang = l
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS)
+	cfg.set_value("ui", "lang", l)
+	cfg.save(SETTINGS)

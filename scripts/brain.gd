@@ -26,13 +26,17 @@ static func think(m: Match, u: Unit, dt: float) -> Dictionary:
 		A.think = randf_range(0.18, 0.3)
 		var best: Unit = null
 		var bs := INF
+		# Blinded by Sirius: sees no one. In a nightmare: only what is close.
+		var sight := 0.0 if u.status("blind") else (6.0 if u.status("nightmare") else SIGHT)
 		for e in m.units:
 			if not e.alive or e.team == u.team:
 				continue
+			if e.untouchable() or e.status("disguise"):
+				continue  # hidden, swallowed, or wearing a friendly face
 			if e.pos2().distance_squared_to(Steppe.SPAWN[e.team]) < (2.0 * M) * (2.0 * M):
 				continue  # do not dive into enemy camps
 			var d := u.pos2().distance_to(e.pos2())
-			if d > SIGHT:
+			if d > sight:
 				continue
 			var s := d - (1.2 * M if e.hp_frac() < 0.4 else 0.0)
 			if s < bs and m.world.line_of_sight(u.chest(), e.chest()):
@@ -53,7 +57,9 @@ static func think(m: Match, u: Unit, dt: float) -> Dictionary:
 					w = a
 			A.ward = w
 
-	var t: Unit = A.tgt if A.tgt != null and A.tgt.alive else null
+	var t: Unit = A.tgt if A.tgt != null and A.tgt.alive and not A.tgt.untouchable() and not A.tgt.status("disguise") else null
+	if u.status("blind"):
+		t = null
 	if t != null:
 		A.seen += dt
 	var hp_r := u.hp_frac()
@@ -78,7 +84,7 @@ static func think(m: Match, u: Unit, dt: float) -> Dictionary:
 	elif k == GameData.Kit.HEALER and ward != null and u.pos2().distance_to(ward.pos2()) > 1.6 * M and ward.hp_frac() < 0.95:
 		goal = ward.pos2()
 	else:
-		goal = Steppe.POINT + A.off
+		goal = m.goal_for(u, A.off)
 	if goal.x != INF and u.pos2().distance_to(goal) > 0.24 * M:
 		mv = _nav_dir(m, u, goal, dt)
 
@@ -97,33 +103,86 @@ static func think(m: Match, u: Unit, dt: float) -> Dictionary:
 	if mv.length() > 1.0:
 		mv = mv.normalized()
 
-	var c := { move = mv, fire = false, skill = false, ult = false }
+	var c := { move = mv, fire = false, alt = false, skill = false, skill2 = false, ult = false }
 	if t != null:
-		var aim := t.pos2()
+		# Aim in 3D at the chest, leading moving targets for projectiles; jitter blurs both angles.
+		var aim := t.chest()
 		if not u.kit.melee:
-			aim += t.vel2 * (dist / u.kit.proj_speed * 0.85)
+			var lead: Vector2 = t.vel2 * (dist / u.kit.proj_speed * 0.85)
+			aim += Vector3(lead.x, 0.0, lead.y)
+		var to := aim - u.eye()
 		A.jit += (randf_range(-1.0, 1.0) * u.jitter - A.jit) * minf(1.0, dt * 4.0)
-		u.ang = atan2(aim.y - u.pos2().y, aim.x - u.pos2().x) + A.jit
+		u.ang = atan2(to.z, to.x) + A.jit
+		u.pitch = atan2(to.y, Vector2(to.x, to.z).length()) + A.jit * 0.4
 		var rng: float = (u.kit.range + u.r + t.r * 0.6) if u.kit.melee else u.kit.range * 0.92
 		c.fire = A.seen > u.react and dist < rng
 	elif mv.length_squared() > 0.0001:
 		u.ang = rotate_toward(u.ang, atan2(mv.y, mv.x), dt * 8.0)
+		u.pitch = move_toward(u.pitch, 0.0, dt)
 
-	if u.skill_t <= 0.0:
-		match k:
-			GameData.Kit.TANK: c.skill = t != null and dist < 3.2 * M and hp_r < 0.85
-			GameData.Kit.WOLF: c.skill = t != null and dist > 0.9 * M and dist < 2.5 * M and A.seen > u.react
-			GameData.Kit.ARCHER: c.skill = t != null and dist < 4.8 * M and A.seen > u.react
-			GameData.Kit.HEALER: c.skill = hp_r < 0.55 or m.count_near(u, 2.4 * M, false, 0.6) > 0
-	if u.ult >= 100.0:
-		match k:
-			GameData.Kit.TANK:
-				var n := m.count_near(u, 2.3 * M, true)
-				c.ult = n >= 2 or (n >= 1 and hp_r < 0.45)
-			GameData.Kit.WOLF: c.ult = t != null and dist < 4.2 * M
-			GameData.Kit.ARCHER: c.ult = t != null and A.seen > u.react + 0.3
-			GameData.Kit.HEALER: c.ult = m.count_near(u, 3.2 * M, false, 0.5) >= 2 or hp_r < 0.3
+	_abilities(m, u, c, t, dist, hp_r)
 	return c
+
+
+## When each hero reaches for each ability. `t` is the foe in sight (or null), `dist` how far.
+static func _abilities(m: Match, u: Unit, c: Dictionary, t: Unit, dist: float, hp_r: float) -> void:
+	var ready := t != null and u.ai.seen > u.react
+	var hurt_allies := m.count_near(u, 15.0, false, 0.5)
+	var foes_near := m.count_near(u, 6.0, true)
+	match String(u.hero.key):
+		"alp":
+			c.alt = ready and dist > 4.0 and dist < 16.0
+			c.skill = t != null and dist < 3.2 * M and hp_r < 0.85
+			c.skill2 = ready and dist > 5.0 and dist < 10.0
+			c.ult = foes_near >= 1 and m.count_near(u, 12.0, false) >= 2
+		"asena":
+			c.alt = ready and dist > 3.0 and dist < 22.0
+			c.skill = ready and dist < 10.0
+			c.skill2 = ready and dist > 1.7 and dist < 4.8
+			c.ult = t != null and dist < 4.2 * M
+		"mergen":
+			c.alt = t != null and dist < 6.0
+			c.skill = ready and dist < 30.0 and not t.status("mark")
+			c.skill2 = t != null and (hp_r < 0.4 or dist < 2.5)
+			c.ult = ready and u.ai.seen > u.react + 0.3
+		"umay":
+			c.alt = hp_r < 0.55 or m.count_near(u, 4.4, false, 0.6) > 0
+			c.skill = hurt_allies > 0
+			c.skill2 = ready and dist < 12.0
+			var fallen := 0
+			for a in m.units:
+				if a.team == u.team and not a.alive and Vector2(a.death_pos.x, a.death_pos.z).distance_to(u.pos2()) < 15.0:
+					fallen += 1
+			c.ult = fallen >= 1 or m.count_near(u, 6.0, false, 0.5) >= 2 or hp_r < 0.3
+		"tepegoz":
+			c.alt = ready and dist < 5.5
+			c.skill = t != null and hp_r < 0.75 and dist < 8.0
+			c.skill2 = t != null and dist < 3.6
+			var n := m.count_near(u, 2.3 * M, true)
+			c.ult = n >= 2 or (n >= 1 and hp_r < 0.45)
+		"albasti":
+			c.alt = ready and dist > 1.5 and dist < 4.0
+			c.skill = ready and dist < 8.0 and t.kit.id != GameData.Kit.TANK
+			c.skill2 = t == null or dist > 9.0
+			c.ult = m.count_near(u, 16.0, true) >= 2
+		"sulmus":
+			c.alt = ready and dist < 9.0
+			c.skill = ready and dist < 15.0
+			c.skill2 = t != null and hp_r < 0.45
+			c.ult = ready and dist < 35.0
+		"erlik":
+			c.alt = ready and dist < 2.8
+			c.skill = t != null
+			var low := false
+			for a in m.units:
+				if a.alive and a.team == u.team and a.hp_frac() < 0.3 and a.pos2().distance_to(u.pos2()) < 15.0:
+					low = true
+			c.skill2 = low
+			c.ult = foes_near >= 2 or hurt_allies >= 2
+	c.alt = c.alt and u.alt_t <= 0.0
+	c.skill = c.skill and u.skill_t <= 0.0
+	c.skill2 = c.skill2 and u.skill2_t <= 0.0
+	c.ult = c.ult and u.ult >= 100.0
 
 
 ## Direction toward `goal` along the navigation mesh; straight at it while no mesh is baked.

@@ -13,6 +13,9 @@ var nav_ready := false
 var nav_version := 0
 var point_light: OmniLight3D
 var ground_material: ShaderMaterial
+var scenery: Scenery
+
+signal dug(x: float, z: float, radius_flat: float)   ## a crater, for network play
 
 var _nav_mesh: NavigationMesh
 var _nav_dirty := false
@@ -25,11 +28,14 @@ func build() -> void:
 	Steppe.reset_craters()
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://shaders/ground.gdshader")
-	mat.set_shader_parameter("point_r", Steppe.POINT_R)
+	mat.set_shader_parameter("point_r", Steppe.POINT_R if Maps.mode() == "control" else 0.0)
 	mat.set_shader_parameter("spawn_x", absf(Steppe.SPAWN[1].x))
 	mat.set_shader_parameter("spawn_r", Steppe.SPAWN_R)
 	mat.set_shader_parameter("team0_col", GameData.TEAM_COLOR[0])
 	mat.set_shader_parameter("team1_col", GameData.TEAM_COLOR[1])
+	for k in ["grass", "moss", "soil", "rock"]:
+		mat.set_shader_parameter(k + "_tex", load("res://assets/textures/%s_col.jpg" % k))
+		mat.set_shader_parameter(k + "_nrm", load("res://assets/textures/%s_nrm.jpg" % k))
 	ground_material = mat
 	uses_voxels = ClassDB.class_exists("VoxelTerrain") and not OS.has_feature("no_voxels") and OS.get_environment("OTUKEN_NO_VOXELS") != "1"
 	ground = (load("res://scripts/ground/ground_voxel.gd") if uses_voxels else load("res://scripts/ground/ground_mesh.gd")).new()
@@ -43,8 +49,14 @@ func build() -> void:
 	add_child(backdrop)
 	backdrop.setup()  # Terrain3D setup is async (texture generation); it fills in when ready
 
+	scenery = Scenery.new()
+	scenery.name = "Scenery"
+	add_child(scenery)
+	scenery.build()
 	_build_obstacles()
-	_build_tree()
+	if Maps.mode() == "control":
+		_build_tree()
+	_build_landmarks()
 	_build_camps()
 	_setup_navigation()
 	print("[OTUKEN] world: voxels=%s terrain3d=%s physics=%s" % [uses_voxels, uses_terrain3d, ProjectSettings.get_setting("physics/3d/physics_engine")])
@@ -59,6 +71,7 @@ func reset_ground() -> void:
 	ground.name = "Ground"
 	add_child(ground)
 	ground.setup(mat)
+	scenery.restore()
 	nav_ready = false
 	_nav_dirty = true
 	_nav_wait = 0.0
@@ -82,6 +95,8 @@ func dig(x: float, z: float, radius_flat: float) -> void:
 	var s := Steppe.crater_sphere(x, z, r)
 	Steppe.add_crater(s)
 	ground.dig(s)
+	scenery.cut(x, z, radius_flat)
+	dug.emit(x, z, radius_flat)
 	_nav_dirty = true
 	_nav_wait = 0.6
 
@@ -200,33 +215,13 @@ func _build_obstacles() -> void:
 		if t == Steppe.Ob.BALBAL:
 			cyl.height = 2.4
 			col.position.y = 0.6
-			_balbal(body, o.z)
+			scenery.add_balbal(body, o.z, Vector3(0, base, 0))
 		else:
 			cyl.height = 3.0
 			col.position.y = 0.4
-			_rock(body, o.z, o.x * 13.0 + o.y * 7.0)
+			scenery.add_rock(body, o.z, int(absf(o.x * 13.0 + o.y * 7.0)) + (1 if o.x > 0 else 0))
 		col.shape = cyl
 		body.add_child(col)
-
-
-func _balbal(parent: Node3D, r: float) -> void:
-	# A carved standing stone (balbal) with a face turned toward the camera (south, +z).
-	var grey := Color(0.55, 0.56, 0.59)
-	var carve := Color(0.2, 0.2, 0.23)
-	Props.box(parent, Vector3(0, 0.7, 0), Vector3(r * 1.5, 1.4, r * 1.05), grey)
-	Props.sphere(parent, Vector3(0, 1.4, 0), Vector3(r * 1.5, 0.5, r * 1.05), grey)
-	var f := r * 0.53
-	Props.box(parent, Vector3(-r * 0.3, 1.18, f), Vector3(r * 0.35, 0.06, 0.05), carve)
-	Props.box(parent, Vector3(r * 0.3, 1.18, f), Vector3(r * 0.35, 0.06, 0.05), carve)
-	Props.box(parent, Vector3(0, 1.04, f), Vector3(0.05, 0.2, 0.05), carve)
-	Props.box(parent, Vector3(-r * 0.2, 0.86, f), Vector3(r * 0.45, 0.05, 0.05), carve, Vector3(0, 0, 14))
-	Props.box(parent, Vector3(r * 0.2, 0.86, f), Vector3(r * 0.45, 0.05, 0.05), carve, Vector3(0, 0, -14))
-
-
-func _rock(parent: Node3D, r: float, seed_value: float) -> void:
-	var rock := Color(0.34, 0.36, 0.41)
-	Props.box(parent, Vector3(0, 0.45, 0), Vector3(r * 1.6, 1.1, r * 1.4), rock, Vector3(4, fmod(seed_value, 90.0), 3))
-	Props.box(parent, Vector3(r * 0.25, 0.8, -r * 0.1), Vector3(r, 0.9, r), rock.lightened(0.12), Vector3(9, fmod(seed_value * 3.0, 90.0), -6))
 
 
 func _build_tree() -> void:
@@ -242,42 +237,261 @@ func _build_tree() -> void:
 	col.shape = cyl
 	col.position.y = 1.0
 	t.add_child(col)
-	var bark := Color(0.27, 0.19, 0.12)
-	Props.cylinder(t, Vector3(0, 1.0, 0), 0.5, 2.0, bark)
-	for i in 5:
-		var a := TAU * i / 5.0 + 0.4
-		Props.cylinder(t, Vector3(cos(a) * 0.55, 2.0, sin(a) * 0.55), 0.09, 1.1, bark, Vector3(rad_to_deg(sin(a)) * 0.9, 0, rad_to_deg(-cos(a)) * 0.9))
-	var leaf_a := Color(0.42, 0.55, 0.25)
-	var leaf_b := Color(0.78, 0.64, 0.27)
-	for i in 6:
-		var a := TAU * i / 6.0
-		Props.sphere(t, Vector3(cos(a) * 0.8, 2.5 + (i % 2) * 0.15, sin(a) * 0.8), Vector3.ONE * 0.95, leaf_b if i % 3 == 0 else leaf_a)
-	Props.sphere(t, Vector3(0, 2.75, 0), Vector3.ONE * 1.15, leaf_a)
-	var rags: Array[Color] = [Color(0.91, 0.89, 0.82), Color(0.76, 0.25, 0.18), Color(0.24, 0.48, 0.84), Color(0.91, 0.71, 0.29)]
-	for i in 10:
-		var a := TAU * i / 10.0 + 0.2
-		var rr := 1.15 + (i % 2) * 0.1
-		Props.box(t, Vector3(cos(a) * rr, 1.95 - (i % 2) * 0.15, sin(a) * rr), Vector3(0.09, 0.4, 0.03), rags[i % 4], Vector3(0, -rad_to_deg(a), 0), false)
+	scenery.add_kut_tree(t)
 	point_light = OmniLight3D.new()
-	point_light.position = Vector3(0, 2.6, 0)
+	point_light.position = Vector3(0, 3.4, 0)
 	point_light.omni_range = 8.0
 	point_light.light_energy = 1.4
 	point_light.light_color = Color(0.91, 0.71, 0.29)
 	t.add_child(point_light)
 
 
+## Each map's own landmarks (the tuğ flags and the cart belong to the game mode).
+func _build_landmarks() -> void:
+	match Maps.current:
+		"orhun":
+			# Kül Tigin's and Bilge Kagan's steles on their stone turtles, behind each tuğ, with the
+			# altar and the carved couples of their enclosures; kurgan stone rings; the Orkhon river.
+			for team in 2:
+				var sx := -1.0 if team == 0 else 1.0
+				_stele(Vector3(sx * 17.4, Steppe.base_height(sx * 17.4, 0.0), 0.0), team)
+				_altar(Vector3(sx * 12.9, 0.0, 0.0))
+				for z in [-6.2, 6.2]:
+					_couple(Vector3(sx * 17.0, 0.0, z), sx)
+			for k in Steppe.kurgans:
+				_stone_ring(Vector2(k.x, k.y), k.z * 0.75)
+			_river()
+		"ergenekon":
+			_forge(Vector3(-19.5, Steppe.base_height(-19.5, 3.6), 3.6))
+			_iron_mountain()
+			_cliffs()
+			_road_dressing()
+			_wolf_stone(Vector3(18.5, 0.0, 3.2))
+
+
+func _stele(p: Vector3, team: int) -> void:
+	var body := StaticBody3D.new()
+	body.collision_layer = LAYER_WORLD
+	body.collision_mask = 0
+	body.position = p
+	body.rotation.y = PI / 2.0
+	add_child(body)
+	var col := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(1.6, 4.2, 1.4)
+	col.shape = box
+	col.position.y = 2.0
+	body.add_child(col)
+	var stone := Color(0.55, 0.53, 0.5)
+	# the turtle: shell, head and four feet
+	Props.sphere(body, Vector3(0, 0.25, 0), Vector3(1.7, 0.75, 2.2), stone.darkened(0.15))
+	Props.sphere(body, Vector3(0, 0.3, 1.25), Vector3(0.5, 0.42, 0.6), stone.darkened(0.15))
+	for f in [Vector2(-0.7, 0.75), Vector2(0.7, 0.75), Vector2(-0.7, -0.75), Vector2(0.7, -0.75)]:
+		Props.sphere(body, Vector3(f.x, 0.1, f.y), Vector3(0.45, 0.25, 0.5), stone.darkened(0.2))
+	# the stele: 3.3 m tall, 1.3 m wide, with a rounded crown and the khagan's ibex emblem
+	Props.box(body, Vector3(0, 2.25, 0), Vector3(1.3, 3.3, 0.42), stone)
+	Props.cylinder(body, Vector3(0, 3.9, 0), 0.65, 0.42, stone, Vector3(90, 0, 0))
+	Props.box(body, Vector3(0, 3.55, 0.22), Vector3(0.55, 0.4, 0.04), GameData.TEAM_COLOR[team].darkened(0.2))
+	for i in 7:   # rows of runes
+		Props.box(body, Vector3(0, 1.0 + i * 0.32, 0.215), Vector3(0.95, 0.05, 0.02), stone.darkened(0.45), Vector3.ZERO, false)
+
+
+## The smith's forge where the exodus begins: anvil, bellows and a fire.
+func _forge(p: Vector3) -> void:
+	var n := Node3D.new()
+	n.position = p
+	add_child(n)
+	Props.box(n, Vector3(0, 0.35, 0), Vector3(1.4, 0.7, 1.4), Color(0.35, 0.33, 0.3))
+	Props.box(n, Vector3(0, 0.85, 0), Vector3(0.7, 0.3, 0.35), Color(0.18, 0.18, 0.2))
+	Props.sphere(n, Vector3(0.9, 0.5, 0.0), Vector3(0.9, 0.5, 0.7), Color(0.42, 0.28, 0.18))
+	var fire := Props.sphere(n, Vector3(-0.3, 0.95, 0.0), Vector3(0.45, 0.35, 0.45), Color(1.0, 0.45, 0.1), Vector3.ZERO, false)
+	var fm := _own_mat(fire)
+	fm.emission_enabled = true
+	fm.emission = Color(1.0, 0.5, 0.15)
+	fm.emission_energy_multiplier = 3.0
+	var l := OmniLight3D.new()
+	l.position = Vector3(-0.3, 1.4, 0)
+	l.light_color = Color(1.0, 0.55, 0.2)
+	l.light_energy = 1.6
+	l.omni_range = 6.0
+	n.add_child(l)
+
+
+## The iron mountain beyond the east camp, with the molten pass the cart must reach.
+func _iron_mountain() -> void:
+	var n := Node3D.new()
+	n.name = "IronMountain"
+	add_child(n)
+	var iron := Color(0.24, 0.23, 0.25)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 840
+	for i in 14:
+		var z := -26.0 + i * 4.0
+		if absf(z) < 2.5:
+			continue   # the pass
+		var h := rng.randf_range(12.0, 22.0)
+		var x := 31.0 + rng.randf_range(0.0, 5.0)
+		var rock := Props.box(n, Vector3(x, h * 0.5 - 1.0, z), Vector3(rng.randf_range(5.0, 8.0), h, rng.randf_range(4.0, 6.0)), iron.lightened(rng.randf_range(0.0, 0.12)),
+			Vector3(rng.randf_range(-6.0, 6.0), rng.randf_range(0.0, 40.0), rng.randf_range(-5.0, 5.0)))
+		var rm := _own_mat(rock)
+		rm.metallic = 0.7
+		rm.roughness = 0.45
+	# the melted cleft: glowing iron in the pass
+	var glow := Props.box(n, Vector3(33.0, 3.0, 0.0), Vector3(6.0, 6.0, 1.6), Color(1.0, 0.4, 0.1), Vector3.ZERO, false)
+	var gm := _own_mat(glow)
+	gm.emission_enabled = true
+	gm.emission = Color(1.0, 0.42, 0.12)
+	gm.emission_energy_multiplier = 2.0
+	var l := OmniLight3D.new()
+	l.position = Vector3(29.0, 3.0, 0.0)
+	l.light_color = Color(1.0, 0.5, 0.2)
+	l.light_energy = 2.0
+	l.omni_range = 12.0
+	n.add_child(l)
+
+
 func _build_camps() -> void:
-	# The shanyrak emblems are painted by the ground shader; here only the yurts.
+	# The shanyrak emblems are painted by the ground shader; here the yurts, doors to the field.
 	for team in 2:
 		var sx := -1.0 if team == 0 else 1.0
 		for z in [-4.5, 4.5]:
 			var p := Vector3(sx * 27.5, Steppe.base_height(sx * 27.5, z), z)
-			Props.cylinder(self, p + Vector3(0, 0.7, 0), 1.5, 1.4, Color(0.86, 0.82, 0.72))
-			Props.sphere(self, p + Vector3(0, 1.4, 0), Vector3(3.0, 1.3, 3.0), Color(0.8, 0.76, 0.66))
-			Props.cylinder(self, p + Vector3(0, 1.42, 0), 1.52, 0.1, GameData.TEAM_COLOR[team])
+			scenery.add_yurt(p, Vector3(0, p.y, 0), GameData.TEAM_COLOR[team])
 
 
 func set_point_owner(owner_team: int) -> void:
+	if point_light == null:
+		return
 	var c := GameData.TEAM_COLOR[owner_team] if owner_team >= 0 else Color(0.91, 0.71, 0.29)
 	point_light.light_color = c
 	ground_material.set_shader_parameter("point_col", c)
+
+
+func _ground(x: float, z: float) -> Vector3:
+	return Vector3(x, Steppe.base_height(x, z), z)
+
+
+func _altar(p: Vector3) -> void:
+	p = _ground(p.x, p.z)
+	var stone := Color(0.6, 0.57, 0.52)
+	Props.box(self, p + Vector3(0, 0.3, 0), Vector3(1.2, 0.6, 0.8), stone)
+	Props.box(self, p + Vector3(0, 0.65, 0), Vector3(1.4, 0.1, 1.0), stone.darkened(0.15))
+	Props.cylinder(self, p + Vector3(0, 0.76, 0), 0.18, 0.12, Color(0.55, 0.4, 0.25))   # offering bowl
+
+
+## A carved couple: two small stone figures side by side, as found in the khagans' enclosures.
+func _couple(p: Vector3, face: float) -> void:
+	for dz in [-0.32, 0.32]:
+		var q := _ground(p.x, p.z + dz)
+		var n := Node3D.new()
+		n.position = q
+		add_child(n)
+		scenery.add_balbal(n, 0.32, Vector3(-face * 5.0, 0, 0))
+
+
+func _stone_ring(c: Vector2, r: float) -> void:
+	for i in 12:
+		var a := TAU * i / 12.0
+		var q := _ground(c.x + cos(a) * r, c.y + sin(a) * r)
+		Props.box(self, q + Vector3(0, 0.08, 0), Vector3(0.35, 0.22, 0.28), Color(0.62, 0.6, 0.56), Vector3(0, rad_to_deg(a) * 1.7, 0), false)
+
+
+func _river() -> void:
+	var water := Props.box(self, Vector3(0, 0.4, -24.5), Vector3(90.0, 0.1, 5.0), Color(0.3, 0.5, 0.62, 0.85), Vector3.ZERO, false)
+	var wm := _own_mat(water)
+	wm.roughness = 0.08
+	wm.metallic = 0.3
+	for i in 10:
+		var n := Node3D.new()
+		n.position = Vector3(-40.0 + i * 9.0, 0.2, -21.5 - (i % 3) * 0.7)
+		add_child(n)
+		scenery.add_rock(n, 0.7 + (i % 3) * 0.3, 300 + i)
+
+
+## Ergenekon is a green valley ringed by sheer cliffs.
+func _cliffs() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 552
+	for side in [-1.0, 1.0]:
+		var x := -34.0
+		while x < 30.0:
+			var h := rng.randf_range(9.0, 17.0)
+			# the north wall stands back past the menu camera (the hero showcase is at z 19.5)
+			var z: float = rng.randf_range(31.0, 34.0) if side > 0.0 else -rng.randf_range(20.5, 23.0)
+			var c := Props.box(self, Vector3(x, h * 0.5 - 1.0, z), Vector3(rng.randf_range(5.0, 8.0), h, rng.randf_range(3.0, 5.0)), Color(0.5, 0.47, 0.42).lightened(rng.randf_range(0.0, 0.1)),
+				Vector3(rng.randf_range(-4.0, 4.0), rng.randf_range(-25.0, 25.0), side * rng.randf_range(2.0, 8.0)))
+			var cm := _own_mat(c)
+			cm.albedo_texture = load("res://assets/textures/rock_col.jpg")
+			cm.uv1_triplanar = true
+			cm.uv1_world_triplanar = true
+			cm.uv1_scale = Vector3.ONE * 0.12
+			x += rng.randf_range(4.5, 6.5)
+
+
+## Torches and fences along the cart road, so the way is easy to read from anywhere.
+func _road_dressing() -> void:
+	var path: Array = Maps.get_map().path
+	var length := Maps.path_length(path)
+	var d := 3.0
+	var i := 0
+	while d < length - 2.0:
+		var pd := Maps.path_point(path, d)
+		var p: Vector2 = pd[0]
+		var dir: Vector2 = pd[1]
+		var side := Vector2(-dir.y, dir.x) * (2.7 if i % 2 == 0 else -2.7)
+		var q := _ground(p.x + side.x, p.y + side.y)
+		if not _blocked(Vector2(q.x, q.z), 1.0):
+			Props.cylinder(self, q + Vector3(0, 0.8, 0), 0.06, 1.6, Color(0.3, 0.2, 0.12))
+			Props.cylinder(self, q + Vector3(0, 1.65, 0), 0.12, 0.18, Color(0.25, 0.2, 0.18))
+			var flame := Props.sphere(self, q + Vector3(0, 1.85, 0), Vector3(0.22, 0.32, 0.22), Color(1.0, 0.6, 0.2), Vector3.ZERO, false)
+			_own_mat(flame).shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		# a short rail fence on the other side
+		var fs := -side
+		var f0 := _ground(p.x + fs.x * 1.05, p.y + fs.y * 1.05)
+		if i % 3 == 1 and not _blocked(Vector2(f0.x, f0.z), 1.2):
+			var yaw := rad_to_deg(atan2(-dir.y, dir.x))
+			for k in [-0.9, 0.9]:
+				Props.box(self, f0 + Vector3(dir.x * k, 0.45, dir.y * k), Vector3(0.1, 0.9, 0.1), Color(0.36, 0.25, 0.15))
+			Props.box(self, f0 + Vector3(0, 0.7, 0), Vector3(2.0, 0.07, 0.06), Color(0.42, 0.3, 0.18), Vector3(0, yaw, 0))
+			Props.box(self, f0 + Vector3(0, 0.4, 0), Vector3(2.0, 0.07, 0.06), Color(0.42, 0.3, 0.18), Vector3(0, yaw, 0))
+		d += 3.6
+		i += 1
+
+
+func _blocked(p: Vector2, pad: float) -> bool:
+	for o in Steppe.obstacles:
+		if p.distance_to(Vector2(o.x, o.y)) < o.z + pad:
+			return true
+	return absf(p.x) > Steppe.HX - 0.5 or absf(p.y) > Steppe.HZ - 0.5
+
+
+## The gray wolf that led the people out, carved in stone above the pass: the wolf trail's end.
+func _wolf_stone(p: Vector3) -> void:
+	p = _ground(p.x, p.z)
+	var n := Node3D.new()
+	n.position = p
+	n.rotation.y = PI * 0.15
+	add_child(n)
+	var rock := Node3D.new()
+	n.add_child(rock)
+	scenery.add_rock(rock, 1.0, 77)
+	var g := Color(0.62, 0.62, 0.64)
+	var w := Node3D.new()
+	w.position = Vector3(0, 1.55, 0)
+	n.add_child(w)
+	Props.capsule(w, Vector3(0, 0.45, 0), 0.26, 1.1, g, Vector3(0, 0, 90))
+	Props.sphere(w, Vector3(0.55, 0.62, 0), Vector3(0.36, 0.38, 0.32), g)
+	Props.box(w, Vector3(0.82, 0.58, 0), Vector3(0.3, 0.16, 0.16), g.darkened(0.1))
+	for z in [-0.09, 0.09]:
+		Props.box(w, Vector3(0.52, 0.86, z), Vector3(0.08, 0.18, 0.06), g.darkened(0.15), Vector3(0, 0, -10))
+	for x in [-0.35, 0.35]:
+		for z in [-0.12, 0.12]:
+			Props.cylinder(w, Vector3(x, 0.12, z), 0.05, 0.5, g.darkened(0.1))
+	Props.cylinder(w, Vector3(-0.68, 0.5, 0), 0.07, 0.55, g, Vector3(0, 0, 55))
+
+
+## A private copy of a mesh's (shared, cached) material, safe to change.
+func _own_mat(mi: MeshInstance3D) -> StandardMaterial3D:
+	var m := (mi.material_override as StandardMaterial3D).duplicate() as StandardMaterial3D
+	mi.material_override = m
+	return m

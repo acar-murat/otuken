@@ -8,6 +8,7 @@ var world: World
 var fx: Fx
 var sfx: Sfx
 var camera: Camera3D
+var sun: DirectionalLight3D
 var screen: GameScreen
 var match_node: Match
 var side := 0
@@ -22,7 +23,18 @@ var team_label: Array[String] = ["", ""]
 var end_rows: Array = []
 var tech_line := ""
 
-var _pending := ""            ## what to start once the ground is ready: "demo" or "match"
+var _pending := ""            ## what to start once the ground is ready: "demo", "match" or "net"
+var net: Net
+var net_msg := ""             ## why the last network match ended early, shown in the lobby
+var _net_roster: Array = []
+var _net_diff := 1
+var _snap_t := 0.0
+var _wait_t := 0.0
+var _last_hp := 0.0
+var _viewmodel: Node3D
+var _vm_swing := 0.0
+var _vm_kick := 0.0
+var _player_was_alive := true
 var _showcase: Node3D
 var _showcase_model: Node3D
 var _showcase_key := ""
@@ -32,7 +44,8 @@ var _end_delay := -1.0
 var _loading_t := 0.0
 
 # Automated test mode (simulator/emulator/CI): export feature "autotest", env OTUKEN_AUTOTEST=1,
-# or `-- --autotest` on the command line. OTUKEN_SHOTS=<dir> saves screenshots, OTUKEN_QUIT=<s> quits.
+# or `-- --autotest` on the command line. OTUKEN_SHOTS=<dir> saves screenshots
+# (every OTUKEN_SHOT_EVERY seconds, default 6), OTUKEN_QUIT=<s> quits.
 var _autotest := false
 var _auto_t := 0.0
 var _auto_next := 0.0
@@ -45,6 +58,11 @@ var _errors := 0
 
 
 func _ready() -> void:
+	Loc.load_settings()
+	Settings.load_all()
+	Maps.current = Maps.get_map(Settings.map).key
+	if OS.get_environment("OTUKEN_MAP") != "":
+		Maps.current = Maps.get_map(OS.get_environment("OTUKEN_MAP")).key
 	var args := OS.get_cmdline_user_args()
 	_autotest = OS.has_feature("autotest") or OS.get_environment("OTUKEN_AUTOTEST") == "1" or args.has("--autotest")
 	_shots_dir = OS.get_environment("OTUKEN_SHOTS")
@@ -59,12 +77,33 @@ func _ready() -> void:
 	world.name = "World"
 	add_child(world)
 	world.build()
+	apply_settings()
 	fx = Fx.new()
 	fx.name = "Fx"
 	add_child(fx)
 	sfx = Sfx.new()
 	sfx.name = "Sfx"
 	add_child(sfx)
+	if Settings.player_name == "":
+		Settings.player_name = "%s%d" % [["Alp", "Bögü", "Kaya", "Tonga", "Bilge", "Ilteriş", "Toygar", "Ayaz"][randi() % 8], 10 + randi() % 90]
+		Settings.save()
+	net = Net.new()
+	net.name = "Net"
+	add_child(net)
+	net.my_name = Settings.player_name
+	net.start.connect(_on_net_start)
+	net.snapshot.connect(func(d: Dictionary) -> void:
+		if match_node != null and match_node.replica and state != State.LOADING:
+			_snaps += 1
+			match_node.apply_snapshot(d))
+	net.event.connect(_on_net_event)
+	net.hit.connect(_on_net_hit)
+	net.left.connect(func(reason: String) -> void:
+		net_msg = reason
+		if match_node != null and not match_node.demo:
+			_reset_and_start("demo")
+		screen.open_panel("lobby"))
+	world.dug.connect(_on_dug)
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	screen = GameScreen.new()
@@ -107,7 +146,7 @@ func _setup_environment() -> void:
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
-	var sun := DirectionalLight3D.new()
+	sun = DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, -35, 0)
 	sun.light_color = Color(1.0, 0.92, 0.8)
 	sun.light_energy = 1.15
@@ -127,43 +166,116 @@ func _start_pending() -> void:
 	match_node.name = "Match"
 	add_child(match_node)
 	match_node.feed.connect(_on_feed)
+	match_node.kill_feed.connect(_on_kill_feed)
 	match_node.banner.connect(_on_banner)
 	match_node.ended.connect(_on_ended)
 	match_node.sound.connect(func(c: String) -> void: if not match_node.demo: sfx.play(c))
 	match_node.shake.connect(func(a: float) -> void: _shake = maxf(_shake, a))
+	if _pending == "net":
+		match_node.setup_roster(world, fx, _net_roster, net.my_id(), not net.is_host(), _net_diff)
+		match_node.inputs = net.inputs
+		match_node.net_hit.connect(func(peer: int, t: int, a: float, h: bool, k: bool) -> void: net.send_hit(peer, t, a, h, k))
+		_wait_t = 0.0
+		_last_hp = match_node.player.max_hp
+		net.report_loaded()
 	if _pending == "demo":
 		match_node.setup(world, fx, true, {}, 1)
 		state = State.MENU
 		_showcase.visible = true
 		_demo_restart = -1.0
 	else:
-		match_node.setup(world, fx, false, chosen, difficulty)
+		if _pending == "match":
+			match_node.setup(world, fx, false, chosen, difficulty)
 		var p := match_node.player
 		for t in 2:
-			team_label[t] = GameData.TEAM_NAME[t].to_upper() + (" (YOU)" if t == p.team else "")
+			team_label[t] = Loc.upper(GameData.team_name(t)) + (Loc.t("you") if t == p.team else "")
 		feed_items.clear()
 		screen.reset_input()
 		_end_delay = -1.0
 		_shake = 0.0
-		_on_banner("Hold the Kut Tree", "Stand under its branches. Break the ground if you must.")
+		match Maps.mode():
+			"ctf": _on_banner(Loc.t("start_ctf"), Maps.txt(Maps.get_map(), "desc"))
+			"escort": _on_banner(Loc.t("start_escort_a") if p.team == ModeEscort.ATTACK else Loc.t("start_escort_d"), Loc.t("start_escort_sub"))
+			_: _on_banner(Loc.t("start_title"), Loc.t("start_sub"))
 		_showcase.visible = false
+		_face_player_view()
+		_apply_view()
+		match_node.hit_confirm.connect(screen.show_hit)
+		match_node.dealt.connect(screen.show_damage)
+		match_node.shake.connect(func(_a: float) -> void: screen.show_hurt())
 		state = State.PLAYING
+		capture_mouse()
 	_pending = ""
 
 
 ## Fresh, unbroken ground for every match: rebuild the field, then start once it has loaded.
 func _reset_and_start(what: String) -> void:
+	release_mouse()
+	if _viewmodel != null:
+		_viewmodel.queue_free()
+		_viewmodel = null
 	if match_node != null:
 		match_node.queue_free()
 		match_node = null
-	world.reset_ground()
+	if Steppe.map_key != Maps.current:
+		_rebuild_world()
+	else:
+		world.reset_ground()
 	_pending = what
 	_loading_t = 0.0
 	state = State.LOADING
 
 
+## Lobby actions: host or join a room, change team or hero, get ready, start, leave.
+func _lobby_button(a: String) -> void:
+	net_msg = ""
+	if a == "host":
+		var err := net.host(chosen.key)
+		if err != OK:
+			net_msg = Loc.t("net_cant_host") % error_string(err)
+	elif a.begins_with("join:"):
+		if net.join(a.substr(5)) != OK:
+			net_msg = Loc.t("net_failed")
+	elif a == "join_ip":
+		var ip := screen.lobby_ip().strip_edges()
+		if ip != "" and net.join(ip) != OK:
+			net_msg = Loc.t("net_failed")
+	elif a == "team":
+		var me: Dictionary = net.players.get(net.my_id(), {})
+		if not me.is_empty():
+			net.set_me(chosen.key, 1 - int(me.team), me.ready)
+	elif a == "ready":
+		var me: Dictionary = net.players.get(net.my_id(), {})
+		if not me.is_empty():
+			net.set_me(chosen.key, me.team, not me.ready)
+	elif a.begins_with("map:"):
+		net.set_room(a.substr(4), net.difficulty)
+	elif a == "start":
+		if net.is_host() and net.all_ready():
+			net.start_match()
+	elif a == "leave":
+		net.leave()
+	elif a == "close":
+		net.leave()
+		net.browse(false)
+		screen.close_panel()
+
+
+## A different map: a whole new field (ground, mounds, cover, landmarks, navigation).
+func _rebuild_world() -> void:
+	world.name = "OldWorld"
+	world.queue_free()
+	world = World.new()
+	world.name = "World"
+	add_child(world)
+	world.build()
+	apply_settings()
+
+
 func on_button(id: String) -> void:
 	sfx.play("tap")
+	if id in ["resume", "quit", "menu", "ride", "again", "pause", "pause_toggle"]:
+		screen.close_panel()
 	if id.begins_with("side:"):
 		side = int(id.get_slice(":", 1))
 		if chosen.side != side:
@@ -174,27 +286,84 @@ func on_button(id: String) -> void:
 			if h.key == id.get_slice(":", 1):
 				chosen = h
 		_set_showcase(chosen)
+		if net.active():
+			var me: Dictionary = net.players.get(net.my_id(), {})
+			if not me.is_empty():
+				net.set_me(chosen.key, me.team, me.ready)
+	elif id == "lang":
+		Loc.set_lang("en" if Loc.lang == "tr" else "tr")
+	elif id.begins_with("map:"):
+		var key := id.get_slice(":", 1)
+		if key != Maps.current:
+			Maps.current = key
+			Settings.map = key
+			Settings.save()
+			_reset_and_start("demo")
 	elif id.begins_with("diff:"):
 		difficulty = int(id.get_slice(":", 1))
+	elif (id == "again" or id == "menu" or id == "quit") and net.active():
+		if id == "again" and net.in_match:
+			net.end_match()   # back to the room for the next match
+		else:
+			net.leave()
+		_reset_and_start("demo")
+		if id == "again":
+			screen.open_panel("lobby")
 	elif id == "ride" or id == "again":
 		_reset_and_start("match")
 	elif id == "menu" or id == "quit":
 		_reset_and_start("demo")
+	elif id == "vs_players":
+		Settings.last_hero = chosen.key
+		Settings.save()
+		net_msg = ""
+		net.browse(true)
+		screen.open_panel("lobby")
+	elif id.begins_with("lob:"):
+		_lobby_button(id.substr(4))
 	elif id == "pause":
 		if state == State.PLAYING and not match_node.over:
 			state = State.PAUSED
 			screen.reset_input()
+			release_mouse()
 	elif id == "pause_toggle":
 		if state == State.PLAYING and not match_node.over:
 			state = State.PAUSED
 			screen.reset_input()
+			release_mouse()
 		elif state == State.PAUSED:
 			state = State.PLAYING
+			capture_mouse()
 	elif id == "resume":
 		state = State.PLAYING
 		screen.reset_input()
+		capture_mouse()
 	elif id == "sound":
 		sfx.muted = not sfx.muted
+	elif id.begins_with("set:") or id.begins_with("panel:") or id.begins_with("fb:"):
+		screen.on_panel_button(id)
+
+
+## Applies saved settings: volume, render resolution, shadows, grass, and the camera view.
+func apply_settings() -> void:
+	if sun != null:
+		sun.light_color = Maps.get_map().sun
+	Settings.apply(get_viewport(), sun, world.scenery if world != null else null)
+	_apply_view()
+
+
+## Third person (default) shows your hero from over the shoulder; first person shows hands and weapon.
+func _apply_view() -> void:
+	if match_node == null or match_node.demo or match_node.player == null:
+		return
+	var p := match_node.player
+	p.set_first_person(not Settings.third_person)
+	if Settings.third_person:
+		if _viewmodel != null:
+			_viewmodel.queue_free()
+			_viewmodel = null
+	elif _viewmodel == null:
+		_build_viewmodel(p)
 
 
 func _notification(what: int) -> void:
@@ -206,7 +375,21 @@ func _notification(what: int) -> void:
 func _on_feed(text: String, team: int) -> void:
 	if match_node == null or match_node.demo:
 		return
+	if net.is_host() and not match_node.replica:
+		net.send_event("feed", [text, team])
 	feed_items.push_front({ text = text, team = team, born = Time.get_ticks_msec() / 1000.0 })
+	if feed_items.size() > 5:
+		feed_items.pop_back()
+
+
+func _on_kill_feed(killer: String, killer_team: int, victim: String, victim_team: int, by_player: bool, of_player: bool) -> void:
+	if match_node == null or match_node.demo:
+		return
+	if net.is_host() and not match_node.replica:
+		net.send_event("kill", [killer, killer_team, victim, victim_team])
+	feed_items.push_front({ text = "", team = killer_team, born = Time.get_ticks_msec() / 1000.0,
+		a = killer + (Loc.t("you_lower") if by_player else ""), at = killer_team,
+		b = victim + (Loc.t("you_lower") if of_player else ""), bt = victim_team, mine = by_player or of_player })
 	if feed_items.size() > 5:
 		feed_items.pop_back()
 
@@ -243,8 +426,19 @@ func _physics_process(dt: float) -> void:
 				_demo_restart -= dt
 				if _demo_restart <= 0.0:
 					_reset_and_start("demo")
+		State.PLAYING, State.PAUSED when net.active() and match_node != null and not match_node.demo:
+			_net_physics(dt)
 		State.PLAYING:
-			var cmd := screen.read_player(match_node.player, camera)
+			var p := match_node.player
+			if p.alive and not _player_was_alive:
+				_face_player_view()   # just respawned: look out over the field again
+			_player_was_alive = p.alive
+			var cmd := screen.read_player()
+			if Settings.third_person and p.alive and p.ai == null:
+				_tps_aim(p, cmd)
+			if p.ai != null:
+				cmd.erase("yaw")   # autopilot (self-test) aims for itself
+				cmd.erase("pitch")
 			if not match_node.over:
 				match_node.step(dt, cmd)
 			else:
@@ -271,7 +465,137 @@ func _process(dt: float) -> void:
 		_auto_tick(dt)
 
 
+## A network match frame. Host: run the match with everyone's input, send snapshots. Client: send
+## our input, show the host's state.
+func _net_physics(dt: float) -> void:
+	var p := match_node.player
+	if p.alive and not _player_was_alive:
+		_face_player_view()
+	_player_was_alive = p.alive
+	var cmd := screen.read_player() if state == State.PLAYING else {}
+	if Settings.third_person and p.alive and state == State.PLAYING:
+		_tps_aim(p, cmd)
+	if net.is_host():
+		if not net.everyone_loaded() and _wait_t < 25.0:
+			_wait_t += dt   # wait for slower phones to finish loading the field
+			match_node.tick_visuals(dt)
+			return
+		if not match_node.over:
+			match_node.step(dt, cmd)
+		else:
+			match_node.tick_visuals(dt)
+		_snap_t -= dt
+		if _snap_t <= 0.0:
+			_snap_t = 1.0 / Net.SNAP_RATE
+			var snap := match_node.snapshot()
+			if snap.has("st"):   # the slow stats go on their own, so each packet stays small
+				net.send_event("stats", [snap.st])
+				snap.erase("st")
+			net.send_snapshot(snap)
+	else:
+		if OS.get_environment("OTUKEN_NET") != "":   # self-test: walk the field and shoot
+			cmd = { move = Vector2(0.3 * sin(match_node.time * 0.7), 1.0), fire = true, yaw = sin(match_node.time * 0.25) * 0.9 + (0.0 if p.team == 0 else PI), pitch = 0.0,
+				skill = fmod(match_node.time, 9.0) < 0.1 }
+		if not match_node.over:
+			net.send_input(cmd)
+		match_node.step_replica(dt, cmd)
+		if p.hp < _last_hp - 0.5 and p.alive:
+			_shake = maxf(_shake, 0.25)
+			screen.show_hurt()
+			sfx.play("hurt")
+		_last_hp = p.hp
+	if match_node.over and state == State.PLAYING:
+		_end_delay -= dt
+		if _end_delay <= 0.0:
+			_enter_end()
+
+
+## Network self-test: OTUKEN_NET=host opens a room and starts when someone has joined and is
+## ready; OTUKEN_NET=join:<address> joins it and gets ready. Both play on autopilot.
+var _net_tried := false
+var _net_log := 0.0
+var _snaps := 0
+
+
+func _auto_net(how: String) -> void:
+	if state == State.MENU and not net.active() and not _net_tried and _auto_t > 6.0:
+		_net_tried = true
+		screen.open_panel("lobby")
+		if how == "browse":
+			net.browse(true)
+			return
+		_lobby_button("host" if how == "host" else "join:" + how.substr(5))
+		print("[OTUKEN] net: %s -> %s" % [how, "ok" if net.active() else net_msg])
+	if net.active() and not net.in_match:
+		var me: Dictionary = net.players.get(net.my_id(), {})
+		if not me.is_empty() and not me.ready:
+			_lobby_button("ready")
+		if net.is_host() and net.players.size() >= int(OS.get_environment("OTUKEN_NET_MIN") if OS.get_environment("OTUKEN_NET_MIN") != "" else "2") and net.all_ready():
+			print("[OTUKEN] net: starting with %d players on %s" % [net.players.size(), net.map_key])
+			_lobby_button("start")
+	if state == State.PLAYING and net.is_host() and match_node.player.ai == null:
+		match_node.player.ai = BotState.new()
+	_net_log -= get_physics_process_delta_time()
+	if _net_log <= 0.0 and match_node != null and not match_node.demo:
+		_net_log = 5.0
+		var p := match_node.player
+		print("[OTUKEN] net t=%.0f role=%s players=%d loaded=%s state=%d score=%d/%d me=%s hp=%d pos=(%.1f,%.1f) units=%d snaps=%d" % [match_node.time,
+			"host" if net.is_host() else "client", net.players.size(), net.everyone_loaded(), state, int(match_node.score[0]), int(match_node.score[1]),
+			p.hero.key, int(p.hp), p.pos2().x, p.pos2().y, match_node.units.size(), _snaps])
+
+
+func _on_net_start(roster: Array, map_key: String, diff: int) -> void:
+	_net_roster = roster
+	_net_diff = diff
+	Maps.current = map_key
+	screen.close_panel()
+	_reset_and_start("net")
+
+
+func _on_net_event(kind: String, args: Array) -> void:
+	match kind:
+		"feed":
+			_on_feed(args[0], args[1])
+		"kill":
+			var p := match_node.player if match_node != null else null
+			if p == null:
+				return
+			var by: bool = args[0] == String(p.hero.name) and args[1] == p.team
+			var of: bool = args[2] == String(p.hero.name) and args[3] == p.team
+			_on_kill_feed(args[0], args[1], args[2], args[3], by, of)
+			if by:
+				sfx.play("kill")
+		"stats":
+			if match_node != null and match_node.replica:
+				match_node.apply_snapshot_stats(args[0])
+		"dig":
+			if not net.is_host():
+				world.dig(args[0], args[1], args[2])
+		"left":
+			if net.is_host() and match_node != null:
+				match_node.seat_to_bot(args[0])
+
+
+## Client: our own hit, confirmed by the host.
+func _on_net_hit(target: int, amount: float, headshot: bool, killed: bool) -> void:
+	if match_node == null or target < 0 or target >= match_node.units.size():
+		return
+	var t := match_node.units[target]
+	screen.show_hit(headshot, killed)
+	screen.show_damage(t, amount, headshot, killed)
+	sfx.play("headshot" if headshot else "tick")
+	t.flash(Color(1, 0.85, 0.35) if headshot else Color(1, 1, 1))
+	if headshot or killed:
+		Settings.buzz(45 if killed else 18, 0.8 if killed else 0.4)
+
+
+func _on_dug(x: float, z: float, r: float) -> void:
+	if net.is_host() and match_node != null and not match_node.demo:
+		net.send_event("dig", [x, z, r])
+
+
 func _enter_end() -> void:
+	release_mouse()
 	state = State.ENDED
 	end_rows = match_node.units.duplicate()
 	end_rows.sort_custom(func(a: Unit, b: Unit) -> bool: return a.team < b.team if a.team != b.team else a.kills > b.kills)
@@ -279,16 +603,106 @@ func _enter_end() -> void:
 
 # ------------------------------------------------------------------------------ camera
 
+## First person: the camera sits at the player's eyes and turns with their view. While they are
+## down, it rises over the spot where they fell.
 func _place_game_camera(dt: float) -> void:
-	var p := match_node.player.global_position
-	var aspect := get_viewport().get_visible_rect().size.aspect()
-	var k := clampf(1.75 / maxf(0.3, aspect), 1.0, 2.2)
-	var want := p + Vector3(0, 19.0, 10.5) * k
-	camera.global_position = camera.global_position.lerp(want, 1.0 - exp(-dt * 8.0))
-	camera.look_at(camera.global_position + (p + Vector3(0, 0, -0.8) - want), Vector3.UP)
+	var p := match_node.player
+	camera.fov = 72.0
+	camera.near = 0.05
+	if p.ai != null:
+		screen.look_yaw = p.ang     # autopilot: the view follows the bot's aim
+		screen.look_pitch = p.pitch
+	var yaw := screen.look_yaw
+	var pitch := screen.look_pitch
+	if p.alive and Settings.third_person:
+		camera.rotation = Vector3(pitch, atan2(-cos(yaw), -sin(yaw)), 0.0)
+		camera.global_position = _shoulder_cam(p, dt)
+	elif p.alive:
+		camera.global_position = p.eye()
+	else:
+		camera.global_position = camera.global_position.lerp(p.global_position + Vector3(0, 5.0, 0), 1.0 - exp(-dt * 2.0))
+		pitch = -0.9
+	camera.rotation = Vector3(pitch, atan2(-cos(yaw), -sin(yaw)), 0.0)
 	if _shake > 0.0:
-		camera.global_position += Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * _shake * 0.35
+		camera.rotation += Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * _shake * 0.02
 		_shake = maxf(0.0, _shake - dt * 2.5)
+	_animate_viewmodel(dt, p)
+
+
+## Over the right shoulder, pulled in front of anything solid between the hero and the camera.
+const TPS_BACK := 1.5 * GameData.M
+const TPS_RIGHT := 0.36 * GameData.M
+const TPS_UP := 0.14 * GameData.M
+var _tps_dist := TPS_BACK
+
+
+func _shoulder_cam(p: Unit, dt: float) -> Vector3:
+	var b := camera.global_basis
+	var pivot := p.eye() + b.x * TPS_RIGHT + Vector3.UP * TPS_UP
+	var want := TPS_BACK
+	var q := PhysicsRayQueryParameters3D.create(p.eye(), pivot + b.z * TPS_BACK, World.LAYER_WORLD)
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	if not hit.is_empty():
+		want = maxf(0.3, (hit.position as Vector3).distance_to(pivot) - 0.25)
+	# Snap in fast when something blocks the view, ease back out when it clears.
+	_tps_dist = want if want < _tps_dist else lerpf(_tps_dist, want, 1.0 - exp(-dt * 4.0))
+	return pivot + b.z * _tps_dist
+
+
+## In third person the crosshair sits on the camera's line, not the hero's eye line: aim the hero
+## at whatever the crosshair is on, so shots land where the player points.
+func _tps_aim(p: Unit, cmd: Dictionary) -> void:
+	var fwd := -camera.global_basis.z
+	var from := camera.global_position + fwd * (_tps_dist + 0.5)
+	var to := from + fwd * 120.0
+	var q := PhysicsRayQueryParameters3D.create(from, to, World.LAYER_WORLD | World.LAYER_UNITS, [p.get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	var target: Vector3 = hit.position if not hit.is_empty() else to
+	var d := (target - p.eye()).normalized()
+	cmd.yaw = atan2(d.z, d.x)
+	cmd.pitch = asin(clampf(d.y, -1.0, 1.0))
+
+
+func _face_player_view() -> void:
+	screen.look_yaw = match_node.player.ang
+	screen.look_pitch = -0.05
+
+
+func capture_mouse() -> void:
+	if not _autotest and not OS.has_feature("mobile") and state == State.PLAYING:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func release_mouse() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+# ------------------------------------------------------------------------------ viewmodel
+
+## The player's hands and weapon, cut from their hero's model (see Viewmodel).
+func _build_viewmodel(u: Unit) -> void:
+	if _viewmodel != null:
+		_viewmodel.queue_free()
+	_viewmodel = Viewmodel.make(u.hero.key, u.hero.color)
+	camera.add_child(_viewmodel)
+	_vm_kick = 0.0
+	_vm_swing = 0.0
+
+
+func _animate_viewmodel(dt: float, u: Unit) -> void:
+	if _viewmodel == null:
+		return
+	_viewmodel.visible = u.alive
+	if u.fire_t > u.kit.fire_cd - 0.06:
+		_vm_kick = 1.0
+		if u.kit.melee and _vm_swing <= 0.0:
+			_vm_swing = 1.0
+	_vm_kick = move_toward(_vm_kick, 0.0, dt * 8.0)
+	_vm_swing = move_toward(_vm_swing, 0.0, dt * 4.0)
+	var t := Time.get_ticks_msec() / 1000.0
+	var moving := u.vel2.length() > 0.5
+	var bob := Vector3(sin(t * 9.0) * 0.012, absf(cos(t * 9.0)) * 0.014, 0.0) if moving else Vector3.ZERO
+	(_viewmodel as Viewmodel).animate(0.0 if u.kit.melee else _vm_kick, 1.0 - _vm_swing if _vm_swing > 0.0 else 0.0, bob)
 
 
 func _showcase_pos() -> Vector3:
@@ -296,6 +710,8 @@ func _showcase_pos() -> Vector3:
 
 
 func _place_menu_camera(snap: bool, dt := 0.016) -> void:
+	camera.fov = 40.0
+	camera.near = 0.1
 	var dist := 8.5
 	var tan_h := tan(deg_to_rad(camera.fov) * 0.5) * get_viewport().get_visible_rect().size.aspect()
 	var shift := (2.0 * menu_hero_vx - 1.0) * tan_h * dist
@@ -331,17 +747,27 @@ func _set_showcase(h: Dictionary) -> void:
 func _auto_tick(dt: float) -> void:
 	_auto_t += dt
 	if _shots_dir != "" and _auto_t >= _shot_next:
-		_shot_next += 6.0
+		var every := OS.get_environment("OTUKEN_SHOT_EVERY").to_float()
+		_shot_next += every if every > 0.0 else 6.0
 		var img := get_viewport().get_texture().get_image()
 		DirAccess.make_dir_recursive_absolute(_shots_dir)
-		img.save_png("%s/shot_%03ds.png" % [_shots_dir, int(_auto_t)])
+		img.save_png("%s/shot_%05.1fs.png" % [_shots_dir, _auto_t])
 	if _quit_after > 0.0 and _auto_t >= _quit_after:
 		print("[OTUKEN] autotest: done after %ds" % int(_auto_t))
+		if match_node != null:
+			var keys := match_node.uses.keys()
+			keys.sort()
+			print("[OTUKEN] autotest: abilities used %s" % ", ".join(keys.map(func(k: String) -> String: return "%s=%d" % [k, match_node.uses[k]])))
 		get_tree().quit()
+	if OS.get_environment("OTUKEN_NET") != "":
+		_auto_net(OS.get_environment("OTUKEN_NET"))
 	if not _autotest:
 		return
 	if state == State.MENU and _auto_t > 20.0 and _pending == "":
 		chosen = GameData.HEROES[0]   # Alp Er Tunga: a tank, whose ultimate digs craters
+		for h in GameData.HEROES:
+			if h.key == OS.get_environment("OTUKEN_HERO"):
+				chosen = h
 		_set_showcase(chosen)
 		_reset_and_start("match")
 		print("[OTUKEN] autotest: starting a match as " + chosen.name)
@@ -366,7 +792,7 @@ func _auto_tick(dt: float) -> void:
 				alive += 1 if u.alive else 0
 				kills += u.kills
 			var p := match_node.player
-			line += " score=%d/%d owner=%d prog=%d alive=%d/8 kills=%d player=%s hp=%d pos=(%.1f,%.1f,%.1f) craters=%d nav=%s" % [
-				int(match_node.score[0]), int(match_node.score[1]), match_node.owner_team, int(match_node.prog), alive, kills,
+			line += " score=%d/%d owner=%d prog=%d alive=%d/%d kills=%d player=%s hp=%d pos=(%.1f,%.1f,%.1f) craters=%d nav=%s" % [
+				int(match_node.score[0]), int(match_node.score[1]), match_node.owner_team, int(match_node.prog), alive, match_node.units.size(), kills,
 				p.hero.name, int(p.hp), p.global_position.x, p.global_position.y, p.global_position.z, Steppe.craters.size(), world.nav_ready]
 		print(line)
