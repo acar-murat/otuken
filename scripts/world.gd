@@ -59,6 +59,7 @@ func build() -> void:
 		_build_tree()
 	_build_landmarks()
 	_build_camps()
+	_build_herd()
 	# one mesh per kind of stone, wood and felt instead of hundreds of parts (draw calls, shadows)
 	var merged := Props.merge(self)
 	_setup_navigation()
@@ -124,10 +125,46 @@ func path(from: Vector3, to: Vector3) -> PackedVector3Array:
 
 
 func _process(delta: float) -> void:
+	_animate_herd(delta)
 	if _nav_dirty and not _nav_baking:
 		_nav_wait -= delta
 		if _nav_wait <= 0.0:
 			_bake_navigation()
+
+
+# ------------------------------------------------------------------------------ herds and bushes
+
+var _herd: Array[Dictionary] = []
+var _herd_t := 0.0
+
+
+## Horses and cows grazing in the corrals and by the camps, and caragana bushes.
+func _build_herd() -> void:
+	var m := Maps.get_map()
+	var i := 0
+	for a: Vector3 in Maps.herd(m):
+		var base := Steppe.base_height(a.x, a.y)
+		var yaw := float((i * 137) % 360)
+		var at := Vector3(a.x, base, a.y)
+		_herd.append(scenery.add_horse(self, at, deg_to_rad(yaw), i * 7 + 1) if a.z < 0.5 else scenery.add_cow(self, at, deg_to_rad(yaw), i * 7 + 2))
+		i += 1
+	var k := 0
+	for b: Vector2 in Maps.bushes(m):
+		scenery.add_bush(self, Vector3(b.x, Steppe.base_height(b.x, b.y), b.y), 300 + k)
+		k += 1
+
+
+## Grazing: the neck dips to the grass and comes up to look about; tails swish. A few animals at a
+## time, and only every other frame, so a big herd costs next to nothing.
+func _animate_herd(dt: float) -> void:
+	if _herd.is_empty():
+		return
+	_herd_t += dt
+	for h in _herd:
+		var t: float = _herd_t * 0.35 + h.phase
+		var graze := smoothstep(0.2, 0.6, sin(t) * 0.5 + 0.5)   # long spells with the head down
+		(h.neck as Node3D).rotation.z = h.rest - graze * (1.0 if h.kind == 0 else 0.5)
+		(h.tail as Node3D).rotation.x = sin(_herd_t * 2.3 + h.phase * 3.0) * 0.35
 
 
 # ------------------------------------------------------------------------------ navigation (Recast)
@@ -243,6 +280,10 @@ func _build_obstacles() -> void:
 			cyl.height = 6.0   # the trunk stops shots and sight; the crown is high enough to see under
 			col.position.y = 2.0
 			scenery.add_tree(body, t == Steppe.Ob.BIRCH, seed_value)
+		elif t == Steppe.Ob.TENT:
+			cyl.height = 4.0   # a whole yurt: full cover
+			col.position.y = 0.8
+			scenery.add_yurt(Vector3(o.x, base, o.y), Vector3(o.x + cos(seed_value) * 5.0, base, o.y + sin(seed_value) * 5.0), Color(0.62, 0.2, 0.14))
 		elif t == Steppe.Ob.YURT:
 			cyl.height = 3.0   # a ruined yurt: about 2 m of felt heap and standing lattice, full cover
 			col.position.y = 0.5

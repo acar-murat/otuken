@@ -30,6 +30,19 @@ class Grid:
         self.rect(c - 1, r - 1, c + 1, r + 1, 'y')
         self.put(c, r, 'Y')
 
+    def tent(self, c, r):
+        self.rect(c - 1, r - 1, c + 1, r + 1, 'y')
+        self.put(c, r, 'U')
+
+    def hut(self, c, r):
+        self.rect(c, r, c + 1, r + 1, '_')
+        self.put(c, r, 'H')
+
+    def corral(self, c0, r0, c1, r1, gate):
+        '''A wattle fence ring with one gap (c, r) to walk in.'''
+        self.box(c0, r0, c1, r1, ':')
+        self.put(gate[0], gate[1], '.')
+
     def cart(self, c, r, along_x=True):
         self.put(c, r, 'C' if along_x else 'c')
         self.put(c + 1, r, '-') if along_x else self.put(c, r + 1, '-')
@@ -95,11 +108,11 @@ def seg_dist(pts, x, z):
 
 
 def solid(ch):
-    return ch in '#TYyWw+'
+    return ch in '#TYyWw+UH_'
 
 
 def walk(ch):
-    return ch not in '#=RBTYyCcWwX-+'
+    return ch not in '#=RBTYyCcWwX-+UH_:'
 
 
 def check(name, g, spawns):
@@ -182,7 +195,9 @@ def png(name, g, path):
     cols = {'#': (70, 60, 50), '=': (170, 150, 110), 'R': (120, 120, 125), 'B': (220, 220, 210), 'k': (240, 120, 120),
             'K': (255, 60, 60), 'S': (90, 140, 220), 'F': (255, 210, 60), 'T': (30, 90, 30), 'P': (200, 170, 120),
             'Y': (235, 225, 200), 'y': (200, 190, 165), 'C': (150, 95, 50), 'c': (150, 95, 50), '-': (150, 95, 50),
-            'W': (110, 70, 40), 'w': (110, 70, 40), '+': (110, 70, 40), 'X': (190, 130, 60)}
+            'W': (110, 70, 40), 'w': (110, 70, 40), '+': (110, 70, 40), 'X': (190, 130, 60),
+            'U': (250, 245, 230), 'H': (200, 160, 110), '_': (200, 160, 110), ':': (120, 90, 50), '*': (70, 110, 40),
+            'A': (140, 80, 40), 'O': (60, 40, 30)}
     for r, row in enumerate(g.rows()):
         for c, ch in enumerate(row):
             hh = g.hill_height(-56 + 2 * c + 1, -36 + 2 * r + 1)
@@ -220,6 +235,12 @@ def otuken():
     g.rect(22, 12, 24, 12, '='); g.rect(22, 13, 22, 14, '='); g.put(23, 13, 'B'); g.put(25, 15, 'X')
     g.put(20, 17, 'R'); g.put(11, 15, 'R'); g.put(17, 17, 'B')
     g.put(10, 7, 'k'); g.put(26, 3, 'K')
+    # Herders' camp on the flank: a whole yurt, a ruined adobe hut, a wattle corral with the herd.
+    g.tent(3, 3); g.hut(6, 1)
+    g.corral(1, 6, 6, 9, (6, 7)); g.put(2, 7, 'A'); g.put(4, 8, 'A'); g.put(3, 7, 'O')
+    for c, r in ((15, 15), (9, 14), (24, 9), (19, 8), (26, 14), (12, 16), (8, 6), (22, 1), (14, 7)):
+        if g.g[r][c] == '.':
+            g.put(c, r, '*')
     g.mirror_z()
     g.put(10, 29, '.'); g.put(10, 28, 'k'); g.put(10, 7, 'k')
     g.mirror_x()
@@ -249,7 +270,11 @@ def orhun():
     # Before the fortress gate: an overturned wagon and spilled chests.
     g.wagon(15, 12, False); g.put(17, 15, 'X'); g.put(18, 17, 'R')
     # Flank: a herders' camp, two raided yurts, a cart and a birch stand.
-    g.yurt(15, 3); g.yurt(23, 3); g.cart(19, 1, False); g.trees([(11, 4), (12, 1), (27, 6)])
+    g.yurt(15, 3); g.tent(23, 3); g.hut(18, 4); g.cart(19, 1, False); g.trees([(11, 4), (12, 1), (27, 6)])
+    g.put(20, 7, 'A'); g.put(17, 7, 'A'); g.put(21, 8, 'O'); g.rect(16, 6, 18, 6, ':')
+    for c, r in ((14, 10), (20, 10), (26, 13), (13, 13), (25, 9), (9, 5)):
+        if g.g[r][c] == '.':
+            g.put(c, r, '*')
     g.put(13, 6, 'R'); g.put(19, 13, 'B'); g.put(16, 10, 'k'); g.put(26, 1, 'K')
     g.mirror_z()
     g.mirror_x()
@@ -303,7 +328,12 @@ def ergenekon():
     g.cart(10, 7, False); g.put(13, 13, 'X'); g.wagon(19, 15); g.cart(30, 19); g.put(33, 18, 'X')
     g.wagon(40, 16, False); g.cart(45, 21); g.put(24, 9, 'X')
     # Ruined camps off the road.
-    g.yurt(8, 26); g.yurt(30, 29); g.yurt(26, 3)
+    g.yurt(8, 26); g.yurt(30, 29); g.tent(26, 3); g.hut(33, 28)
+    g.corral(3, 29, 9, 33, (9, 31)); g.put(5, 30, 'A'); g.put(7, 32, 'A'); g.put(5, 32, 'O'); g.put(7, 30, 'O')
+    g.put(23, 2, 'A'); g.put(29, 4, 'O')
+    for c, r in ((16, 25), (36, 22), (44, 26), (12, 20), (48, 9), (18, 5), (38, 3), (2, 22), (52, 26)):
+        if g.g[r][c] == '.':
+            g.put(c, r, '*')
     g.put(12, 10, 'B'); g.put(38, 10, 'R'); g.put(26, 22, 'B'); g.put(21, 24, 'R'); g.put(46, 13, 'R')
     g.rect(14, 18, 15, 18, '=')
     g.put(4, 12, 'k'); g.put(22, 12, 'K'); g.put(36, 26, 'k'); g.put(46, 19, 'k')

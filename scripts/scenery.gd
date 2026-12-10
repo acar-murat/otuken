@@ -755,15 +755,22 @@ func add_wreck(body: Node3D, kind: String, len: float, h: float, thick: float, s
 	root.position.y = g
 	var flip := 1.0 if rng.randf() < 0.5 else -1.0
 	match kind:
+		"hut":
+			add_hut(root, len, thick, h, seed_value)
+		"fence":
+			add_fence(body, len, h, seed_value, base)
+			root.queue_free()
 		"cart":
 			# bed tipped down to the ground at the broken end
 			Props.box(root, Vector3(0, 0.55, 0), Vector3(len * 0.8, 0.14, thick * 0.85), WOOD_OLD, Vector3(0, 0, 14.0 * flip))
 			for s in [-1.0, 1.0]:   # side rails
 				Props.box(root, Vector3(0, 0.78, s * thick * 0.4), Vector3(len * 0.78, 0.32, 0.08), WOOD, Vector3(0, 0, 14.0 * flip), false)
 			# the good wheel upright (1.5 m), the broken one flat in the grass
-			Props._add(root, _wheel_mesh(), Vector3(len * 0.12 * flip, 0.75, thick * 0.5 + 0.06), Vector3(1.5, 0.1, 1.5), WOOD_DARK, Vector3(90, 0, 0), true)
+			spoked_wheel(root, Vector3(len * 0.12 * flip, 0.75, thick * 0.5 + 0.06), 0.75, Vector3(90, 0, 0), WOOD)
 			Props.cylinder(root, Vector3(len * 0.12 * flip, 0.75, thick * 0.5 + 0.13), 0.12, 0.12, BRASS.darkened(0.3), Vector3(90, 0, 0), false)
-			Props._add(root, _wheel_mesh(), Vector3(-len * 0.2 * flip, 0.06, -thick * 0.5 - 0.7), Vector3(1.5, 0.1, 1.5), WOOD_DARK, Vector3(0, 0, 4), false)
+			spoked_wheel(root, Vector3(-len * 0.2 * flip, 0.07, -thick * 0.5 - 0.7), 0.75, Vector3(0, 0, 4), WOOD, false)
+			for k in 3:   # two spokes broken out of it
+				Props.box(root, Vector3(-len * 0.2 * flip + 0.9 + k * 0.3, 0.04, -thick * 0.5 - 0.2 - k * 0.2), Vector3(0.6, 0.05, 0.05), WOOD, Vector3(0, k * 40.0, 0), false)
 			# shafts pointing at the sky
 			for s in [-1.0, 1.0]:
 				Props.cylinder(root, Vector3(len * 0.5 * flip, 1.0, s * 0.45), 0.05, 2.4, WOOD, Vector3(0, 0, 55.0 * flip), false)
@@ -779,7 +786,7 @@ func add_wreck(body: Node3D, kind: String, len: float, h: float, thick: float, s
 			for i in 4:   # the hoops through the torn felt
 				Props.box(root, Vector3(lerpf(-len * 0.35, len * 0.35, i / 3.0), 1.55, 0.2), Vector3(0.08, 0.08, 1.3), WOOD, Vector3.ZERO, false)
 			for s in [-1.0, 1.0]:   # wheels up in the air on the floor side
-				Props._add(root, _wheel_mesh(), Vector3(s * len * 0.3, 1.3 + 0.35 * s * flip, thick * 0.5), Vector3(1.4, 0.12, 1.4), WOOD_DARK, Vector3(90, 0, 0), true)
+				spoked_wheel(root, Vector3(s * len * 0.3, 1.3 + 0.35 * s * flip, thick * 0.5), 0.7, Vector3(90, 0, 0), WOOD)
 				Props.cylinder(root, Vector3(s * len * 0.3, 1.3 + 0.35 * s * flip, thick * 0.5 + 0.08), 0.13, 0.1, BRASS.darkened(0.3), Vector3(90, 0, 0), false)
 			Props.box(root, Vector3(0, 1.3, thick * 0.42), Vector3(len * 0.7, 0.12, 0.12), WOOD_DARK, Vector3.ZERO, false)   # axle beam
 			# a spilled chest and a bale beside it
@@ -795,3 +802,190 @@ func add_wreck(body: Node3D, kind: String, len: float, h: float, thick: float, s
 			Props.box(root, Vector3(len * 0.1, 0.84, 0), Vector3(len * 0.42, 0.4, thick * 0.65), WOOD_OLD, Vector3(0, rng.randf_range(10, 30), 0))
 			Props.capsule(root, Vector3(-len * 0.3, 0.86, thick * 0.1), 0.2, 0.8, Color(0.74, 0.64, 0.46), Vector3(90, rng.randf_range(0, 180), 0), false)
 			Props.capsule(root, Vector3(len * 0.6, 0.25, thick * 0.3), 0.25, 0.8, Color(0.62, 0.32, 0.2), Vector3(90, rng.randf_range(0, 180), 0), false)
+
+
+# ------------------------------------------------------------------------------ camp life
+# Spoked wheels, whole yurts' neighbours, adobe huts, wattle fences, caragana bushes, and the
+# herds: horses and cows grazing (their heads and tails move, see World._animate_herd).
+
+const ADOBE := Color(0.6, 0.48, 0.34)
+const IRON := Color(0.25, 0.24, 0.25)
+const HORSE_COATS: Array[Color] = [Color(0.33, 0.2, 0.12), Color(0.46, 0.28, 0.15), Color(0.6, 0.58, 0.55), Color(0.13, 0.11, 0.1), Color(0.58, 0.47, 0.31)]
+const COW_COATS: Array[Color] = [Color(0.4, 0.27, 0.18), Color(0.18, 0.15, 0.13), Color(0.66, 0.52, 0.36)]
+
+
+## A spoked cartwheel: twelve felloes under an iron tyre, eight spokes, a hub. `rot_deg` turns the
+## wheel (90, 0, 0) stands it upright facing z; (0, 0, 0) lays it flat.
+func spoked_wheel(parent: Node3D, centre: Vector3, radius: float, rot_deg: Vector3, wood: Color, shadows := true) -> Node3D:
+	var w := Node3D.new()
+	w.position = centre
+	w.rotation_degrees = rot_deg
+	parent.add_child(w)
+	var seg := 2.0 * PI * radius / 12.0
+	for i in 12:
+		var a := TAU * i / 12.0
+		Props.box(w, Vector3(cos(a) * radius * 0.9, 0, sin(a) * radius * 0.9), Vector3(seg * 1.05, 0.1, radius * 0.16), wood.darkened(0.2),
+			Vector3(0, -rad_to_deg(a) - 90.0, 0), shadows)
+		Props.box(w, Vector3(cos(a) * radius, 0, sin(a) * radius), Vector3(seg * 1.08, 0.11, 0.03), IRON, Vector3(0, -rad_to_deg(a) - 90.0, 0), false)
+	for i in 8:
+		var a := TAU * i / 8.0
+		Props.box(w, Vector3(cos(a) * radius * 0.45, 0, sin(a) * radius * 0.45), Vector3(radius * 0.85, 0.05, 0.05), wood, Vector3(0, -rad_to_deg(a), 0), false)
+	Props.cylinder(w, Vector3.ZERO, radius * 0.2, 0.24, wood.darkened(0.35), Vector3.ZERO, false)
+	Props.cylinder(w, Vector3(0, 0.13, 0), radius * 0.12, 0.05, IRON, Vector3.ZERO, false)
+	return w
+
+
+## A ruined mud-brick hut (Sculta model, assets/models/src/hut.sculta): door, window, roof beams,
+## a sagging reed roof, a fallen corner and rubble. Sized to the map's footprint; door faces +z.
+func add_hut(parent: Node3D, len: float, depth: float, h: float, seed_value: int) -> void:
+	if not _animal_scenes.has("hut"):
+		_animal_scenes["hut"] = load("res://assets/models/hut.glb")
+	var model: Node3D = (_animal_scenes["hut"] as PackedScene).instantiate()
+	var root := Node3D.new()
+	root.scale = Vector3(len / 4.2, h / 2.5, depth / 3.6)
+	if seed_value % 2 == 1:
+		root.rotation.y = PI   # door on the other side, fallen corner moves with it
+	parent.add_child(root)
+	for part: Node in model.get_children():
+		if not part is MeshInstance3D:
+			continue
+		var mi := part as MeshInstance3D
+		var xf := mi.transform
+		model.remove_child(mi)
+		var mat := mi.mesh.surface_get_material(0)
+		if mat != null and mat.resource_name == "adobe":
+			mi.material_override = _adobe()
+		root.add_child(mi)
+		mi.transform = xf
+	model.free()
+
+
+var _adobe_mat: StandardMaterial3D
+
+
+## Sun-dried mud: the soil photo, tinted and laid on in world space so blocks join up.
+func _adobe() -> StandardMaterial3D:
+	if _adobe_mat == null:
+		_adobe_mat = StandardMaterial3D.new()
+		_adobe_mat.albedo_texture = load(TEX % "soil_col")
+		_adobe_mat.albedo_color = ADOBE.lightened(0.25)
+		_adobe_mat.uv1_triplanar = true
+		_adobe_mat.uv1_world_triplanar = true
+		_adobe_mat.uv1_scale = Vector3.ONE * 0.35
+		_adobe_mat.roughness = 0.95
+	return _adobe_mat
+
+
+## A wattle fence: stakes with willow rods woven between them, a bit uneven, about 1 m high.
+func add_fence(parent: Node3D, len: float, h: float, seed_value: int, base: float) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var root := Node3D.new()
+	root.position.y = Steppe.base_height(parent.position.x, parent.position.z) - base
+	parent.add_child(root)
+	var n := maxi(2, int(len / 0.9) + 1)
+	for i in n:
+		var x := lerpf(-len * 0.5, len * 0.5, float(i) / (n - 1))
+		Props.cylinder(root, Vector3(x, h * 0.55, 0), 0.05, h * 1.1 + rng.randf_range(-0.05, 0.1), WOOD_DARK, Vector3(rng.randf_range(-4, 4), 0, rng.randf_range(-4, 4)), false)
+	var bands := int(h / 0.13)
+	for k in bands:
+		var y := 0.12 + k * 0.13
+		Props.box(root, Vector3(0, y, 0.03 if k % 2 == 0 else -0.03), Vector3(len, 0.1, 0.05), Color(0.55, 0.43, 0.28).darkened(rng.randf_range(0, 0.15)), Vector3(0, 0, rng.randf_range(-0.6, 0.6)), k == 2)
+
+
+## A caragana bush: a low thorny mound of olive leaves dotted with small yellow flowers.
+func add_bush(parent: Node3D, at: Vector3, seed_value: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var leaf := Color(0.33, 0.4, 0.2).lightened(rng.randf_range(-0.05, 0.05))
+	var s := rng.randf_range(0.75, 1.05)
+	# bare woody stems fanning out from the root, small leafy clumps along and at their ends
+	for k in 7:
+		var a := TAU * k / 7.0 + rng.randf_range(-0.3, 0.3)
+		var out := Vector3(cos(a), 0, sin(a))
+		var lean := rng.randf_range(25.0, 45.0)
+		var top := at + out * 0.45 * s + Vector3(0, 0.8 * s, 0)
+		Props.cylinder(parent, at.lerp(top, 0.5), 0.025, 0.95 * s, WOOD_DARK, Vector3(lean * out.z, 0, -lean * out.x), false)
+		for j in 2:
+			var c := at.lerp(top, 0.6 + j * 0.4) + Vector3(rng.randf_range(-0.1, 0.1), 0, rng.randf_range(-0.1, 0.1))
+			Props.sphere(parent, c, Vector3(0.42, 0.3, 0.42) * rng.randf_range(0.8, 1.2) * s, leaf.darkened(rng.randf_range(0, 0.15)), Vector3(0, rng.randf() * 90, 0), j == 1 and k % 3 == 0)
+	for k in 10:
+		var a := rng.randf() * TAU
+		Props.sphere(parent, at + Vector3(cos(a) * 0.5 * s, rng.randf_range(0.55, 0.95) * s, sin(a) * 0.5 * s), Vector3.ONE * 0.07, Color(0.95, 0.78, 0.2), Vector3.ZERO, false)
+
+
+var _animal_scenes := {}
+
+
+## An animal modelled in Sculta (assets/models/src/*.sculta, exported to GLB). Its parts are named
+## body_* / neck_* / tail*: they are moved under a root, a neck pivot and a tail pivot, and every
+## "coat" surface takes this animal's colour. Returns the herd entry.
+func _add_animal(parent: Node3D, file: String, at: Vector3, yaw: float, coat: Color, neck_at: Vector3, tail_at: Vector3, kind: int, seed_value: int) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	if not _animal_scenes.has(file):
+		_animal_scenes[file] = load("res://assets/models/%s.glb" % file)
+	var model: Node3D = (_animal_scenes[file] as PackedScene).instantiate()
+	var root := Marker3D.new()
+	root.position = at
+	root.rotation.y = yaw
+	parent.add_child(root)
+	var neck := Marker3D.new()
+	neck.position = neck_at
+	root.add_child(neck)
+	var tail := Marker3D.new()
+	tail.position = tail_at
+	root.add_child(tail)
+	var coat_mat := StandardMaterial3D.new()
+	coat_mat.albedo_color = coat
+	coat_mat.roughness = 0.9
+	for part: Node in model.get_children():
+		if not part is MeshInstance3D:
+			continue
+		var mi := part as MeshInstance3D
+		var xf := mi.transform
+		model.remove_child(mi)
+		var mat := mi.mesh.surface_get_material(0)
+		if mat != null and mat.resource_name == "coat":
+			mi.material_override = coat_mat
+		var holder: Node3D = root
+		if String(mi.name).begins_with("neck"):
+			holder = neck
+		elif String(mi.name).begins_with("tail"):
+			holder = tail
+		holder.add_child(mi)
+		mi.transform = holder.transform.affine_inverse() * xf if holder != root else xf
+	model.free()
+	return { root = root, neck = neck, tail = tail, rng = rng, kind = kind }
+
+
+## A steppe horse (Sculta model): about 1.5 m at the withers; some saddled.
+func add_horse(parent: Node3D, at: Vector3, yaw: float, seed_value: int) -> Dictionary:
+	var coat: Color = HORSE_COATS[seed_value % HORSE_COATS.size()]
+	var a := _add_animal(parent, "horse", at, yaw, coat, Vector3(0.62, 1.32, 0), Vector3(-0.92, 1.3, 0), 0, seed_value)
+	var root: Node3D = a.root
+	if seed_value % 3 == 0:   # saddled: a red felt cloth, a wooden saddle with high bows, stirrups
+		Props.box(root, Vector3(0.05, 1.54, 0), Vector3(0.62, 0.04, 0.6), Color(0.55, 0.14, 0.11), Vector3(0, 0, -3))
+		Props.box(root, Vector3(0.05, 1.6, 0), Vector3(0.45, 0.08, 0.32), WOOD)
+		for x in [-0.2, 0.28]:
+			Props.box(root, Vector3(x, 1.67, 0), Vector3(0.06, 0.16, 0.3), WOOD_DARK)
+		for sd in [-1.0, 1.0]:
+			Props.box(root, Vector3(0.05, 1.27, 0.3 * sd), Vector3(0.015, 0.5, 0.015), Color(0.28, 0.18, 0.1))
+			Props.box(root, Vector3(0.05, 1.01, 0.31 * sd), Vector3(0.1, 0.025, 0.07), IRON)
+	return _herd_entry(root, a.neck, a.tail, a.rng, 0)
+
+
+## A steppe cow (Sculta model): deep body, short legs, curved horns, white patches, a tufted tail.
+func add_cow(parent: Node3D, at: Vector3, yaw: float, seed_value: int) -> Dictionary:
+	var coat: Color = COW_COATS[seed_value % COW_COATS.size()]
+	var a := _add_animal(parent, "cow", at, yaw, coat, Vector3(0.65, 1.08, 0), Vector3(-0.84, 1.22, 0), 1, seed_value)
+	return _herd_entry(a.root, a.neck, a.tail, a.rng, 1)
+
+
+## Each animal is merged into three meshes (body, neck with head, tail) so a herd costs a few
+## draws, yet the neck and tail still move.
+func _herd_entry(root: Node3D, neck: Node3D, tail: Node3D, rng: RandomNumberGenerator, kind: int) -> Dictionary:
+	Props.merge(root)
+	Props.merge(neck)
+	Props.merge(tail)
+	return { root = root, neck = neck, tail = tail, phase = rng.randf() * TAU, kind = kind, rest = neck.rotation.z }

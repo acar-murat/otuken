@@ -867,6 +867,15 @@ func _place_menu_camera(snap: bool, dt := 0.016) -> void:
 		camera.look_at(Vector3(0, 0, 1.5), Vector3.UP)
 		screen.visible = false
 		return
+	var look := OS.get_environment("OTUKEN_LOOK")   # tests: "x,y,z>tx,ty,tz" puts the camera there
+	if look.contains(">"):
+		var a := look.get_slice(">", 0).split_floats(",")
+		var b := look.get_slice(">", 1).split_floats(",")
+		camera.fov = 55.0
+		camera.global_position = Vector3(a[0], a[1], a[2])
+		camera.look_at(Vector3(b[0], b[1], b[2]), Vector3.UP)
+		screen.visible = false
+		return
 	var dist := menu_hero_dist
 	var tan_h := tan(deg_to_rad(camera.fov) * 0.5) * get_viewport().get_visible_rect().size.aspect()
 	var shift := (2.0 * menu_hero_vx - 1.0) * tan_h * dist

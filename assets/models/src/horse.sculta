@@ -1,0 +1,26 @@
+# Steppe horse. X forward, Z up, hooves on z=0. Part names: body_* (static), neck_* (turn about the withers), tail.
+# e(a, b, c): ring of radius a along local x (centred at c) and b along local y.
+def e(a, b, c=0, n=14) = [(c + a*cos(2*pi*i/n), b*sin(2*pi*i/n)) for i in range(n)]
+# Body: lofted along local z, rot(0,90,0) turns local z to +x and local x to -z (down).
+body = loft([(-0.90, e(0.16,0.12,-0.06)), (-0.78, e(0.31,0.24,-0.03)), (-0.5, e(0.36,0.28)), (-0.1, e(0.38,0.27,0.02)), (0.3, e(0.38,0.27,0.02)), (0.6, e(0.36,0.24,-0.04)), (0.82, e(0.27,0.17,-0.10)), (0.92, e(0.14,0.10,-0.14))]) | rot(0,90,0) | move(0,0,1.15) | subsurf(2) | mat("coat", color=(0.40,0.26,0.15), roughness=0.85)
+def fleg(x,y) = loft([(0, e(0.11,0.07,0,10)), (0.35, e(0.06,0.05,0,10)), (0.45, e(0.05,0.045,0,10)), (0.82, e(0.04,0.035,0,10)), (0.93, e(0.05,0.045,0,10))]) | rot(180,0,0) | move(x,y,1.05) | subsurf(1) | mat("coat", color=(0.40,0.26,0.15), roughness=0.85)
+def hleg(x,y) = tube([(x,y,1.0),(x-0.12,y,0.72),(x-0.18,y,0.50),(x-0.15,y,0.10)], r=0.055, segs=10) | mat("coat", color=(0.40,0.26,0.15), roughness=0.85)
+def hoof(x,y) = cone(0.065,0.05,0.13, at=(x,y,0), z0=0) | mat("hoof", color=(0.13,0.11,0.10), roughness=0.7)
+body_thigh_l = sphere(0.2) | scale(1.35,0.6,1.5) | move(-0.6,0.12,1.05) | mat("coat", color=(0.40,0.26,0.15), roughness=0.85)
+body_thigh_r = sphere(0.2) | scale(1.35,0.6,1.5) | move(-0.6,-0.12,1.05) | mat("coat", color=(0.40,0.26,0.15), roughness=0.85)
+body_lf = fleg(0.58,0.14)
+body_rf = fleg(0.58,-0.14)
+body_lh = hleg(-0.6,0.14)
+body_rh = hleg(-0.6,-0.14)
+body_h1 = hoof(0.58,0.14)
+body_h2 = hoof(0.58,-0.14)
+body_h3 = hoof(-0.75,0.14)
+body_h4 = hoof(-0.75,-0.14)
+body_shoulder = sphere(0.2) | scale(1.2,0.7,1.6) | move(0.5,0,1.08) | mat("coat", color=(0.40,0.26,0.15), roughness=0.85)
+# Neck: rot(0,35,0) turns local z up-forward, local +x forward-down (throat), -x back-up (crest).
+neck = loft([(0, e(0.26,0.15)), (0.4, e(0.18,0.11,0.02)), (0.75, e(0.13,0.085,0.03))]) | rot(0,35,0) | move(0.66,0,1.28) | subsurf(1) | mat("coat", color=(0.40,0.26,0.15), roughness=0.85)
+neck_mane = loft([(0.05, e(0.05,0.035,-0.23)), (0.4, e(0.05,0.03,-0.17)), (0.82, e(0.04,0.03,-0.11))]) | rot(0,35,0) | move(0.66,0,1.28) | mat("dark", color=(0.10,0.08,0.07), roughness=0.9)
+neck_head = loft([(0, e(0.13,0.09)), (0.2, e(0.11,0.085,0.01)), (0.42, e(0.075,0.065,0.02)), (0.52, e(0.06,0.06,0.02))]) | rot(0,125,0) | move(1.06,0,1.86) | subsurf(1) | mat("coat", color=(0.40,0.26,0.15), roughness=0.85)
+neck_ear1 = cone(0.032,0.004,0.14) | rot(-15,-15,0) | move(0.98,0.06,1.93) | mat("coat", color=(0.40,0.26,0.15), roughness=0.85)
+neck_ear2 = cone(0.032,0.004,0.14) | rot(15,-15,0) | move(0.98,-0.06,1.93) | mat("coat", color=(0.40,0.26,0.15), roughness=0.85)
+tail = tube([(-0.92,0,1.30),(-1.02,0,1.18),(-1.07,0,0.92),(-1.05,0,0.58)], r=0.06, segs=10) | mat("dark", color=(0.10,0.08,0.07), roughness=0.9)

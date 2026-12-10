@@ -1,0 +1,13 @@
+# Ruined mud-brick hut, 4.2 x 3.6 m footprint, walls up to 2.5 m. X along length, Y depth, Z up.
+# Door on -Y (Godot +Z), window on +X, the back-left corner fallen. Materials: adobe, stone, wood, reed.
+walls = box(4.2,3.6,2.5, z0=0) | shell(0.32, open_top=true) | cut(box(1.0,1.0,1.9, z0=-0.1), at=(0.5,-1.8,0)) | cut(box(1.0,0.7,0.6, z0=1.1), at=(2.1,0.3,0)) | cut(box(1.0,0.7,0.6, z0=1.1), at=(-2.1,-0.6,0)) | cut(box(2.2,2.2,3.0, z0=1.1) | rot(0,25,40), at=(-2.1,1.8,0)) | cut(box(1.6,1.0,1.0, z0=2.15) | rot(8,0,0), at=(1.2,1.8,0)) | cut(box(1.2,1.0,1.0, z0=2.2) | rot(0,-10,0), at=(-0.6,-1.8,0)) | bevel(top_rim, 0.06) | mat("adobe", color=(0.62,0.5,0.36), roughness=0.95)
+footing = box(4.5,3.9,0.25, z0=0) | cut(box(3.5,2.9,1.0, z0=-0.1)) | cut(box(1.0,1.2,1.0, z0=-0.1), at=(0.5,-1.8,0)) | mat("stone", color=(0.36,0.34,0.31), roughness=0.95)
+lintel = box(1.4,0.42,0.14, at=(0.5,-1.8,1.95)) | mat("wood", color=(0.36,0.25,0.15), roughness=0.9)
+sill = box(0.2,1.0,0.08, at=(2.12,0.3,1.08)) | mat("wood", color=(0.36,0.25,0.15), roughness=0.9)
+beams = cyl(0.07,4.4,segs=8,axis=y) | array(4, (1.1,0,0)) | move(-1.55,0,2.38) | cut(box(1.4,4.0,1.0), at=(-1.8,1.6,2.4)) | mat("wood", color=(0.36,0.25,0.15), roughness=0.9)
+beam_fallen = cyl(0.07,3.6,segs=8,axis=y) | rot(-28,0,12) | move(-1.0,0.5,1.0) | mat("wood", color=(0.30,0.21,0.13), roughness=0.9)
+roof = box(2.6,2.4,0.12) | rot(4,-3,0) | move(0.75,-0.5,2.5) | subsurf(1) | mat("reed", color=(0.62,0.54,0.34), roughness=1.0)
+rubble1 = sphere(0.5) | scale(1.6,1.2,0.45) | subsurf(1) | move(-2.4,2.1,0.1) | mat("adobe", color=(0.62,0.5,0.36), roughness=0.95)
+rubble2 = box(0.4,0.25,0.18) | rot(0,0,25) | move(-2.7,1.3,0.09) | mat("adobe", color=(0.62,0.5,0.36), roughness=0.95)
+rubble3 = box(0.4,0.25,0.18) | rot(0,15,70) | move(-1.6,2.5,0.12) | mat("adobe", color=(0.62,0.5,0.36), roughness=0.95)
+rubble4 = box(0.4,0.25,0.18) | rot(0,0,-20) | move(-1.2,1.0,0.09) | mat("adobe", color=(0.62,0.5,0.36), roughness=0.95)

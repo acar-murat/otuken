@@ -4,7 +4,7 @@ extends RefCounted
 ## (Steppe.HX x Steppe.HZ, team camps at the ends, a few seconds' run from the goal) with its own mounds, cover, landmarks and goal.
 ## Lore: docs/lore/maps.md.
 
-enum Ob { BALBAL, ROCK, TREE, LARCH, BIRCH, YURT }   # same values as Steppe.Ob
+enum Ob { BALBAL, ROCK, TREE, LARCH, BIRCH, YURT, TENT }   # same values as Steppe.Ob
 
 const LIST := [
 	{
@@ -16,45 +16,46 @@ const LIST := [
 			en = "Hold the Kut Tree on the sacred plain. The first side to reach 100% control wins.",
 		},
 		# The layout on a 2 m grid, 56 x 36 cells (see Maps.layout and tools/maps/design.py): # tall wall,
-		# = low wall, R rock, B balbal, T tree, Y ruined yurt (y the rest of it), C/c broken cart and W/w
-		# overturned wagon along x/z (- and + their second cell), X chests and bales, k skin of kımız,
-		# K cauldron of broth. Rows run north to south, columns west to east.
+		# = low wall, R rock, B balbal, T tree, Y ruined yurt, U whole yurt (y the rest of either),
+		# H ruined adobe hut (_ the rest of it), : wattle fence, * bush, A horse, O cow, C/c broken cart
+		# and W/w overturned wagon along x/z (- and + their second cell), X chests and bales,
+		# k skin of kımız, K cauldron of broth. Rows run north to south, columns west to east.
 		grid = [
 			"........................................................",
-			"........................................................",
-			"..........T.......#.####........####.#.......T..........",
-			"............T...#.........K..K.........#...T............",
-			".........T...............c....c...............T.........",
+			"......H_..............*..........*.............._H......",
+			"..yyy.__..T.......#.####........####.#.......T..__.yyy..",
+			"..yUy.......T...#.........K..K.........#...T.......yUy..",
+			"..yyy....T...............c....c...............T....yyy..",
 			".............T.........#.-....-.#.........T.............",
-			"...........T....###...##........##...###....T...........",
-			"..........k.R............B....B............R.k..........",
-			"................X......................X................",
-			".......W+...T........T............T........T...+W.......",
+			".::::::.*..T....###...##........##...###....T..*.::::::.",
+			".:AO......k.R.*..........B....B..........*.R.k......OA:.",
+			".:..A.:.........X..*................*..X.........:.A..:.",
+			".::::::W+...T........T..*......*..T........T...+W::::::.",
 			"...yyy........T..R.....T........T.....R..T........yyy...",
 			"...yYy..X..T........c..............c........T..X..yYy...",
 			"...yyy.......yyy....-.===......===.-....yyy.......yyy...",
 			"........w....yYy..W+..=B........B=..+W..yYy....w........",
-			"........+....yyy......=..........=......yyy....+........",
-			"...........R.....X.......X....X.......X.....R...........",
-			"...................X................X...................",
+			"........+*...yyy......=...*..*...=......yyy...*+........",
+			"...........R...*.X.......X....X.......X.*...R...........",
+			"............*......X................X......*............",
 			".................B..R..............R..B.................",
 			".................B..R..............R..B.................",
-			"...................X................X...................",
-			"...........R.....X.......X....X.......X.....R...........",
-			"........+....yyy......=..........=......yyy....+........",
+			"............*......X................X......*............",
+			"...........R...*.X.......X....X.......X.*...R...........",
+			"........+*...yyy......=...*..*...=......yyy...*+........",
 			"........w....yYy..W+..=B........B=..+W..yYy....w........",
 			"...yyy.......yyy....-.===......===.-....yyy.......yyy...",
 			"...yYy..X..T........c..............c........T..X..yYy...",
 			"...yyy........T..R.....T........T.....R..T........yyy...",
-			".......W+...T........T............T........T...+W.......",
-			"................X......................X................",
-			"..........k.R............B....B............R.k..........",
-			"...........T....###...##........##...###....T...........",
+			".::::::W+...T........T..*......*..T........T...+W::::::.",
+			".:..A.:.........X..*................*..X.........:.A..:.",
+			".:AO......k.R.*..........B....B..........*.R.k......OA:.",
+			".::::::.*..T....###...##........##...###....T..*.::::::.",
 			".............T.........#.-....-.#.........T.............",
-			".........T...............c....c...............T.........",
-			"............T...#.........K..K.........#...T............",
-			"..........T.......#.####........####.#.......T..........",
-			"........................................................",
+			"..yyy....T...............c....c...............T....yyy..",
+			"..yUy.......T...#.........K..K.........#...T.......yUy..",
+			"..yyy.__..T.......#.####........####.#.......T..__.yyy..",
+			"......H_..............*..........*.............._H......",
 			"........................................................",
 		],
 		kurgans = [Vector4(-36.0, -24.0, 4.0, 2.2), Vector4(-20.0, 0.0, 3.5, 1.6), Vector4(-29.0, -16.0, 5.5, 2.8), Vector4(-12.0, -16.0, 4.5, 2.4), Vector4(-36.0, 24.0, 4.0, 2.2), Vector4(-29.0, 16.0, 5.5, 2.8), Vector4(-12.0, 16.0, 4.5, 2.4), Vector4(36.0, -24.0, 4.0, 2.2), Vector4(20.0, 0.0, 3.5, 1.6), Vector4(29.0, -16.0, 5.5, 2.8), Vector4(12.0, -16.0, 4.5, 2.4), Vector4(36.0, 24.0, 4.0, 2.2), Vector4(29.0, 16.0, 5.5, 2.8), Vector4(12.0, 16.0, 4.5, 2.4)],
@@ -70,24 +71,25 @@ const LIST := [
 			en = "Each khanate's horse-tail standard stands by its stele. Seize the enemy tuğ and bring it to your own. Best of three rounds.",
 		},
 		# The layout on a 2 m grid, 56 x 36 cells (see Maps.layout and tools/maps/design.py): # tall wall,
-		# = low wall, R rock, B balbal, T tree, Y ruined yurt (y the rest of it), C/c broken cart and W/w
-		# overturned wagon along x/z (- and + their second cell), X chests and bales, k skin of kımız,
-		# K cauldron of broth. Rows run north to south, columns west to east.
+		# = low wall, R rock, B balbal, T tree, Y ruined yurt, U whole yurt (y the rest of either),
+		# H ruined adobe hut (_ the rest of it), : wattle fence, * bush, A horse, O cow, C/c broken cart
+		# and W/w overturned wagon along x/z (- and + their second cell), X chests and bales,
+		# k skin of kımız, K cauldron of broth. Rows run north to south, columns west to east.
 		grid = [
 			"........................................................",
 			"............T......c......K..K......c......T............",
 			"..............yyy..-..yyy......yyy..-..yyy..............",
-			"..............yYy.....yYy......yYy.....yYy..............",
-			"...........T..yyy.....yyy......yyy.....yyy..T...........",
-			"........................................................",
-			".............R........T....TT....T........R.............",
-			".............T............................T.............",
-			"...............T...R....T......T....R...T...............",
-			"#######...##................................##...#######",
-			"...........#....k......................k....#...........",
+			"..............yYy.....yUy......yUy.....yYy..............",
+			"...........T..yyy.H_..yyy......yyy.._H.yyy..T...........",
+			".........*........__................__........*.........",
+			".............R..:::...T....TT....T...:::..R.............",
+			".............T...A..A..............A..A...T.............",
+			"...............T...R.O..T......T..O.R...T...............",
+			"#######...##.............*....*.............##...#######",
+			"...........#..*.k...*..............*...k.*..#...........",
 			"...........#............B.B..B.B............#...........",
 			".........B.#...w......=..........=......w...#.B.........",
-			"...........#...+...B..=..........=..B...+...#...........",
+			"...........#.*.+...B..=...*..*...=..B...+.*.#...........",
 			"......=....#..........=.T......T.=..........#....=......",
 			"......=..........X....................X..........=......",
 			".........................T....T.........................",
@@ -96,17 +98,17 @@ const LIST := [
 			".........................T....T.........................",
 			"......=..........X....................X..........=......",
 			"......=....#..........=.T......T.=..........#....=......",
-			"...........#...+...B..=..........=..B...+...#...........",
+			"...........#.*.+...B..=...*..*...=..B...+.*.#...........",
 			".........B.#...w......=..........=......w...#.B.........",
 			"...........#............B.B..B.B............#...........",
-			"...........#....k......................k....#...........",
-			"#######...##................................##...#######",
-			"...............T...R....T......T....R...T...............",
-			".............T............................T.............",
-			".............R........T....TT....T........R.............",
-			"........................................................",
-			"...........T..yyy.....yyy......yyy.....yyy..T...........",
-			"..............yYy.....yYy......yYy.....yYy..............",
+			"...........#..*.k...*..............*...k.*..#...........",
+			"#######...##.............*....*.............##...#######",
+			"...............T...R.O..T......T..O.R...T...............",
+			".............T...A..A..............A..A...T.............",
+			".............R..:::...T....TT....T...:::..R.............",
+			".........*........__................__........*.........",
+			"...........T..yyy.H_..yyy......yyy.._H.yyy..T...........",
+			"..............yYy.....yUy......yUy.....yYy..............",
 			"..............yyy..-..yyy......yyy..-..yyy..............",
 			"............T......c......K..K......c......T............",
 			"........................................................",
@@ -125,20 +127,21 @@ const LIST := [
 			en = "The smith melted the iron mountain. Attackers escort the ox cart with the smith's fire to the pass; defenders stop it until time runs out.",
 		},
 		# The layout on a 2 m grid, 56 x 36 cells (see Maps.layout and tools/maps/design.py): # tall wall,
-		# = low wall, R rock, B balbal, T tree, Y ruined yurt (y the rest of it), C/c broken cart and W/w
-		# overturned wagon along x/z (- and + their second cell), X chests and bales, k skin of kımız,
-		# K cauldron of broth. Rows run north to south, columns west to east.
+		# = low wall, R rock, B balbal, T tree, Y ruined yurt, U whole yurt (y the rest of either),
+		# H ruined adobe hut (_ the rest of it), : wattle fence, * bush, A horse, O cow, C/c broken cart
+		# and W/w overturned wagon along x/z (- and + their second cell), X chests and bales,
+		# k skin of kımız, K cauldron of broth. Rows run north to south, columns west to east.
 		grid = [
 			"........................................................",
 			"........................................................",
-			".........................yyy............................",
-			".........................yYy............................",
-			"......T.T.T...T...T.T....yyy............................",
-			".....T.T.T.........T.T...........T.T.T...T...T.T........",
+			".......................A.yyy............................",
+			".........................yUy..........*.................",
+			"......T.T.T...T...T.T....yyy.O..........................",
+			".....T.T.T........*T.T...........T.T.T...T...T.T........",
 			"....T.T...............T.........T.T.........T.T.T.......",
 			"..........c............T.......T...............T.T......",
 			"..T.....##-....#####....T.....T...................T.....",
-			".T.....#.........##.#...XT........###....#####...T.T....",
+			".T.....#.........##.#...XT........###....#####..*T.T....",
 			"......#.....B........#...........#....R....##.#...T.T.T.",
 			".....#...............#.....T....#..............#...T.T.T",
 			"....k.................K...T.T..##..............#........",
@@ -151,18 +154,18 @@ const LIST := [
 			".................##.....................................",
 			"............T.....#.....................T...#...........",
 			"...................#........................#C-.........",
-			"..........T........#......B.......#...T......#....##....",
+			"..*.......T........#......B.......#.*.T......#....##....",
 			".......T.T.....T....#............#...T...T....####.....T",
 			"T.T.T.T.T............R#....######.........T...........T.",
-			".T.T.T.yyy....................##...........T...........T",
+			".T.T.T.yyy......*.............##...........T...........T",
 			".......yYy..........................k.......T.T.T.T.T...",
 			".......yyy...................................T.T.T.T....",
-			"........................T...Tyyy........................",
-			".............................yYy........................",
-			".............................yyy........................",
-			"........................................................",
-			"........................................................",
-			"........................................................",
+			"........................T...Tyyy.H_.....................",
+			"...:::::::...................yYy.__.....................",
+			"...:.A.O.:...................yyy........................",
+			"...:....................................................",
+			"...:.O.A.:..............................................",
+			"...:::::::..............................................",
 			"........................................................",
 			"........................................................",
 		],
@@ -219,6 +222,16 @@ static func kits(m: Dictionary) -> Array[Vector3]:
 	return out
 
 
+## Horses and cows grazing: (x, z, 0 horse / 1 cow), from the grid only.
+static func herd(m: Dictionary) -> Array[Vector3]:
+	return layout(m).herd
+
+
+## Bushes (concealment, no collision), from the grid only.
+static func bushes(m: Dictionary) -> Array[Vector2]:
+	return layout(m).bushes
+
+
 ## Walls: [x, z, length, direction in degrees (0 = along +x, 90 = along +z), height, thickness, kind].
 ## No kind: a stone wall. "cart", "wagon", "crates": a wreck with a box collider (Scenery draws it).
 ## Low walls (about 1.1 m) can be shot over; tall ones block sight. Mirrored like obstacles.
@@ -245,7 +258,7 @@ static func layout(m: Dictionary) -> Dictionary:
 	if _layouts.has(m.key):
 		return _layouts[m.key]
 	var rows: Array = m.get("grid", [])
-	var out := { walls = [], obstacles = [] as Array[Vector4], kits = [] as Array[Vector3] }
+	var out := { walls = [], obstacles = [] as Array[Vector4], kits = [] as Array[Vector3], herd = [] as Array[Vector3], bushes = [] as Array[Vector2] }
 	_layouts[m.key] = out
 	if rows.is_empty():
 		return out
@@ -275,9 +288,22 @@ static func layout(m: Dictionary) -> Dictionary:
 					var mate := "-" if cart else "+"
 					var dz := 1.0 if r + 1 < h and (rows[r + 1] as String)[c] == mate else -1.0
 					out.walls.append([p.x, p.y + CELL * 0.5 * dz, 3.4 if cart else 4.2, 90.0, 1.25 if cart else 2.3, 1.6 if cart else 2.0, "cart" if cart else "wagon"])
+				"U": out.obstacles.append(Vector4(p.x, p.y, 2.3, Ob.TENT))   # a whole yurt (y around it)
+				"H":   # a ruined adobe hut over this cell and the "_" cells beside and below/above it
+					var hx := 1.0 if c + 1 < w and (rows[r] as String)[c + 1] == "_" else -1.0
+					var hz := 1.0 if r + 1 < h and (rows[r + 1] as String)[c] == "_" else -1.0
+					out.walls.append([p.x + CELL * 0.5 * hx, p.y + CELL * 0.5 * hz, 4.2, 0.0, 2.5, 3.6, "hut"])
+				"*": out.bushes.append(p)
+				"A": out.herd.append(Vector3(p.x, p.y, 0))   # a horse
+				"O": out.herd.append(Vector3(p.x, p.y, 1))   # a cow
 				"X": out.walls.append([p.x, p.y, 1.7, float((c * 37 + r * 11) % 60) - 30.0, 1.05, 1.3, "crates"])   # chests, bales and sacks
 				"k": out.kits.append(Vector3(p.x, p.y, 0))
 				"K": out.kits.append(Vector3(p.x, p.y, 1))
+	for rect in _wall_rects(rows, ":"):   # wattle fences: runs of fence cells, one fence each
+		var fm: Vector2 = centre.call((rect.x + rect.z) * 0.5, (rect.y + rect.w) * 0.5)
+		var fw := (rect.z - rect.x + 1) * CELL
+		var fd := (rect.w - rect.y + 1) * CELL
+		out.walls.append([fm.x, fm.y, fw if fw >= fd else fd, 0.0 if fw >= fd else 90.0, 1.0, 0.3, "fence"])
 	for ch in ["#", "="]:
 		for rect in _wall_rects(rows, ch):
 			var cmid: Vector2 = centre.call((rect.x + rect.z) * 0.5, (rect.y + rect.w) * 0.5)
