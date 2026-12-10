@@ -60,7 +60,9 @@ jobs:
           echo "GODOT=$HOME/godot-dl/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
 
       - name: Version
-        run: echo "VERSION=$(bash tools/version.sh sync | cut -d' ' -f1)" >> "$GITHUB_ENV"
+        run: |
+          V="$(bash tools/version.sh sync 2>/dev/null | cut -d' ' -f1)"
+          echo "VERSION=${V:-$(tr -d '[:space:]' < VERSION)}" >> "$GITHUB_ENV"
 
       - name: Import the project
         run: |
