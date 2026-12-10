@@ -1,0 +1,98 @@
+# Builds the iPhone version on a GitHub macOS runner (Xcode is only on macOS).
+#
+# Without Apple secrets it makes an UNSIGNED Otuken-<version>-ios-unsigned.ipa: install it on your
+# own iPhone from Windows with Sideloadly or AltStore and a free Apple ID (re-sign every 7 days).
+# Run it from GitHub: Actions > iOS build > Run workflow. It also runs for every v* tag.
+#
+# Signed builds for TestFlight / the App Store come later, with a paid Apple Developer account
+# (see docs/ios.md).
+name: iOS build
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+env:
+  GODOT_VERSION: 4.7.2
+  GODOT_STATUS: stable
+
+permissions:
+  contents: write   # to attach the .ipa to a tag's release
+
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache add-ons and Godot
+        uses: actions/cache@v4
+        with:
+          path: |
+            .addon-cache
+            ~/godot-dl
+          key: ios-${{ env.GODOT_VERSION }}-${{ hashFiles('tools/fetch_addons.sh') }}
+
+      - name: Fetch add-ons (voxel, Terrain3D, Effekseer)
+        run: bash tools/fetch_addons.sh
+
+      - name: Install Godot and export templates
+        run: |
+          set -euo pipefail
+          V="${GODOT_VERSION}-${GODOT_STATUS}"
+          mkdir -p ~/godot-dl && cd ~/godot-dl
+          base="https://github.com/godotengine/godot/releases/download/$V"
+          [ -f "Godot_v${V}_macos.universal.zip" ] || curl -fsSL --retry 3 -O "$base/Godot_v${V}_macos.universal.zip"
+          [ -f "Godot_v${V}_export_templates.tpz" ] || curl -fsSL --retry 3 -O "$base/Godot_v${V}_export_templates.tpz"
+          rm -rf Godot.app && unzip -q "Godot_v${V}_macos.universal.zip"
+          T="$HOME/Library/Application Support/Godot/export_templates/${GODOT_VERSION}.${GODOT_STATUS}"
+          mkdir -p "$T"
+          unzip -q -j -o "Godot_v${V}_export_templates.tpz" "templates/ios.zip" "templates/version.txt" -d "$T"
+          echo "GODOT=$HOME/godot-dl/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+
+      - name: Version
+        run: echo "VERSION=$(bash tools/version.sh sync | cut -d' ' -f1)" >> "$GITHUB_ENV"
+
+      - name: Import the project
+        run: |
+          "$GODOT" --headless --path . --editor --quit || true
+          "$GODOT" --headless --path . --editor --quit || true
+
+      - name: Export the Xcode project
+        run: |
+          mkdir -p Builds/iOS
+          "$GODOT" --headless --path . --export-release "iOS" "$PWD/Builds/iOS/Otuken.ipa" 2>&1 | tee Builds/iOS/export.log
+          ls Builds/iOS
+          test -d Builds/iOS/Otuken.xcodeproj
+
+      - name: Build unsigned app
+        run: |
+          set -euo pipefail
+          cd Builds/iOS
+          xcodebuild -project Otuken.xcodeproj -scheme Otuken -configuration Release -sdk iphoneos \
+            -archivePath "$PWD/Otuken.xcarchive" archive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" | tail -40
+          rm -rf Payload && mkdir Payload
+          cp -R Otuken.xcarchive/Products/Applications/*.app Payload/
+          zip -qry "Otuken-${VERSION}-ios-unsigned.ipa" Payload
+          ls -la *.ipa
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: Otuken-${{ env.VERSION }}-ios
+          path: Builds/iOS/*.ipa
+          retention-days: 30
+
+      - name: Attach to the GitHub release (tags)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in 1 2 3 4 5 6; do   # release.sh creates the release right after pushing the tag
+            gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 && break
+            sleep 30
+          done
+          gh release upload "$GITHUB_REF_NAME" Builds/iOS/*.ipa --clobber

@@ -4,6 +4,7 @@ extends SceneTree
 ## - assets/app_icon/icon_192.png: the Android launcher icon (rounded square)
 ## - assets/app_icon/fg_432.png and bg_432.png: Android adaptive icon layers. The phone masks
 ##   them to its own shape and only the middle 66% is always shown, so the art is shrunk.
+## - assets/app_icon/icon_1024.png: the iPhone icon, square and opaque (iOS rounds the corners).
 ## Run: godot --headless --path . -s tools/render_icon.gd
 
 const DIR := "res://assets/app_icon/"
@@ -18,6 +19,10 @@ func _initialize() -> void:
 	full.blend_rect(_layer(fg, 192, 0.9), Rect2i(0, 0, 192, 192), Vector2i.ZERO)
 	_round(full, 34)
 	full.save_png(ProjectSettings.globalize_path(DIR + "icon_192.png"))
+	var ios := _layer(bg, 1024, 1.0)
+	ios.blend_rect(_layer(fg, 1024, 0.9), Rect2i(0, 0, 1024, 1024), Vector2i.ZERO)
+	ios.convert(Image.FORMAT_RGB8)   # App Store icons must have no alpha
+	ios.save_png(ProjectSettings.globalize_path(DIR + "icon_1024.png"))
 	# one SVG for the project icon: the background in a rounded square, then the foreground
 	var inner := fg.substr(fg.find(">") + 1, fg.rfind("</svg>") - fg.find(">") - 1)
 	var sky := bg.substr(bg.find("<defs>"), bg.find("</defs>") + 7 - bg.find("<defs>"))

@@ -5,7 +5,7 @@
   <!-- crescent and star, as on the flag: white, the crescent opening to the right -->
   <path fill="#ffffff" fill-rule="evenodd" d="M 250 62 A 142 142 0 1 0 250 346 A 142 142 0 1 0 250 62 Z M 284 86 A 114 114 0 1 1 284 314 A 114 114 0 1 1 284 86 Z"/>
   <polygon fill="#ffffff" transform="translate(366 190) rotate(-18)" points="0,-44 10.3,-14.2 41.8,-13.6 16.7,5.4 25.9,35.6 0,17.6 -25.9,35.6 -16.7,5.4 -41.8,-13.6 -10.3,-14.2"/>
-  <g clip-path="url(#disc)" fill="#1b0d12">
+  <g clip-path="url(#disc)" fill="#0a1e2a">
     <!-- the Ötüken ridge -->
     <path d="M 0 512 L 0 404 L 96 384 L 150 396 L 238 364 L 300 380 L 360 372 L 420 384 L 512 366 L 512 512 Z"/>
     <!-- a grey wolf sitting on the ridge, head raised, howling at the crescent -->
@@ -17,7 +17,7 @@
              C 182 342 176 347 170 351 L 172 388 L 184 392 L 184 397 Z"/>
     <path d="M 122 394 C 96 398 68 390 56 370 C 74 380 94 382 120 380 Z"/>
     <!-- a Göktürk warrior: pointed helmet, kaftan, bow on his back, holding a tuğ -->
-    <path fill="none" stroke="#1b0d12" stroke-width="5" stroke-linecap="round" d="M 334 232 Q 300 276 326 324"/>
+    <path fill="none" stroke="#0a1e2a" stroke-width="5" stroke-linecap="round" d="M 334 232 Q 300 276 326 324"/>
     <path d="M 336 222 L 350 176 L 364 222 Z"/>
     <rect x="333" y="219" width="34" height="5" rx="2"/>
     <circle cx="350" cy="232" r="12"/>

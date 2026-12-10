@@ -30,6 +30,7 @@ sync() {
 	sed -i -E "s/^config\/version=\".*\"/config\/version=\"$v\"/" project.godot
 	sed -i -E "s/^version\/name=\".*\"/version\/name=\"$v\"/; s/^version\/code=[0-9]+/version\/code=$code/" export_presets.cfg
 	sed -i -E "s/^application\/(file|product)_version=\".*\"/application\/\1_version=\"$v.0\"/" export_presets.cfg   # Windows
+	sed -i -E "s/^application\/(short_version|version)=\".*\"/application\/\1=\"$v\"/" export_presets.cfg   # iOS
 	echo "$v (Android version code $code)"
 }
 
