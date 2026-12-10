@@ -52,6 +52,7 @@ func refresh() -> void:
 		if OS.has_feature("android") and not "android.permission.RECORD_AUDIO" in OS.get_granted_permissions():
 			if not _asked_permission:   # ask once; the mic starts on a later frame, once allowed
 				_asked_permission = true
+				Log.i("voice", "asking for the microphone permission")
 				OS.request_permission("android.permission.RECORD_AUDIO")
 			return
 		var bus := AudioServer.get_bus_index("Mic")
@@ -109,6 +110,7 @@ func _process(dt: float) -> void:
 	_mic_wait += dt
 	if _mic_wait > 2.5 and _mic_frames == 0:
 		mic_failed = true   # no sound at all from the microphone: stop trying until settings change
+		Log.w("voice", "no sound from the microphone in 2.5 s (input device: %s); voice chat sends nothing" % AudioServer.input_device)
 		refresh()
 		return
 	if n <= 0:

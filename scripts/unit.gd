@@ -99,6 +99,7 @@ var _model_root: Node3D
 var _shield: MeshInstance3D
 var _ring: MeshInstance3D
 var _ring_mat: StandardMaterial3D
+var _anim_acc := 0.0
 var _shape: CollisionShape3D
 var _anim: AnimationTree
 var _move := 0.0
@@ -402,6 +403,16 @@ func _animate(moving: bool, g: Dictionary) -> void:
 	_move = lerpf(_move, 1.0 if moving else 0.0, 1.0 - exp(-dt * (9.0 if moving else 12.0)))
 	_anim.set("parameters/move/blend_amount", _move)
 	_anim.set("parameters/pace/scale", _pace_scale(g) if moving else 1.0)
+	# Animation LOD: heroes far from the camera pose fewer times a second.
+	_anim_acc += dt
+	var every := 0.0
+	var cam := get_viewport().get_camera_3d()
+	if cam != null and not is_player:
+		var d2 := cam.global_position.distance_squared_to(global_position)
+		every = 0.0 if d2 < 25.0 * 25.0 else (1.0 / 20.0 if d2 < 50.0 * 50.0 else 1.0 / 10.0)
+	if _anim_acc >= every:
+		_anim.advance(_anim_acc)
+		_anim_acc = 0.0
 
 
 ## Run clip speed: the stride stays the same length, so faster movement means quicker steps.
@@ -488,7 +499,8 @@ static func _anim_tree(ap: AnimationPlayer, root: Node) -> AnimationTree:
 	root.add_child(tree)
 	tree.anim_player = tree.get_path_to(ap)
 	tree.tree_root = bt
-	tree.active = true
+	tree.active = OS.get_environment("OTUKEN_NO_ANIM") != "1"   # tests: measure what animation costs
+	tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL   # advanced by Unit._animate
 	return tree
 
 
@@ -555,9 +567,7 @@ static func build_model(h: Dictionary, team: int, r0: float, parent: Node3D) -> 
 		var hero_scene: Node3D = (load(HERO_SCENE % h.key) as PackedScene).instantiate()
 		hero_scene.scale = Vector3.ONE / GameData.M
 		m.add_child(hero_scene)
-		if OS.get_environment("OTUKEN_HERO_SHADOWS") == "0":
-			for mi in hero_scene.find_children("*", "MeshInstance3D", true, false):
-				(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		Props.trim_shadows(hero_scene, 0 if OS.get_environment("OTUKEN_HERO_SHADOWS") == "0" else 2)
 		var players := hero_scene.find_children("*", "AnimationPlayer", true, false)
 		if not players.is_empty():
 			var tree := _anim_tree(players[0] as AnimationPlayer, hero_scene)

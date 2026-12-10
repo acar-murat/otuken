@@ -7,7 +7,7 @@
 #
 # Before running it:
 #   1. tools/version.sh bump patch|minor|major
-#   2. add a "## X.Y.Z (YYYY-MM-DD)" section at the top of CHANGELOG.md
+#   2. rename "## Unreleased" in CHANGELOG.md to "## X.Y.Z (YYYY-MM-DD)" (or add that section)
 #   3. commit everything (the tree must be clean)
 #
 # What it publishes: an annotated tag vX.Y.Z on the current commit, pushed with the branch, and a

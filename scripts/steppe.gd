@@ -63,7 +63,7 @@ static func init() -> void:
 
 ## Forgets all craters and rebuilds the height grid from the unbroken ground.
 static func reset_craters() -> void:
-	craters.clear()
+	craters = []   # a new list, never edited in place: the navigation worker may be reading the old one
 	_grid.resize(GW * GH)
 	for iz in GH:
 		for ix in GW:
@@ -71,7 +71,9 @@ static func reset_craters() -> void:
 
 
 static func add_crater(c: Vector4) -> void:
-	craters.append(c)
+	var more := craters.duplicate()
+	more.append(c)
+	craters = more
 	var ix0 := maxi(0, int(floor((c.x - c.w - GX0) / GRID)))
 	var ix1 := mini(GW - 1, int(ceil((c.x + c.w - GX0) / GRID)))
 	var iz0 := maxi(0, int(floor((c.z - c.w - GZ0) / GRID)))

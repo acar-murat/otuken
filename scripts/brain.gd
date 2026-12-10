@@ -22,7 +22,8 @@ static func think(m: Match, u: Unit, dt: float) -> Dictionary:
 		A.off_t = randf_range(3.0, 6.0)
 		A.off = Vector2(randf_range(-0.9, 0.9), randf_range(-0.9, 0.9)) * M
 
-	if A.think <= 0.0:
+	var fresh := A.think <= 0.0
+	if fresh:
 		A.think = randf_range(0.18, 0.3)
 		var best: Unit = null
 		var bs := INF
@@ -124,7 +125,15 @@ static func think(m: Match, u: Unit, dt: float) -> Dictionary:
 		u.ang = rotate_toward(u.ang, atan2(mv.y, mv.x), dt * 8.0)
 		u.pitch = move_toward(u.pitch, 0.0, dt)
 
-	_abilities(m, u, c, t, dist, hp_r)
+	# Ability choices are made on think ticks only (a few times a second); the cooldown check is live.
+	if fresh or A.abil.is_empty():
+		var choice := { alt = false, skill = false, skill2 = false, ult = false }
+		_abilities(m, u, choice, t, dist, hp_r)
+		A.abil = choice
+	c.alt = A.abil.alt and u.alt_t <= 0.0
+	c.skill = A.abil.skill and u.skill_t <= 0.0
+	c.skill2 = A.abil.skill2 and u.skill2_t <= 0.0
+	c.ult = A.abil.ult and u.ult >= 100.0
 	return c
 
 

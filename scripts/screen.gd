@@ -13,12 +13,13 @@ const GOLD := Color(0.91, 0.71, 0.29)
 const INK := Color(0.1, 0.07, 0.02)
 const LINE := Color(0.94, 0.9, 0.82, 0.16)
 const RED := Color(1.0, 0.36, 0.28)
+const ULT_COL := Color(1.0, 0.6, 0.2)   ## the ultimate's warm charge ring
 const STICK_R := 58.0
-const FIRE_R := 62.0
-const JUMP_R := 40.0
-const SKILL_R := 44.0
-const ULT_R := 46.0
-const ALT_R := 38.0
+const FIRE_R := 76.0
+const JUMP_R := 46.0
+const SKILL_R := 52.0
+const ULT_R := 60.0
+const ALT_R := 48.0
 const TOUCH_LOOK := 0.0055     ## radians per virtual pixel of swipe
 const MOUSE_LOOK := 0.0024     ## radians per pixel of mouse motion
 const PITCH_LIMIT := 1.35
@@ -78,6 +79,7 @@ var _emblem: Texture2D
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	touch_mode = OS.get_environment("OTUKEN_TOUCH") == "1" or OS.has_feature("mobile")
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Barlow for text, Barlow Condensed Bold for titles and buttons (SIL Open Font License,
 	# assets/fonts/OFL.txt). Both cover Turkish; symbols they lack (✓ …) come from the engine font.
@@ -93,7 +95,8 @@ func _ready() -> void:
 
 
 func _process(_dt: float) -> void:
-	queue_redraw()
+	if OS.get_environment("OTUKEN_NO_HUD") != "1":
+		queue_redraw()
 
 
 func _now() -> float:
@@ -257,7 +260,26 @@ func button(r: Rect2, label: String, id: String, primary := false, size := 20, s
 
 # ------------------------------------------------------------------------------ frame
 
+## Test runs (OTUKEN_PERF): microseconds spent per HUD section, summed until read.
+var prof := {}
+var _mark_t := 0
+var _mark_last := ""
+
+
+func _mark(name: String) -> void:
+	var now := Time.get_ticks_usec()
+	prof[_mark_last] = prof.get(_mark_last, 0) + now - _mark_t
+	_mark_t = now
+	_mark_last = name
+
+
 func _draw() -> void:
+	var t0 := Time.get_ticks_usec()
+	_draw_all()
+	prof["TOTAL draw"] = prof.get("TOTAL draw", 0) + Time.get_ticks_usec() - t0
+
+
+func _draw_all() -> void:
 	_layout()
 	_hits.clear()
 	if main == null:
@@ -270,6 +292,8 @@ func _draw() -> void:
 			_draw_hud()
 			_draw_pause()
 		main.State.ENDED: _draw_end()
+	if _mark_last != "":
+		_mark("")
 	if panel != "" and main.state != main.State.PLAYING and main.state != main.State.LOADING:
 		_draw_panel()
 	else:
@@ -389,31 +413,47 @@ func pause_rect() -> Rect2:
 	return Rect2(safe.position + Vector2(12, 10), Vector2(52, 52))
 
 
+## HUD size from the settings (0.8 .. 1.2).
+func _hs() -> float:
+	return Settings.hud_scale
+
+
+## Phone layout: one big fire button inset from the right edge (so the camera can still be swiped
+## past it), jump below-right of it, alt fire outside it toward the upper right, and the two skills
+## and the ultimate on an arc above and inward of fire, the ultimate at the far end.
 func fire_centre() -> Vector2:
-	return Vector2(safe.end.x - 150.0, safe.end.y - 150.0)
+	var k := _hs()
+	return Vector2(safe.end.x - maxf(185.0 * k, vw * 0.12), safe.end.y - 150.0 * k)
+
+
+func _arc(deg: float, extra := 0.0) -> Vector2:
+	var k := _hs()
+	return fire_centre() + Vector2.from_angle(deg_to_rad(deg)) * (FIRE_R + SKILL_R + 34.0 + extra) * k
 
 
 func jump_centre() -> Vector2:
-	return Vector2(safe.end.x - 55.0, safe.end.y - 55.0)
-
-
-func skill_centre() -> Vector2:
-	return Vector2(safe.end.x - 290.0, safe.end.y - 70.0)
-
-
-func ult_centre() -> Vector2:
-	return Vector2(safe.end.x - 55.0, safe.end.y - 215.0)
-
-
-func skill2_centre() -> Vector2:
-	return Vector2(safe.end.x - 300.0, safe.end.y - 172.0)
+	return fire_centre() + Vector2(118.0, 82.0) * _hs()
 
 
 func alt_centre() -> Vector2:
-	return Vector2(safe.end.x - 245.0, safe.end.y - 268.0)
+	return fire_centre() + Vector2(128.0, -78.0) * _hs()
+
+
+func skill_centre() -> Vector2:
+	return _arc(186.0)
+
+
+func skill2_centre() -> Vector2:
+	return _arc(230.0)
+
+
+func ult_centre() -> Vector2:
+	return _arc(274.0, 8.0)
 
 
 func _draw_hud() -> void:
+	_mark_t = Time.get_ticks_usec()
+	_mark_last = "start"
 	var m: Match = main.match_node
 	if m == null or m.player == null:
 		return
@@ -421,6 +461,7 @@ func _draw_hud() -> void:
 	var cam: Camera3D = main.camera
 	var now := _now()
 
+	_mark("Hurt flash around the sc")
 	# Hurt flash around the screen edges.
 	var hurt := clampf(1.0 - (now - _hurt_t) / 0.45, 0.0, 1.0)
 	if hurt > 0.0:
@@ -432,6 +473,7 @@ func _draw_hud() -> void:
 			draw_rect(Rect2(0, 0, w, vh), Color(RED, a))
 			draw_rect(Rect2(vw - w, 0, w, vh), Color(RED, a))
 
+	_mark("Health bars over heroes ")
 	# Health bars over heroes you can see (enemies only in line of sight).
 	# Marked (Judgment) and revealed (Sirius) foes show through hills, as does every foe while the
 	# pack hunts with you (Leader of the Pack). A disguised Albastı wears your colour.
@@ -465,6 +507,7 @@ func _draw_hud() -> void:
 		c.a = clampf(t.life * 2.0, 0.0, 1.0)
 		text(Rect2(g.x - 40, g.y - 12, 80, 24), t.text, 20, c, HORIZONTAL_ALIGNMENT_CENTER, true)
 
+	_mark("Crosshair and hit marker")
 	# Crosshair and hit marker.
 	var cc := Vector2(vw, vh) * 0.5
 	if u.alive:
@@ -475,6 +518,7 @@ func _draw_hud() -> void:
 			draw_line(cc + d * gap, cc + d * (gap + len), Color(0, 0, 0, 0.5), 4.0)
 			draw_line(cc + d * gap, cc + d * (gap + len), xc, 2.0)
 		draw_circle(cc, 1.6, xc)
+	_mark("Hit marker: a white X fo")
 	# Hit marker: a white X for a body hit, a bigger gold X for a headshot, a thick red X and a
 	# ring for a kill. It pops out on the hit and fades; the kill marker stays a little longer.
 	var life := 0.45 if _hit_kill else 0.3
@@ -497,6 +541,7 @@ func _draw_hud() -> void:
 	if Settings.show_fps:
 		text(Rect2(safe.position.x + 12, safe.position.y + 140, 120, 18), "%d FPS" % Engine.get_frames_per_second(), 13, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
 
+	_mark("Objective markers: over ")
 	# Objective markers: over the objective when on screen, at the screen edge when not.
 	for mk in m.marks():
 		var wp: Vector3 = mk.pos
@@ -509,6 +554,7 @@ func _draw_hud() -> void:
 		draw_circle(pg, 8, mk.col)
 		text(Rect2(pg.x - 70, pg.y + 11, 140, 18), mk.label, 11, BONE, HORIZONTAL_ALIGNMENT_CENTER, true)
 
+	_mark("Touch controls")
 	# Touch controls
 	if touch_mode:
 		if _move_id >= 0:
@@ -516,9 +562,10 @@ func _draw_hud() -> void:
 			draw_circle(_knob(_move_origin, _move_cur), 24, Color(1, 1, 1, 0.4))
 		elif m.time < 15.0:
 			draw_arc(safe.position + Vector2(130, safe.size.y - 130), STICK_R, 0, TAU, 48, Color(1, 1, 1, 0.15), 4.0)
-		_round_button(fire_centre(), FIRE_R, icon(m.player.hero.key, "fire"), _fire_id >= 0, RED)
-		_round_button(jump_centre(), JUMP_R, icon("any", "jump"), false, BONE)
+		_round_button(fire_centre(), FIRE_R * _hs(), icon(m.player.hero.key, "fire"), _fire_id >= 0, RED)
+		_round_button(jump_centre(), JUMP_R * _hs(), icon("any", "jump"), Input.is_physical_key_pressed(KEY_SPACE), BONE)
 
+	_mark("Score panel")
 	# Score panel
 	var sw := minf(580.0, vw - 300.0)
 	var sr := Rect2((vw - sw) / 2.0, safe.position.y + 10.0, sw, 64)
@@ -540,6 +587,7 @@ func _draw_hud() -> void:
 	if info.has("route"):
 		_draw_route_bar(Rect2(sr.position.x + 40.0, sr.end.y + 6.0, sr.size.x - 80.0, 22.0), info.route)
 
+	_mark("Pause button")
 	# Pause button
 	var pr := pause_rect()
 	draw_rect(pr, FELT)
@@ -563,18 +611,23 @@ func _draw_hud() -> void:
 			text(Rect2(safe.position.x + 32, sy, 200, 18), String(pl.name), 13, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
 			sy += 20.0
 
-	# Player panel (bottom left, above the move stick area on phones)
-	var mr := Rect2(safe.position + Vector2(12, 74), Vector2(230, 60))
-	draw_rect(mr, FELT)
-	token(u.hero.key, mr.position + Vector2(-2, 30), 20, u.hero.color, 2.0, true)
-	text(Rect2(mr.position + Vector2(26, 6), Vector2(196, 20)), Loc.upper(String(u.hero.name)), 17, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
-	draw_rect(Rect2(mr.position + Vector2(10, 30), Vector2(210, 9)), Color(1, 1, 1, 0.1))
-	health_bar(Rect2(mr.position + Vector2(26, 29), Vector2(194, 11)), u, BONE, true)
-	var tot := u.hp + u.armor + u.shield
-	text(Rect2(mr.position + Vector2(26, 42), Vector2(194, 16)), ("%d / %d" % [ceili(tot), int(u.total_max())]) + ("  +%d" % ceili(u.over) if u.over >= 1.0 else ""), 11, ASH)
+	_mark("Player panel")
+	if touch_mode:
+		# Phones: top left (the bottom left belongs to the move stick).
+		var mr := Rect2(safe.position + Vector2(12, 74), Vector2(230, 60))
+		draw_rect(mr, FELT)
+		token(u.hero.key, mr.position + Vector2(-2, 30), 20, u.hero.color, 2.0, true)
+		text(Rect2(mr.position + Vector2(26, 6), Vector2(196, 20)), Loc.upper(String(u.hero.name)), 17, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+		health_bar(Rect2(mr.position + Vector2(26, 29), Vector2(194, 11)), u, BONE, true)
+		var tot := u.hp + u.armor + u.shield
+		text(Rect2(mr.position + Vector2(26, 42), Vector2(194, 16)), ("%d / %d" % [ceili(tot), int(u.total_max())]) + ("  +%d" % ceili(u.over) if u.over >= 1.0 else ""), 11, ASH)
+	else:
+		_pc_health(u, now)
 
+	_mark("Kill feed")
+	_alive_counter(m, u, Vector2(safe.end.x - 12.0, safe.position.y + 84.0))
 	# Kill feed
-	var fy := safe.position.y + 84.0
+	var fy := safe.position.y + 112.0
 	for f in main.feed_items:
 		var r := Rect2(safe.end.x - 12.0 - 330.0, fy, 330, 24)
 		draw_rect(r, Color(0.04, 0.06, 0.1, 0.75))
@@ -600,20 +653,29 @@ func _draw_hud() -> void:
 			text(Rect2(r.position.x + 8, r.position.y, r.size.x - 18, r.size.y), f.text, 12, BONE, HORIZONTAL_ALIGNMENT_RIGHT, false, true)
 		fy += 28.0
 
-	# Ability buttons (touch) or key hints (PC)
+	_mark("Ability buttons")
 	var key: String = u.hero.key
+	var blocked := not u.can_act() or u.status("under") or not u.alive
 	var slots := [["alt", alt_centre(), ALT_R, u.alt_t, Loc.t("rmb")], ["skill2", skill2_centre(), SKILL_R, u.skill2_t, "Shift"],
 		["skill", skill_centre(), SKILL_R, u.skill_t, "E"]]
 	for i in slots.size():
 		var sl: Array = slots[i]
 		var cd := AbilityData.cooldown(key, sl[0])
-		var wait: float = sl[3]
-		var ready := wait <= 0.0 and u.alive
-		_ability_button(sl[1], sl[2], 1.0 if wait <= 0.0 else 1.0 - wait / cd, ready, icon(key, sl[0]),
-			"" if wait <= 0.0 else str(ceili(wait)), sl[4], i)
-	_ability_button(ult_centre(), ULT_R, u.ult / 100.0, u.ult >= 100.0 and u.alive, icon(key, "ult"), Loc.pct(int(u.ult)), "Q", 3)
+		var wait: float = maxf(sl[3], 0.0)
+		_track_ready(sl[0], wait, cd, now)
+		var held: bool = (sl[0] == "alt" and (_alt_id >= 0 or mouse_right)) or now - float(_pressed_t.get(sl[0], -9.0)) < 0.15
+		if touch_mode:
+			_touch_ability(sl[1], sl[2] * _hs(), wait, cd, icon(key, sl[0]), blocked, held, now - float(_pop_t.get(sl[0], -9.0)))
+		else:
+			_pc_tile(i, wait, cd, icon(key, sl[0]), sl[4], blocked, held, now - float(_pop_t.get(sl[0], -9.0)))
+	_track_ready("ult", 100.0 - u.ult, 100.0, now)
+	if touch_mode:
+		_touch_ult(ult_centre(), ULT_R * _hs(), u.ult, icon(key, "ult"), blocked, now)
+	else:
+		_pc_ult(u.ult, icon(key, "ult"), blocked, now)
 	_draw_status(u)
 
+	_mark("Banner")
 	# Banner
 	var age: float = now - main.banner_time
 	if age < 2.8 and main.banner_title != "":
@@ -623,6 +685,7 @@ func _draw_hud() -> void:
 		text(Rect2(br.position + Vector2(0, 8), Vector2(br.size.x, 36)), Loc.upper(main.banner_title), 30, Color(BONE, a), HORIZONTAL_ALIGNMENT_CENTER, true)
 		text(Rect2(br.position + Vector2(0, 46), Vector2(br.size.x, 20)), main.banner_sub, 13, Color(ASH, a), HORIZONTAL_ALIGNMENT_CENTER)
 
+	_mark("Death notice")
 	# Death notice
 	if not u.alive:
 		var dr := Rect2((vw - 320.0) / 2.0, vh * 0.4, 320, 76)
@@ -747,31 +810,229 @@ func _draw_icon(tex: Texture2D, c: Vector2, size: float, col: Color) -> void:
 		draw_texture_rect(tex, Rect2(c - Vector2(size, size) / 2.0, Vector2(size, size)), false, col)
 
 
-func _ability_button(c: Vector2, r: float, fill: float, ready: bool, tex: Texture2D, big: String, key: String, idx := 0) -> void:
-	if not touch_mode:
-		# PC: a row of compact key hints: icon, key, and the countdown while it recharges.
-		var w := 92.0
-		c = Vector2(safe.end.x - 56.0 - (3 - idx) * (w + 8.0), safe.end.y - 44.0)
-		var rr := Rect2(c.x - w / 2.0, c.y - 22, w, 44)
-		draw_rect(rr, GOLD if ready else FELT)
-		draw_rect(Rect2(rr.position.x, rr.end.y - 3, rr.size.x * clampf(fill, 0, 1), 3), Color(BONE, 0.6))
-		var ink_pc := INK if ready else BONE
-		_draw_icon(tex, Vector2(rr.position.x + 24, c.y - 1), 32, Color(ink_pc, 1.0 if ready else 0.55))
-		text(Rect2(rr.position.x + 44, rr.position.y + 2, w - 48, 20), key, 12, ink_pc, HORIZONTAL_ALIGNMENT_CENTER, true)
-		if big != "":
-			text(Rect2(rr.position.x + 44, rr.position.y + 20, w - 48, 20), big, 12, ink_pc, HORIZONTAL_ALIGNMENT_CENTER, true)
+# ------------------------------------------------------------------------------ ability widgets
+
+var _pop_t := {}       ## slot -> when it came off a cooldown long enough to deserve a "ready" pop
+var _cool := {}        ## slot -> was it cooling last frame
+var _pressed_t := {}   ## slot -> when it was last pressed (a short glow)
+var _ghost_hp := 0.0   ## the health bar's damage trail
+var _ghost_t := 0.0
+
+
+func _track_ready(slot: String, wait: float, cd: float, now: float) -> void:
+	var cooling := wait > 0.0
+	if _cool.get(slot, false) and not cooling and cd >= 3.0:
+		_pop_t[slot] = now   # short cooldowns would only make noise
+	_cool[slot] = cooling
+
+
+## Seconds left: whole seconds, tenths in the last two.
+func _cd_text(wait: float) -> String:
+	return "%.1f" % wait if wait < 2.0 else str(ceili(wait))
+
+
+## A dark clock wipe over what is still to recharge, starting at 12 o'clock.
+func _sweep(c: Vector2, r: float, left: float, col := Color(0, 0, 0, 0.58)) -> void:
+	left = clampf(left, 0.0, 1.0)
+	if left <= 0.001:
 		return
-	draw_circle(c, r, Color(0, 0, 0, 0.45))
-	if not ready and fill > 0.001:
-		draw_arc(c, r - 3.0, -PI / 2.0, -PI / 2.0 + TAU * clampf(fill, 0, 1), 48, Color(BONE, 0.55), 5.0)
-	draw_circle(c, r - 6.0, GOLD if ready else Color(0.08, 0.11, 0.17, 0.94))
-	var ink := INK if ready else BONE
-	if big != "" and not ready:
-		# Recharging: a dim icon under the countdown (seconds, or the ultimate's percent).
-		_draw_icon(tex, c, r * 1.15, Color(BONE, 0.25))
-		text(Rect2(c.x - r, c.y - 12, 2 * r, 24), big, 20, BONE, HORIZONTAL_ALIGNMENT_CENTER, true, true)
+	var pts := PackedVector2Array([c])
+	var n := maxi(3, int(48 * left))
+	var start := -PI / 2.0 + TAU * (1.0 - left)
+	for i in n + 1:
+		pts.append(c + Vector2.from_angle(start + TAU * left * i / n) * r)
+	draw_colored_polygon(pts, col)
+
+
+## The same wipe inside a square tile.
+func _sweep_rect(r: Rect2, left: float) -> void:
+	left = clampf(left, 0.0, 1.0)
+	if left <= 0.001:
+		return
+	var c := r.get_center()
+	var rad := r.size.length() * 0.5
+	var pts := PackedVector2Array([c])
+	var n := maxi(3, int(48 * left))
+	var start := -PI / 2.0 + TAU * (1.0 - left)
+	for i in n + 1:
+		var d := Vector2.from_angle(start + TAU * left * i / n)
+		# push the point out to the square's edge
+		var t := minf(r.size.x * 0.5 / maxf(absf(d.x), 0.001), r.size.y * 0.5 / maxf(absf(d.y), 0.001))
+		pts.append(c + d * minf(t, rad))
+	draw_colored_polygon(pts, Color(0, 0, 0, 0.6))
+
+
+## Countdown digits with a dark outline so they read over any icon.
+func _digits(r: Rect2, s: String, size: int, col: Color) -> void:
+	var f: Font = bold
+	var y := r.position.y + (r.size.y + f.get_ascent(size) - f.get_descent(size)) * 0.5
+	draw_string_outline(f, Vector2(r.position.x, y), s, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, size, 4, Color(0, 0, 0, 0.85))
+	draw_string(f, Vector2(r.position.x, y), s, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, size, col)
+
+
+## Phone skill button: ready = bright icon in a gold ring; cooling = dim icon under a clock wipe
+## with the seconds; blocked (stunned, underground) = grey with a slash; a pop when it comes back.
+func _touch_ability(c: Vector2, r: float, wait: float, cd: float, tex: Texture2D, blocked: bool, held: bool, since_pop: float) -> void:
+	var ready := wait <= 0.0 and not blocked
+	draw_circle(c, r, Color(0.03, 0.04, 0.07, 0.62))
+	_draw_icon(tex, c, r * 1.12, Color(BONE, 1.0 if ready else 0.38))
+	if wait > 0.0:
+		_sweep(c, r - 2.0, wait / maxf(cd, 0.01))
+		_digits(Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0), _cd_text(wait), int(r * 0.5), BONE)
+	draw_arc(c, r, 0, TAU, 48, Color(GOLD, 0.95) if ready else Color(BONE, 0.3), 3.0 if ready else 2.0)
+	if held:
+		draw_circle(c, r, Color(GOLD, 0.25))
+		draw_arc(c, r + 4.0, 0, TAU, 48, Color(GOLD, 0.9), 4.0)   # visible around the thumb
+	if blocked:
+		draw_line(c + Vector2(-r, r) * 0.6, c + Vector2(r, -r) * 0.6, Color(RED, 0.85), 4.0)
+	if since_pop < 0.3:
+		var k := since_pop / 0.3
+		draw_arc(c, r * (1.0 + 0.35 * k), 0, TAU, 48, Color(GOLD, 1.0 - k), 5.0 * (1.0 - k) + 1.0)
+
+
+## Phone ultimate: a charge ring that fills clockwise with the percent; when full it turns gold and
+## breathes slowly (a gentle pulse, so it does not pull the eye off the fight).
+func _touch_ult(c: Vector2, r: float, ult: float, tex: Texture2D, blocked: bool, now: float) -> void:
+	var full := ult >= 100.0
+	draw_circle(c, r, Color(0.03, 0.04, 0.07, 0.62))
+	if full and not blocked:
+		var pulse := 0.5 + 0.5 * sin(now * 3.0)
+		draw_circle(c, r + 6.0 + 3.0 * pulse, Color(GOLD, 0.16 + 0.14 * pulse))
+		draw_circle(c, r - 5.0, GOLD)
+		_draw_icon(tex, c, r * 1.15, INK)
 	else:
-		_draw_icon(tex, c, r * 1.15, ink)
+		draw_arc(c, r - 3.0, 0, TAU, 64, Color(1, 1, 1, 0.12), 6.0)
+		draw_arc(c, r - 3.0, -PI / 2.0, -PI / 2.0 + TAU * ult / 100.0, 64, Color(ULT_COL, 0.95), 6.0)
+		_draw_icon(tex, c + Vector2(0, -6), r * 0.95, Color(BONE, 0.4))
+		_digits(Rect2(c.x - r, c.y + r * 0.2, 2.0 * r, r * 0.5), Loc.pct(int(ult)), int(r * 0.32), BONE)
+	if blocked:
+		draw_line(c + Vector2(-r, r) * 0.6, c + Vector2(r, -r) * 0.6, Color(RED, 0.85), 4.0)
+	var since := now - float(_pop_t.get("ult", -9.0))
+	if since < 0.45:
+		var k := since / 0.45
+		draw_arc(c, r * (1.0 + 0.5 * k), 0, TAU, 64, Color(GOLD, 1.0 - k), 6.0 * (1.0 - k) + 1.0)
+
+
+## PC tile (bottom right, Overwatch / Rivals style): icon tile with the key on a keycap under it.
+func _pc_tile(idx: int, wait: float, cd: float, tex: Texture2D, key: String, blocked: bool, held: bool, since_pop: float) -> void:
+	var k := _hs()
+	var sz := 60.0 * k
+	var gap := 12.0 * k
+	var x := safe.end.x - 24.0 * k - (3 - idx) * (sz + gap)
+	var r := Rect2(x, safe.end.y - 30.0 * k - sz - 8.0 * k, sz, sz)
+	var ready := wait <= 0.0 and not blocked
+	if since_pop < 0.22:   # scale-and-shine pop
+		r = r.grow(sz * 0.08 * (1.0 - since_pop / 0.22))
+	# Bevelled tile: corners cut like a felt banner.
+	var cut := 9.0 * k
+	var pts := PackedVector2Array([r.position + Vector2(cut, 0), Vector2(r.end.x, r.position.y), Vector2(r.end.x, r.end.y - cut),
+		r.end - Vector2(cut, 0), Vector2(r.position.x, r.end.y), r.position + Vector2(0, cut)])
+	draw_colored_polygon(pts, Color(0.05, 0.07, 0.11, 0.78))
+	if ready:
+		draw_colored_polygon(pts, Color(GOLD, 0.16 if not held else 0.4))
+	_draw_icon(tex, r.get_center(), sz * 0.78, Color(BONE, 1.0 if ready else 0.35))
+	if wait > 0.0:
+		_sweep_rect(r.grow(-2.0), wait / maxf(cd, 0.01))
+		_digits(r, _cd_text(wait), int(22 * k), BONE)
+	var outline := pts.duplicate()
+	outline.append(pts[0])
+	draw_polyline(outline, Color(GOLD, 0.95) if ready else Color(BONE, 0.28), 2.0)
+	if blocked:
+		draw_line(r.position + Vector2(8, sz - 8), r.position + Vector2(sz - 8, 8), Color(RED, 0.85), 3.0)
+	if since_pop < 0.22:
+		draw_colored_polygon(pts, Color(1, 1, 1, 0.35 * (1.0 - since_pop / 0.22)))
+	_keycap(Vector2(r.get_center().x, r.end.y + 16.0 * k), key, ready)
+
+
+## A small keycap label: the key a skill is bound to.
+func _keycap(c: Vector2, key: String, lit: bool) -> void:
+	var k := _hs()
+	var size := int(12 * k)
+	var w := maxf(22.0 * k, bold.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 12.0 * k)
+	var r := Rect2(c.x - w / 2.0, c.y - 10.0 * k, w, 20.0 * k)
+	draw_rect(r, Color(BONE, 0.92) if lit else Color(0.05, 0.07, 0.11, 0.8))
+	draw_rect(r, Color(BONE, 0.5), false, 1.0)
+	text(r, key, size, INK if lit else BONE, HORIZONTAL_ALIGNMENT_CENTER, true, true)
+
+
+## PC ultimate (bottom centre, the largest element): a charge ring with the percent; at 100% the
+## percent becomes a lit Q keycap and the rim breathes.
+func _pc_ult(ult: float, tex: Texture2D, blocked: bool, now: float) -> void:
+	var k := _hs()
+	var r := 44.0 * k
+	var c := Vector2(safe.get_center().x, safe.end.y - 26.0 * k - r)
+	var full := ult >= 100.0 and not blocked
+	draw_circle(c, r, Color(0.05, 0.07, 0.11, 0.8))
+	if full:
+		var pulse := 0.5 + 0.5 * sin(now * 3.0)
+		draw_circle(c, r + 7.0 + 3.0 * pulse, Color(GOLD, 0.14 + 0.12 * pulse))
+		draw_circle(c, r - 6.0, Color(GOLD, 0.95))
+		_draw_icon(tex, c + Vector2(0, -6) * k, r * 1.05, INK)
+		draw_arc(c, r - 2.0, 0, TAU, 64, Color(1, 1, 1, 0.95), 4.0)
+		_keycap(c + Vector2(0, r * 0.56), "Q", true)
+	else:
+		draw_arc(c, r - 4.0, 0, TAU, 64, Color(1, 1, 1, 0.12), 7.0)
+		draw_arc(c, r - 4.0, -PI / 2.0, -PI / 2.0 + TAU * ult / 100.0, 64, ULT_COL, 7.0)
+		_draw_icon(tex, c + Vector2(0, -10) * k, r * 0.8, Color(BONE, 0.38))
+		_digits(Rect2(c.x - r, c.y + r * 0.05, 2.0 * r, r * 0.6), Loc.pct(int(ult)), int(20 * k), BONE)
+	if blocked:
+		draw_line(c + Vector2(-r, r) * 0.6, c + Vector2(r, -r) * 0.6, Color(RED, 0.85), 4.0)
+	var since := now - float(_pop_t.get("ult", -9.0))
+	if since < 0.45:
+		var q := since / 0.45
+		draw_arc(c, r * (1.0 + 0.5 * q), 0, TAU, 64, Color(GOLD, 1.0 - q), 6.0 * (1.0 - q) + 1.0)
+
+
+## PC health (bottom left): portrait, the current number large and the maximum small, and one bar
+## in 25-point notches with health, armour and shield layers; lost health drains as a pale trail.
+func _pc_health(u: Unit, now: float) -> void:
+	var k := _hs()
+	var tot := u.hp + u.armor + u.shield
+	if tot < _ghost_hp - 0.5:
+		if _ghost_t <= 0.0:
+			_ghost_t = now + 0.4
+		elif now > _ghost_t:
+			_ghost_hp = move_toward(_ghost_hp, tot, get_process_delta_time() * maxf(60.0, (_ghost_hp - tot) * 3.0))
+	else:
+		_ghost_hp = tot
+		_ghost_t = 0.0
+	var base := Vector2(safe.position.x + 24.0 * k, safe.end.y - 26.0 * k)
+	# a soft dark backing, so the numbers read over bright grass and sky
+	var back := Rect2(base.x - 12.0 * k, base.y - 100.0 * k, 360.0 * k, 112.0 * k)
+	for i in 4:
+		draw_rect(back.grow(-i * 5.0), Color(0.02, 0.03, 0.06, 0.1 + i * 0.05))
+	token(u.hero.key, base + Vector2(28, -44) * k, 28.0 * k, u.hero.color, 2.5, true)
+	var x := base.x + 66.0 * k
+	text(Rect2(x, base.y - 92.0 * k, 260 * k, 20 * k), Loc.upper(String(u.hero.name)), int(14 * k), BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+	var big := str(ceili(tot))
+	var low := u.hp_frac() < 0.3 and u.alive
+	var bc := RED if low else BONE
+	if low:
+		bc = bc.lerp(BONE, 0.5 + 0.5 * sin(now * 8.0))
+	text(Rect2(x, base.y - 76.0 * k, 160 * k, 44 * k), big, int(40 * k), bc, HORIZONTAL_ALIGNMENT_LEFT, true)
+	var bw := bold.get_string_size(big, HORIZONTAL_ALIGNMENT_LEFT, -1, int(40 * k)).x
+	text(Rect2(x + bw + 6.0 * k, base.y - 58.0 * k, 120 * k, 20 * k), "/ %d" % int(u.total_max()) + ("  +%d" % ceili(u.over) if u.over >= 1.0 else ""), int(15 * k), ASH, HORIZONTAL_ALIGNMENT_LEFT, true)
+	var bar := Rect2(x, base.y - 26.0 * k, 260.0 * k, 14.0 * k)
+	var span := u.total_max() + u.over
+	if _ghost_hp > tot:
+		var gk := bar.size.x / maxf(span, 1.0)
+		draw_rect(Rect2(bar.position.x + tot * gk, bar.position.y, (_ghost_hp - tot) * gk, bar.size.y), Color(1, 0.85, 0.75, 0.55))
+	health_bar(bar, u, BONE, true)
+
+
+## "4 v 5": how many of each side are up, above the kill feed (your side first, in its colour).
+func _alive_counter(m: Match, u: Unit, top_right: Vector2) -> void:
+	var up := [0, 0]
+	for v in m.units:
+		if v.alive:
+			up[v.team] += 1
+	var mine: int = u.team
+	var parts := [[str(up[mine]), GameData.TEAM_COLOR[mine]], ["  v  ", ASH], [str(up[1 - mine]), GameData.TEAM_COLOR[1 - mine]]]
+	var x := top_right.x
+	for i in range(parts.size() - 1, -1, -1):
+		var w := bold.get_string_size(parts[i][0], HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+		x -= w
+		text(Rect2(x, top_right.y, w + 2.0, 24), parts[i][0], 18, parts[i][1], HORIZONTAL_ALIGNMENT_LEFT, true, true)
 
 
 func _draw_pause() -> void:
@@ -859,17 +1120,18 @@ func _game_region(p: Vector2) -> String:
 		return "mic"
 	if not touch_mode:
 		return ""
-	if p.distance_to(fire_centre()) < FIRE_R * 1.08:
+	var k := _hs()
+	if p.distance_to(fire_centre()) < FIRE_R * k * 1.08:
 		return "fire"
-	if p.distance_to(jump_centre()) < JUMP_R * 1.15:
+	if p.distance_to(jump_centre()) < JUMP_R * k * 1.15:
 		return "jump"
-	if p.distance_to(ult_centre()) < ULT_R * 1.12:
+	if p.distance_to(ult_centre()) < ULT_R * k * 1.12:
 		return "ult"
-	if p.distance_to(skill_centre()) < SKILL_R * 1.12:
+	if p.distance_to(skill_centre()) < SKILL_R * k * 1.12:
 		return "skill"
-	if p.distance_to(skill2_centre()) < SKILL_R * 1.12:
+	if p.distance_to(skill2_centre()) < SKILL_R * k * 1.12:
 		return "skill2"
-	if p.distance_to(alt_centre()) < ALT_R * 1.12:
+	if p.distance_to(alt_centre()) < ALT_R * k * 1.12:
 		return "alt"
 	return ""
 
@@ -1016,6 +1278,9 @@ func read_player() -> Dictionary:
 	var alt := alt_q or _alt_id >= 0 or (mouse_right and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED)
 	var cmd := { move = mv, yaw = look_yaw, pitch = look_pitch, fire = fire, jump = jump_q or Input.is_physical_key_pressed(KEY_SPACE),
 		alt = alt, skill = skill_q, skill2 = skill2_q, ult = ult_q }
+	for slot in ["skill", "skill2", "ult"]:
+		if cmd[slot]:
+			_pressed_t[slot] = _now()   # a short glow on the button
 	skill_q = false
 	skill2_q = false
 	alt_q = false
@@ -1340,15 +1605,91 @@ func net_msg_text() -> String:
 	return main.net_msg
 
 
+var _set_tab := "game"   ## settings tab: game, video, audio, controls
+
+
 func _draw_settings() -> void:
-	var p := _panel_rect(620, 760)
+	var p := _panel_rect(660, 640)
 	draw_rect(p, Color(FELT, 1.0))
 	frame(p, LINE)
 	hit(p, "panel:none")
-	text(Rect2(p.position.x + 24, p.position.y + 16, p.size.x - 48, 40), Loc.t("settings"), 30, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
-	var step := minf(52.0, (p.size.y - 150.0) / 13.0)
-	var y := p.position.y + 70.0
-	# the name other players see
+	text(Rect2(p.position.x + 24, p.position.y + 14, p.size.x - 48, 40), Loc.t("settings"), 30, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+	# tabs
+	var tabs := ["game", "video", "audio", "controls"]
+	var tw := (p.size.x - 48.0 - 8.0 * 3.0) / 4.0
+	for i in tabs.size():
+		button(Rect2(p.position.x + 24 + i * (tw + 8.0), p.position.y + 62, tw, 40), Loc.t("tab_" + tabs[i]), "set:tab:" + tabs[i], false, 14, _set_tab == tabs[i])
+	var step := minf(54.0, (p.size.y - 210.0) / 7.0)
+	var y := p.position.y + 122.0
+	if _name_box != null:
+		_name_box.visible = false
+	var pc := not touch_mode
+	match _set_tab:
+		"game":
+			_name_row(p, y)
+			y += step
+			text(Rect2(p.position.x + 24, y, p.size.x * 0.4, 40), Loc.t("set_face"), 15, BONE, HORIZONTAL_ALIGNMENT_LEFT, true, true)
+			var fx0 := p.position.x + p.size.x * 0.42
+			token(main.chosen.key, Vector2(fx0 + 20, y + 20), 18, GOLD, 2.0, true)
+			var bw := (p.end.x - 24.0 - (fx0 + 48.0) - 8.0) / 2.0
+			button(Rect2(fx0 + 48, y, bw, 40), Loc.t("face_pick"), "set:face:pick", false, 13)
+			button(Rect2(fx0 + 56 + bw, y, bw, 40), Loc.t("face_off"), "set:face:off", false, 13, false)
+			y += step
+			_choice_row(p, y, Loc.t("set_view"), [Loc.t("view_tps"), Loc.t("view_fps")], ["set:view:tps", "set:view:fps"], 0 if Settings.third_person else 1)
+			y += step
+			_choice_row(p, y, Loc.t("set_dmg"), [Loc.t("off"), Loc.t("on")], ["set:dmg:0", "set:dmg:1"], 1 if Settings.damage_numbers else 0)
+			y += step
+			_choice_row(p, y, Loc.t("set_fps"), [Loc.t("off"), Loc.t("on")], ["set:fps:0", "set:fps:1"], 1 if Settings.show_fps else 0)
+			y += step
+			_choice_row(p, y, Loc.t("set_lang"), ["Türkçe", "English"], ["set:lang:tr", "set:lang:en"], 0 if Loc.lang == "tr" else 1)
+			if not OS.has_feature("mobile"):
+				y += step
+				text(Rect2(p.position.x + 24, y, p.size.x * 0.4, 40), Loc.t("set_logs"), 15, BONE, HORIZONTAL_ALIGNMENT_LEFT, true, true)
+				button(Rect2(p.position.x + p.size.x * 0.42, y, p.end.x - 24.0 - (p.position.x + p.size.x * 0.42), 40), Loc.t("logs_open"), "set:logs", false, 13)
+		"video":
+			_choice_row(p, y, Loc.t("set_preset"), [Loc.t("q_low"), Loc.t("q_med"), Loc.t("q_high"), Loc.t("q_custom")],
+				["set:q:0", "set:q:1", "set:q:2", "set:none"], Settings.quality)
+			y += step
+			_step_row(p, y, Loc.t("set_scale"), Loc.pct(roundi(Settings.render_scale * 100.0)), "set:scale")
+			y += step
+			var caps: Array = Settings.FPS_CAPS.map(func(c: int) -> String: return Loc.t("cap_none") if c == 0 else str(c))
+			_choice_row(p, y, Loc.t("set_cap"), caps, Settings.FPS_CAPS.map(func(c: int) -> String: return "set:cap:%d" % c), Settings.FPS_CAPS.find(Settings.fps_cap))
+			y += step
+			_choice_row(p, y, Loc.t("set_shadows"), [Loc.t("off"), Loc.t("sh_low"), Loc.t("sh_high")], ["set:sh:0", "set:sh:1", "set:sh:2"], Settings.shadows)
+			y += step
+			_choice_row(p, y, Loc.t("set_grass"), [Loc.t("off"), Loc.t("grass_some"), Loc.t("grass_full")], ["set:gr:0", "set:gr:1", "set:gr:2"], Settings.grass)
+			y += step
+			if pc and not OS.has_feature("mobile"):
+				_choice_row(p, y, Loc.t("set_window"), [Loc.t("win_window"), Loc.t("win_borderless"), Loc.t("win_full")], ["set:win:0", "set:win:1", "set:win:2"], Settings.window_mode)
+				y += step
+				var res := Settings.resolution if Settings.resolution != "" else "%dx%d" % [DisplayServer.window_get_size().x, DisplayServer.window_get_size().y]
+				_step_row(p, y, Loc.t("set_res"), res.replace("x", " × "), "set:res")
+				y += step
+				_choice_row(p, y, Loc.t("set_vsync"), [Loc.t("off"), Loc.t("on")], ["set:vs:0", "set:vs:1"], 1 if Settings.vsync else 0)
+			else:
+				text_wrap(Rect2(p.position.x + 24, y + 4, p.size.x - 48, 40), Loc.t("perf_note"), 13, ASH)
+		"audio":
+			_step_row(p, y, Loc.t("set_volume"), Loc.pct(roundi(Settings.volume * 100.0)), "set:vol")
+			y += step
+			_choice_row(p, y, Loc.t("set_voice"), [Loc.t("off"), Loc.t("voice_ptt"), Loc.t("voice_open")], ["set:voice:off", "set:voice:ptt", "set:voice:open"], ["off", "ptt", "open"].find(Settings.voice_mode))
+			y += step
+			_step_row(p, y, Loc.t("set_voice_vol"), Loc.pct(roundi(Settings.voice_volume * 100.0)), "set:vvol")
+		"controls":
+			_step_row(p, y, Loc.t("set_sens"), "%.1f×" % Settings.sensitivity, "set:sens")
+			y += step
+			_choice_row(p, y, Loc.t("set_invert"), [Loc.t("off"), Loc.t("on")], ["set:inv:0", "set:inv:1"], 1 if Settings.invert_y else 0)
+			y += step
+			_step_row(p, y, Loc.t("set_hud"), Loc.pct(roundi(Settings.hud_scale * 100.0)), "set:hud")
+			y += step
+			if OS.has_feature("mobile") or touch_mode:
+				_choice_row(p, y, Loc.t("set_vib"), [Loc.t("off"), Loc.t("on")], ["set:vib:0", "set:vib:1"], 1 if Settings.vibration else 0)
+	var note := _face_msg if _face_msg != "" else (Loc.t("voice_no_mic") if main.voice.mic_failed else (Loc.t("face_note") if _set_tab == "game" else ""))
+	text(Rect2(p.position.x + 24, p.end.y - 92, p.size.x - 48, 20), note, 12, RED if note != Loc.t("face_note") else ASH)
+	button(Rect2(p.position.x + 24, p.end.y - 64, p.size.x - 48, 48), Loc.t("close"), "panel:close", true, 18)
+
+
+## The name other players see.
+func _name_row(p: Rect2, y: float) -> void:
 	text(Rect2(p.position.x + 24, y, p.size.x * 0.4, 40), Loc.t("set_name"), 15, BONE, HORIZONTAL_ALIGNMENT_LEFT, true, true)
 	if _name_box == null:
 		_name_box = LineEdit.new()
@@ -1366,39 +1707,6 @@ func _draw_settings() -> void:
 	_name_box.visible = true
 	_name_box.position = Vector2(p.position.x + p.size.x * 0.42, y)
 	_name_box.size = Vector2(p.end.x - 24.0 - (p.position.x + p.size.x * 0.42), 40)
-	y += step
-	# appearance: your own face photo as your portrait (only on this device)
-	text(Rect2(p.position.x + 24, y, p.size.x * 0.4, 40), Loc.t("set_face"), 15, BONE, HORIZONTAL_ALIGNMENT_LEFT, true, true)
-	var fx0 := p.position.x + p.size.x * 0.42
-	token(main.chosen.key, Vector2(fx0 + 20, y + 20), 18, GOLD, 2.0, true)
-	var bw := (p.end.x - 24.0 - (fx0 + 48.0) - 8.0) / 2.0
-	button(Rect2(fx0 + 48, y, bw, 40), Loc.t("face_pick"), "set:face:pick", false, 13)
-	button(Rect2(fx0 + 56 + bw, y, bw, 40), Loc.t("face_off"), "set:face:off", false, 13, false)
-	y += step
-	_choice_row(p, y, Loc.t("set_view"), [Loc.t("view_tps"), Loc.t("view_fps")], ["set:view:tps", "set:view:fps"], 0 if Settings.third_person else 1)
-	y += step
-	_step_row(p, y, Loc.t("set_sens"), "%.1f×" % Settings.sensitivity, "set:sens")
-	y += step
-	_choice_row(p, y, Loc.t("set_invert"), [Loc.t("off"), Loc.t("on")], ["set:inv:0", "set:inv:1"], 1 if Settings.invert_y else 0)
-	y += step
-	_step_row(p, y, Loc.t("set_volume"), Loc.pct(roundi(Settings.volume * 100.0)), "set:vol")
-	y += step
-	_choice_row(p, y, Loc.t("set_voice"), [Loc.t("off"), Loc.t("voice_ptt"), Loc.t("voice_open")], ["set:voice:off", "set:voice:ptt", "set:voice:open"], ["off", "ptt", "open"].find(Settings.voice_mode))
-	y += step
-	_step_row(p, y, Loc.t("set_voice_vol"), Loc.pct(roundi(Settings.voice_volume * 100.0)), "set:vvol")
-	y += step
-	_choice_row(p, y, Loc.t("set_quality"), [Loc.t("q_low"), Loc.t("q_med"), Loc.t("q_high")], ["set:q:0", "set:q:1", "set:q:2"], Settings.quality)
-	y += step
-	_choice_row(p, y, Loc.t("set_dmg"), [Loc.t("off"), Loc.t("on")], ["set:dmg:0", "set:dmg:1"], 1 if Settings.damage_numbers else 0)
-	y += step
-	_choice_row(p, y, Loc.t("set_vib"), [Loc.t("off"), Loc.t("on")], ["set:vib:0", "set:vib:1"], 1 if Settings.vibration else 0)
-	y += step
-	_choice_row(p, y, Loc.t("set_fps"), [Loc.t("off"), Loc.t("on")], ["set:fps:0", "set:fps:1"], 1 if Settings.show_fps else 0)
-	y += step
-	_choice_row(p, y, Loc.t("set_lang"), ["Türkçe", "English"], ["set:lang:tr", "set:lang:en"], 0 if Loc.lang == "tr" else 1)
-	var note := _face_msg if _face_msg != "" else (Loc.t("voice_no_mic") if main.voice.mic_failed else Loc.t("face_note"))
-	text(Rect2(p.position.x + 24, p.end.y - 92, p.size.x - 48, 20), note, 12, RED if note != Loc.t("face_note") else ASH)
-	button(Rect2(p.position.x + 24, p.end.y - 64, p.size.x - 48, 48), Loc.t("close"), "panel:close", true, 18)
 
 
 func _draw_feedback() -> void:
@@ -1484,7 +1792,36 @@ func on_panel_button(id: String) -> void:
 				"sens": Settings.sensitivity = clampf(snappedf(Settings.sensitivity + (0.1 if parts[2] == "+" else -0.1), 0.1), 0.4, 2.0)
 				"inv": Settings.invert_y = parts[2] == "1"
 				"vol": Settings.volume = clampf(snappedf(Settings.volume + (0.1 if parts[2] == "+" else -0.1), 0.1), 0.0, 1.0)
-				"q": Settings.quality = int(parts[2])
+				"tab":
+					_set_tab = parts[2]
+					return
+				"none": return
+				"logs":
+					Log.flush()
+					OS.shell_open(Log.folder())
+					return
+				"q": Settings.set_preset(int(parts[2]))
+				"scale":
+					Settings.render_scale = clampf(snappedf(Settings.render_scale + (0.05 if parts[2] == "+" else -0.05), 0.05), 0.5, 1.0)
+					Settings.touch_up()
+				"cap": Settings.fps_cap = int(parts[2])
+				"sh":
+					Settings.shadows = int(parts[2])
+					Settings.touch_up()
+				"gr":
+					Settings.grass = int(parts[2])
+					Settings.touch_up()
+				"win": Settings.window_mode = int(parts[2])
+				"res":
+					var list: Array = Settings.RESOLUTIONS
+					var i := list.find(Settings.resolution)
+					if i < 0:
+						i = list.find("1600x900")
+					i = clampi(i + (1 if parts[2] == "+" else -1), 0, list.size() - 1)
+					Settings.resolution = list[i]
+					Settings.window_mode = 0
+				"vs": Settings.vsync = parts[2] == "1"
+				"hud": Settings.hud_scale = clampf(snappedf(Settings.hud_scale + (0.05 if parts[2] == "+" else -0.05), 0.05), 0.8, 1.2)
 				"voice":
 					Settings.voice_mode = parts[2]
 					main.voice.mic_failed = false   # try the microphone again
@@ -1540,7 +1877,9 @@ func _send_feedback() -> void:
 		hero = String(main.chosen.key), in_match = m != null and not m.demo,
 		quality = Settings.quality, view = "tps" if Settings.third_person else "fps",
 		fps = Engine.get_frames_per_second(), time = Time.get_datetime_string_from_system(true),
+		settings = Settings.describe(), log = Log.tail(200),
 	}
+	Log.i("feedback", "%s, rating %d, %d characters" % [_fb_kind, _fb_rating, msg.length()])
 	DirAccess.make_dir_recursive_absolute("user://feedback")
 	var f := FileAccess.open("user://feedback/%d.json" % Time.get_unix_time_from_system(), FileAccess.WRITE)
 	if f != null:

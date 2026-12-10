@@ -57,6 +57,7 @@ func setup(match_node: Match) -> void:
 	_build_route()
 	_build_gates()
 	cart = _build_cart()
+	Props.trim_shadows(cart, 6)   # the body, wheels and oxen; small trappings cast none
 	_place_cart()
 
 

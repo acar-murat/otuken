@@ -160,7 +160,23 @@ func _place_at_spawn(u: Unit, slot: int) -> void:
 var _team_rids: Array = [[], []]   ## per team: body RIDs, so shots pass through allies
 
 
+var prof := {}   ## OTUKEN_PERF: worst microseconds per step section
+var _profiling := OS.get_environment("OTUKEN_PERF") == "1"
+var _pt := 0
+var _acc := {}
+
+
+func _mark(name: String) -> void:
+	if not _profiling:
+		return
+	var now := Time.get_ticks_usec()
+	if name != "":
+		prof[name] = maxi(prof.get(name, 0), now - _pt)
+	_pt = now
+
+
 func step(dt: float, pc: Dictionary) -> void:
+	_mark("")
 	time += dt
 	for t in 2:
 		_team_rids[t].clear()
@@ -168,16 +184,25 @@ func step(dt: float, pc: Dictionary) -> void:
 		_team_rids[u.team].append(u.get_rid())
 	for u in units:
 		_update_unit(u, dt, pc)
+	_mark("units")
+	for k in _acc:
+		prof[k] = maxi(prof.get(k, 0), _acc[k])
+	_acc.clear()
 	Abilities.tick_zones(self, dt)
+	_mark("zones")
 	_update_wolves(dt)
 	_update_projs(dt)
+	_mark("projs")
 	if not over:
 		if rules != null:
 			rules.update(dt)
 		else:
 			_update_point(dt)
+		_mark("rules")
 		kits.update(dt)
+		_mark("kits")
 	tick_visuals(dt)
+	_mark("visuals")
 
 
 func tick_visuals(dt: float) -> void:
@@ -220,7 +245,10 @@ func _update_unit(u: Unit, dt: float, pc: Dictionary) -> void:
 	u.stun -= dt
 	u.shield_t -= dt
 	u.invuln -= dt
+	var ta := Time.get_ticks_usec() if _profiling else 0
 	Abilities.tick_unit(self, u, dt)
+	if _profiling:
+		_acc["abil"] = _acc.get("abil", 0) + Time.get_ticks_usec() - ta
 	if not u.alive:
 		return
 	u.ult = minf(100.0, u.ult + dt * 0.9)
@@ -238,7 +266,10 @@ func _update_unit(u: Unit, dt: float, pc: Dictionary) -> void:
 	elif u.peer > 0:
 		raw = _from_player(u, inputs.get(u.peer, {}))
 	else:
+		var t0 := Time.get_ticks_usec() if _profiling else 0
 		raw = Brain.think(self, u, dt)
+		if _profiling:
+			_acc["brain"] = _acc.get("brain", 0) + Time.get_ticks_usec() - t0
 	var c := { move = raw.get("move", Vector2.ZERO), jump = raw.get("jump", false), fire = raw.get("fire", false),
 		alt = raw.get("alt", false), skill = raw.get("skill", false), skill2 = raw.get("skill2", false), ult = raw.get("ult", false) }
 	if not u.can_act() or u.status("under"):
@@ -268,11 +299,14 @@ func _update_unit(u: Unit, dt: float, pc: Dictionary) -> void:
 			u.dashing = false
 			Abilities.dash_end(self, u)
 	else:
+		var tm := Time.get_ticks_usec() if _profiling else 0
 		var target: Vector2 = c.move * speed_of(u)
 		if u.status("pulled"):
 			var to: Vector2 = u.stv.pulled - u.pos2()
 			target += to.normalized() * 6.0
 		u.move_ground(u.vel2 + (target - u.vel2) * minf(1.0, dt * 12.0), dt, c.jump)
+		if _profiling:
+			_acc["move"] = _acc.get("move", 0) + Time.get_ticks_usec() - tm
 	if c.fire:
 		_try_fire(u)
 	if c.alt:

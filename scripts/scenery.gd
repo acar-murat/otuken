@@ -147,7 +147,7 @@ func _build_grass() -> void:
 	mat.shader = load("res://shaders/grass.gdshader")
 	_grass.material_override = mat
 	add_child(_grass)
-	print("[OTUKEN] scenery: %d grass tufts" % xforms.size())
+	Log.i("scenery", "%d grass tufts" % xforms.size())
 
 
 ## Shows a fraction (0..1) of the grass tufts; set from the graphics quality setting.

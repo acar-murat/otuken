@@ -20,3 +20,4 @@ var path_i := 0
 var path_goal := Vector2(INF, INF)
 var path_t := 0.0
 var path_nav_version := -1
+var abil := {}          ## ability choices from the last think, reused between thinks

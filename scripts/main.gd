@@ -60,8 +60,14 @@ var _errors := 0
 
 
 func _ready() -> void:
+	Log.start()
 	Loc.load_settings()
 	Settings.load_all()
+	Log.header({ settings = Settings.describe(), language = Loc.lang })
+	if OS.get_environment("OTUKEN_LOG_SELFTEST") == "1":   # tests: a warning, an error and a script error reach the log
+		push_warning("log self-test warning")
+		push_error("log self-test error")
+		_log_selftest.call_deferred()
 	Maps.current = Maps.get_map(Settings.map).key
 	if OS.get_environment("OTUKEN_MAP") != "":
 		Maps.current = Maps.get_map(OS.get_environment("OTUKEN_MAP")).key
@@ -112,7 +118,7 @@ func _ready() -> void:
 	net.voice_targets = _voice_targets
 	net.left.connect(func(reason: String) -> void:
 		net_msg = reason
-		print("[OTUKEN] net: left (%s)" % reason)
+		Log.i("net", "left (%s)" % reason)
 		if match_node != null and not match_node.demo:
 			_reset_and_start("demo")
 		screen.open_panel("lobby"))
@@ -130,11 +136,16 @@ func _ready() -> void:
 		"Voxel Tools" if world.uses_voxels else "heightfield ground",
 		"Terrain3D" if world.uses_terrain3d else "simple backdrop",
 		"Effekseer" if fx.effekseer_ok else "particles"]
-	print("[OTUKEN] boot version=%s autotest=%s os=%s device=%s gfx=%s %s" % [ProjectSettings.get_setting("application/config/version"), _autotest,
+	Log.i("game", "boot version=%s autotest=%s os=%s device=%s gfx=%s %s" % [ProjectSettings.get_setting("application/config/version"), _autotest,
 		OS.get_name(), OS.get_model_name(), RenderingServer.get_current_rendering_driver_name(), tech_line])
 	_pending = "demo"
 	state = State.LOADING
 	_place_menu_camera(true)
+
+
+func _log_selftest() -> void:
+	var n: Node = null
+	n.get_name()   # a deliberate script error, to see its backtrace in the log
 
 
 func _setup_environment() -> void:
@@ -172,6 +183,7 @@ func _setup_environment() -> void:
 # ------------------------------------------------------------------------------ flow
 
 func _start_pending() -> void:
+	Log.i("match", "starting %s on %s as %s (difficulty %d)" % [_pending, Maps.current, chosen.key if chosen else "?", difficulty])
 	if match_node != null:
 		match_node.queue_free()
 		match_node = null
@@ -412,6 +424,14 @@ func _apply_view() -> void:
 
 
 func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_APPLICATION_PAUSED:
+			Log.i("app", "sent to the background")
+			Log.flush()
+		NOTIFICATION_APPLICATION_RESUMED:
+			Log.i("app", "back in front")
+		NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_CRASH, NOTIFICATION_PREDELETE:
+			Log.flush()
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		# a player match goes on for everyone else: only pause the view when the app is sent away
 		var away := what == NOTIFICATION_APPLICATION_PAUSED or not net.active()
@@ -453,7 +473,7 @@ func _on_ended(w: int) -> void:
 		return
 	_end_delay = 1.3
 	sfx.play("win" if w == match_node.player.team else "lose")
-	print("[OTUKEN] match ended, winner=%d score=%d/%d" % [w, int(match_node.score[0]), int(match_node.score[1])])
+	Log.i("match", "ended, winner=%d score=%d/%d" % [w, int(match_node.score[0]), int(match_node.score[1])])
 
 
 # ------------------------------------------------------------------------------ frame
@@ -498,6 +518,12 @@ func _physics_process(dt: float) -> void:
 
 
 func _process(dt: float) -> void:
+	var t0 := Time.get_ticks_usec()
+	_process_main(dt)
+	screen.prof["TOTAL main"] = screen.prof.get("TOTAL main", 0) + Time.get_ticks_usec() - t0
+
+
+func _process_main(dt: float) -> void:
 	var now := Time.get_ticks_msec() / 1000.0
 	for i in range(feed_items.size() - 1, -1, -1):
 		if now - feed_items[i].born > 6.0:
@@ -614,13 +640,13 @@ func _auto_net(how: String) -> void:
 		screen.open_panel("lobby")
 		if how == "browse":
 			net.browse(true)
-			net.rooms_changed.connect(func() -> void: print("[OTUKEN] net: rooms seen %s (%s)" % [net.rooms.size(), Net.platform()]))
+			net.rooms_changed.connect(func() -> void: Log.i("net", "rooms seen %s (%s)" % [net.rooms.size(), Net.platform()]))
 			return
 		_lobby_button("host" if how == "host" else "join:" + how.substr(5))
-		print("[OTUKEN] net: %s -> %s" % [how, "ok" if net.active() else net_msg])
+		Log.i("net", "%s -> %s" % [how, "ok" if net.active() else net_msg])
 	if net.active() and not net.in_match:
 		if not notes.is_empty():
-			print("[OTUKEN] net: request %s from %s -> yes" % [notes[0].kind, notes[0].name])
+			Log.i("net", "request %s from %s -> yes" % [notes[0].kind, notes[0].name])
 			_lobby_button("yes:0")
 		if not net.is_host() and net.players.size() > 1 and not _asked_group and OS.get_environment("OTUKEN_GROUP") != "":
 			_asked_group = true
@@ -630,7 +656,7 @@ func _auto_net(how: String) -> void:
 		if not me.is_empty() and not me.ready:
 			_lobby_button("ready")
 		if net.is_host() and net.players.size() >= int(OS.get_environment("OTUKEN_NET_MIN") if OS.get_environment("OTUKEN_NET_MIN") != "" else "2") and net.all_ready():
-			print("[OTUKEN] net: starting with %d players on %s" % [net.players.size(), net.map_key])
+			Log.i("net", "starting with %d players on %s" % [net.players.size(), net.map_key])
 			_lobby_button("start")
 	if state == State.PLAYING and net.is_host() and match_node.player.ai == null:
 		match_node.player.ai = BotState.new()
@@ -638,13 +664,13 @@ func _auto_net(how: String) -> void:
 	if _net_log <= 0.0 and match_node != null and not match_node.demo:
 		_net_log = 5.0
 		var p := match_node.player
-		print("[OTUKEN] net t=%.0f role=%s players=%d loaded=%s state=%d score=%d/%d me=%s hp=%d pos=(%.1f,%.1f) units=%d snaps=%d" % [match_node.time,
+		Log.d("net", "t=%.0f role=%s players=%d loaded=%s state=%d score=%d/%d me=%s hp=%d pos=(%.1f,%.1f) units=%d snaps=%d" % [match_node.time,
 			"host" if net.is_host() else "client", net.players.size(), net.everyone_loaded(), state, int(match_node.score[0]), int(match_node.score[1]),
 			p.hero.key, int(p.hp), p.pos2().x, p.pos2().y, match_node.units.size(), _snaps])
 		var groups := []
 		for id in net.players:
 			groups.append("%s:t%d:%s" % [net.players[id].name, net.players[id].team, String(net.players[id].get("group", "")).left(6)])
-		print("[OTUKEN] net voice sent=%d heard=%d groups=%s friends=%d" % [voice.sent, voice.heard, groups, Settings.friends.size()])
+		Log.d("net", "voice sent=%d heard=%d groups=%s friends=%d" % [voice.sent, voice.heard, groups, Settings.friends.size()])
 
 
 func _on_net_start(roster: Array, map_key: String, diff: int) -> void:
@@ -853,6 +879,8 @@ func _set_showcase(h: Dictionary) -> void:
 		_showcase_model.queue_free()
 	_showcase_model = Unit.build_model(h, h.side, GameData.kit_of(h).radius / GameData.M, _showcase)
 	_showcase_model.position.y = 0.06
+	if _showcase_model.has_meta("anim"):   # units advance their own trees; the showcase plays by itself
+		(_showcase_model.get_meta("anim") as AnimationTree).callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
 
 
 # ------------------------------------------------------------------------------ automated test
@@ -866,14 +894,22 @@ func _auto_tick(dt: float) -> void:
 		DirAccess.make_dir_recursive_absolute(_shots_dir)
 		img.save_png("%s/shot_%05.1fs.png" % [_shots_dir, _auto_t])
 	if _quit_after > 0.0 and _auto_t >= _quit_after:
-		print("[OTUKEN] autotest: done after %ds" % int(_auto_t))
+		Log.i("autotest", "done after %ds" % int(_auto_t))
 		if match_node != null:
 			var keys := match_node.uses.keys()
 			keys.sort()
-			print("[OTUKEN] autotest: abilities used %s" % ", ".join(keys.map(func(k: String) -> String: return "%s=%d" % [k, match_node.uses[k]])))
+			Log.i("autotest", "abilities used %s" % ", ".join(keys.map(func(k: String) -> String: return "%s=%d" % [k, match_node.uses[k]])))
 		get_tree().quit()
 	if OS.get_environment("OTUKEN_NET") != "":
 		_auto_net(OS.get_environment("OTUKEN_NET"))
+	if OS.get_environment("OTUKEN_PERF") == "1":
+		_perf_log(dt)
+	var want_panel := OS.get_environment("OTUKEN_PANEL")   # tests: "settings:video" opens that tab
+	if want_panel != "" and state == State.MENU and screen.panel == "":
+		screen.open_panel(want_panel.get_slice(":", 0))
+		if want_panel.contains(":"):
+			screen.on_panel_button("set:tab:" + want_panel.get_slice(":", 1))
+
 	if not _autotest:
 		return
 	if state == State.MENU and _auto_t > 20.0 and _pending == "":
@@ -883,7 +919,7 @@ func _auto_tick(dt: float) -> void:
 				chosen = h
 		_set_showcase(chosen)
 		_reset_and_start("match")
-		print("[OTUKEN] autotest: starting a match as " + chosen.name)
+		Log.i("autotest", "starting a match as " + chosen.name)
 	if state == State.PLAYING and match_node.player.ai == null:
 		match_node.player.ai = BotState.new()
 	if state == State.PLAYING and not _auto_dug and match_node.time > 4.0:
@@ -891,9 +927,9 @@ func _auto_tick(dt: float) -> void:
 		_auto_nav_seen = world.nav_version
 		world.dig(-6.0, 1.5, 3.0)
 		fx.dirt(Vector3(-6.0, Steppe.height(-6.0, 1.5), 1.5), 3.0)
-		print("[OTUKEN] autotest: dug a crater at (-6, 1.5); ground height there now %.2f" % Steppe.height(-6.0, 1.5))
+		Log.i("autotest", "dug a crater at (-6, 1.5); ground height there now %.2f" % Steppe.height(-6.0, 1.5))
 	if _auto_dug and world.nav_version > _auto_nav_seen and _auto_nav_seen >= 0:
-		print("[OTUKEN] autotest: navmesh re-baked after the crater: %d polygons (version %d)" % [world.nav_region.navigation_mesh.get_polygon_count(), world.nav_version])
+		Log.i("autotest", "navmesh re-baked after the crater: %d polygons (version %d)" % [world.nav_region.navigation_mesh.get_polygon_count(), world.nav_version])
 		_auto_nav_seen = -1
 	if _auto_t >= _auto_next:
 		_auto_next = _auto_t + 5.0
@@ -908,4 +944,35 @@ func _auto_tick(dt: float) -> void:
 			line += " score=%d/%d owner=%d prog=%d alive=%d/%d kills=%d player=%s hp=%d pos=(%.1f,%.1f,%.1f) craters=%d nav=%s" % [
 				int(match_node.score[0]), int(match_node.score[1]), match_node.owner_team, int(match_node.prog), alive, match_node.units.size(), kills,
 				p.hero.name, int(p.hp), p.global_position.x, p.global_position.y, p.global_position.z, Steppe.craters.size(), world.nav_ready]
-		print(line)
+		Log.i("autotest", line.trim_prefix("[OTUKEN] "))
+
+
+## Test runs (OTUKEN_PERF=1): every 5 s, frame rate and where the time goes.
+var _perf_t := 0.0
+var _perf_frames := 0
+var _perf_worst := 0.0
+
+
+func _perf_log(dt: float) -> void:
+	_perf_t += dt
+	_perf_frames += 1
+	_perf_worst = maxf(_perf_worst, dt)
+	if _perf_t < 5.0:
+		return
+	Log.i("perf", "state=%d fps=%.1f worst=%.0fms process=%.1fms physics=%.1fms draws=%d prims=%dk objs=%d nodes=%d mem=%dMB" % [state,
+		_perf_frames / _perf_t, _perf_worst * 1000.0,
+		Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
+		Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000,
+		Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+		Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576])
+	var parts: Array = screen.prof.keys().filter(func(k: String) -> bool: return k != "")
+	parts.sort_custom(func(a: String, b: String) -> bool: return screen.prof[a] > screen.prof[b])
+	Log.i("perf", "hud ms/frame: " + ", ".join(parts.slice(0, 6).map(func(k: String) -> String: return "%s=%.2f" % [k.left(14), screen.prof[k] / 1000.0 / maxf(_perf_frames, 1)])))
+	screen.prof.clear()
+	if match_node != null and not match_node.prof.is_empty():
+		var mp: Dictionary = match_node.prof
+		Log.i("perf", "step worst us: " + ", ".join(mp.keys().map(func(k: String) -> String: return "%s=%d" % [k, mp[k]])))
+		mp.clear()
+	_perf_t = 0.0
+	_perf_frames = 0
+	_perf_worst = 0.0

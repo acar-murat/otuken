@@ -59,8 +59,10 @@ func build() -> void:
 		_build_tree()
 	_build_landmarks()
 	_build_camps()
+	# one mesh per kind of stone, wood and felt instead of hundreds of parts (draw calls, shadows)
+	var merged := Props.merge(self)
 	_setup_navigation()
-	print("[OTUKEN] world: voxels=%s terrain3d=%s physics=%s" % [uses_voxels, uses_terrain3d, ProjectSettings.get_setting("physics/3d/physics_engine")])
+	Log.i("world", "voxels=%s terrain3d=%s physics=%s merged=%d parts" % [uses_voxels, uses_terrain3d, ProjectSettings.get_setting("physics/3d/physics_engine"), merged])
 
 
 ## Replaces the ground with fresh, unbroken ground (craters gone) and re-bakes navigation.
@@ -151,6 +153,11 @@ func _setup_navigation() -> void:
 func _bake_navigation() -> void:
 	_nav_dirty = false
 	_nav_baking = true
+	# the whole job runs on a worker thread: sampling the ground is ~40k points, too slow for a frame
+	WorkerThreadPool.add_task(_bake_job.bind(_nav_mesh.duplicate() as NavigationMesh, Steppe.obstacles.duplicate(), Steppe.walls.duplicate()))
+
+
+func _bake_job(mesh: NavigationMesh, obstacles: Array, walls: Array) -> void:
 	var src := NavigationMeshSourceGeometryData3D.new()
 	var faces := PackedVector3Array()
 	var step := 0.75
@@ -165,22 +172,27 @@ func _bake_navigation() -> void:
 			var x := x0 + ix * step
 			var z := z0 + iz * step
 			pts[iz * nx + ix] = Vector3(x, Steppe.height(x, z), z)
+	faces.resize((nx - 1) * (nz - 1) * 6)
+	var f := 0
 	for iz in nz - 1:
 		for ix in nx - 1:
-			var a := pts[iz * nx + ix]
-			var b := pts[iz * nx + ix + 1]
-			var c := pts[(iz + 1) * nx + ix]
-			var d := pts[(iz + 1) * nx + ix + 1]
-			faces.append_array([a, b, c, b, d, c])
+			var i := iz * nx + ix
+			faces[f] = pts[i]
+			faces[f + 1] = pts[i + 1]
+			faces[f + 2] = pts[i + nx]
+			faces[f + 3] = pts[i + 1]
+			faces[f + 4] = pts[i + nx + 1]
+			faces[f + 5] = pts[i + nx]
+			f += 6
 	src.add_faces(faces, Transform3D.IDENTITY)
-	for o in Steppe.obstacles:
+	for o: Vector4 in obstacles:
 		var outline := PackedVector3Array()
 		var r: float = o.z + 0.15
 		for i in 8:
 			var ang := TAU * i / 8.0
 			outline.append(Vector3(o.x + cos(ang) * r, 0.0, o.y + sin(ang) * r))
 		src.add_projected_obstruction(outline, Steppe.height(o.x, o.y) - 1.0, 4.0, true)
-	for w: Array in Steppe.walls:
+	for w: Array in walls:
 		var dir := Vector2.from_angle(deg_to_rad(float(w[3])))
 		var side := Vector2(-dir.y, dir.x) * (Steppe.WALL_T * 0.5 + 0.15)
 		var along := dir * (float(w[2]) * 0.5 + 0.15)
@@ -189,8 +201,8 @@ func _bake_navigation() -> void:
 		for q in [c - along - side, c + along - side, c + along + side, c - along + side]:
 			outline.append(Vector3(q.x, 0.0, q.y))
 		src.add_projected_obstruction(outline, Steppe.height(c.x, c.y) - 1.0, 4.0, true)
-	var mesh := _nav_mesh.duplicate() as NavigationMesh
-	NavigationServer3D.bake_from_source_geometry_data_async(mesh, src, _on_baked.bind(mesh))
+	NavigationServer3D.bake_from_source_geometry_data(mesh, src)
+	call_deferred("_apply_nav", mesh)
 
 
 func _on_baked(mesh: NavigationMesh) -> void:
@@ -203,7 +215,7 @@ func _apply_nav(mesh: NavigationMesh) -> void:
 	nav_ready = mesh.get_polygon_count() > 0
 	nav_version += 1
 	if nav_version == 1:
-		print("[OTUKEN] navmesh baked: %d polygons" % mesh.get_polygon_count())
+		Log.i("world", "navmesh baked: %d polygons" % mesh.get_polygon_count())
 
 
 # ------------------------------------------------------------------------------ props

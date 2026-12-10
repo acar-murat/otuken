@@ -88,6 +88,7 @@ func host(hero_key: String, pwd := "") -> Error:
 	_peer = ENetMultiplayerPeer.new()
 	var err := _peer.create_server(PORT, MAX_PLAYERS - 1)
 	if err != OK:
+		Log.e("net", "could not open a room on port %d: %s" % [PORT, error_string(err)])
 		return err
 	multiplayer.multiplayer_peer = _peer
 	role = Role.HOST
@@ -100,6 +101,7 @@ func host(hero_key: String, pwd := "") -> Error:
 	_udp_out.set_broadcast_enabled(true)
 	_udp_out.set_dest_address("255.255.255.255", DISCOVERY_PORT)
 	lobby_changed.emit()
+	Log.i("net", "hosting a room on port %d (%s, %s)" % [PORT, platform(), "locked" if locked else "open"])
 	return OK
 
 
@@ -109,7 +111,9 @@ func join(address: String, pwd := "") -> Error:
 	_peer = ENetMultiplayerPeer.new()
 	var err := _peer.create_client(address.strip_edges(), PORT)
 	if err != OK:
+		Log.e("net", "could not connect to %s: %s" % [address.strip_edges(), error_string(err)])
 		return err
+	Log.i("net", "joining %s:%d" % [address.strip_edges(), PORT])
 	multiplayer.multiplayer_peer = _peer
 	role = Role.CLIENT
 	players = {}
@@ -132,6 +136,8 @@ func leave() -> void:
 
 func _close(reason: String) -> void:
 	var was := active()
+	if was:
+		Log.w("net", "left the room: %s" % reason)
 	leave()
 	if was:
 		left.emit(reason)
@@ -177,6 +183,7 @@ func _process(dt: float) -> void:
 # ------------------------------------------------------------------------------ lobby
 
 func _on_connected() -> void:
+	Log.i("net", "connected to the host, introducing ourselves (protocol %d)" % PROTOCOL)
 	_hello.rpc_id(1, my_name, String(Settings.last_hero), PROTOCOL, platform(), Settings.my_id(), _join_pass, _my_group_tag())
 
 
@@ -187,6 +194,7 @@ func _on_peer_connected(_id: int) -> void:
 func _on_peer_disconnected(id: int) -> void:
 	if not is_host():
 		return
+	Log.i("net", "player %d (%s) disconnected" % [id, players.get(id, {}).get("name", "?")])
 	players.erase(id)
 	inputs.erase(id)
 	event.emit("left", [id])
@@ -212,6 +220,7 @@ func _hello(player_name: String, hero_key: String, protocol: int, pf: String, ui
 	elif players.size() >= MAX_PLAYERS:
 		why = "net_full"
 	if why != "":
+		Log.i("net", "turned away player %d (%s): %s" % [id, player_name.left(16), why])
 		_refused.rpc_id(id, why)
 		_peer.get_peer(id).peer_disconnect_later()   # after the refusal has been delivered
 		return
@@ -225,6 +234,7 @@ func _hello(player_name: String, hero_key: String, protocol: int, pf: String, ui
 	if team < 0 or counts[team] >= Match.TEAM_SIZE:
 		team = 0 if counts[0] <= counts[1] else 1
 	players[id] = { name = player_name.left(16), hero = hero_key, team = team, ready = false, loaded = false, uid = uid.left(32), group = group }
+	Log.i("net", "player %d (%s) joined team %d, %d in the room" % [id, player_name.left(16), team, players.size()])
 	_broadcast_lobby()
 
 
@@ -336,6 +346,7 @@ func start_match() -> void:
 @rpc("authority", "call_local", "reliable")
 func _start(roster: Array, m: String, d: int) -> void:
 	in_match = true
+	Log.i("net", "match starts on %s, difficulty %d, %d seats" % [m, d, roster.size()])
 	start.emit(roster, m, d)
 
 
@@ -402,6 +413,7 @@ func _hit(target: int, amount: float, headshot: bool, killed: bool) -> void:
 ## Host or client: the match is over, back to the room.
 func end_match() -> void:
 	in_match = false
+	Log.i("net", "match over, back to the room")
 	for p in players.values():
 		p.ready = false
 		p.loaded = false

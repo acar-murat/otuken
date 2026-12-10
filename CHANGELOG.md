@@ -2,6 +2,14 @@
 
 Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. While the major version is 0 the game is in early development and anything may change between minor versions.
 
+## Unreleased
+
+- Settings in four tabs: Game, Graphics, Sound and Controls. Graphics has a quality preset (Low, Medium, High, or Custom once you change something), 3D resolution, a frame limit (30, 60, 90, 120 or none; phones start at 30), shadows (off, low, high) and grass (off, sparse, full); on a PC also window, borderless or full screen, the window size and VSync. Controls has a HUD size setting.
+- New phone buttons: a bigger fire button set in from the edge, the two skills and the ultimate on an arc around it, alt fire and jump beside it. Cooldowns show as a dark clock wipe from 12 o'clock with the seconds (tenths in the last two), a ring pops when a long cooldown is over, a slash shows when you cannot act (stunned, underground), and the ultimate fills a warm ring and glows gently when ready.
+- New PC HUD: your health at the bottom left (portrait, a big number, a notched bar with a drain trail, a red pulse when low), the ultimate as a ring at the bottom centre that turns into a lit Q, and the abilities as tiles at the bottom right with their keys on keycaps underneath. An "alive" count (5 v 4) sits above the kill feed.
+- Faster: static props are merged into a few meshes, fewer things cast shadows, the navigation mesh is rebuilt in the background, distant heroes animate less often, and bots decide on abilities a few times a second instead of every frame.
+- A game log for tracking down problems: every run writes a file in the game's logs folder (the last eight are kept) with the version, device, graphics chip and settings, what happened in rooms and matches, and every error with where it came from. Settings on a PC has a button that opens the folder; feedback reports include the last lines.
+
 ## 0.4.0 (2026-12-10)
 
 Friends, groups and voice chat, locked rooms, bigger maps with real cover, a new logo and new fonts.
