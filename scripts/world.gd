@@ -234,14 +234,23 @@ func _build_obstacles() -> void:
 		var col := CollisionShape3D.new()
 		var cyl := CylinderShape3D.new()
 		cyl.radius = o.z
+		var seed_value := int(absf(o.x * 13.0 + o.y * 7.0)) + (1 if o.x > 0 else 0)
 		if t == Steppe.Ob.BALBAL:
 			cyl.height = 2.4
 			col.position.y = 0.6
 			scenery.add_balbal(body, o.z, Vector3(0, base, 0))
+		elif t == Steppe.Ob.LARCH or t == Steppe.Ob.BIRCH:
+			cyl.height = 6.0   # the trunk stops shots and sight; the crown is high enough to see under
+			col.position.y = 2.0
+			scenery.add_tree(body, t == Steppe.Ob.BIRCH, seed_value)
+		elif t == Steppe.Ob.YURT:
+			cyl.height = 3.0   # a ruined yurt: about 2 m of felt heap and standing lattice, full cover
+			col.position.y = 0.5
+			scenery.add_ruined_yurt(body, o.z, seed_value)
 		else:
 			cyl.height = 3.0
 			col.position.y = 0.4
-			scenery.add_rock(body, o.z, int(absf(o.x * 13.0 + o.y * 7.0)) + (1 if o.x > 0 else 0))
+			scenery.add_rock(body, o.z, seed_value)
 		col.shape = cyl
 		body.add_child(col)
 
@@ -278,6 +287,9 @@ func _build_walls() -> void:
 		col.shape = box
 		col.position.y = (h + 1.0) * 0.5 - 1.0
 		body.add_child(col)
+		if w.size() > 6:   # a wreck, not a wall: Scenery draws it inside the collider
+			scenery.add_wreck(body, String(w[6]), len, h, thick, rng.randi(), base)
+			continue
 		# stones: courses of rough blocks, the top course broken for ruins
 		var x := -len * 0.5
 		while x < len * 0.5 - 0.05:

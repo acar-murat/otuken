@@ -12,7 +12,7 @@ const POINT_R := 3.4
 const SPAWN: Array[Vector2] = [Vector2(-50.0, 0.0), Vector2(50.0, 0.0)]
 const SPAWN_R := 3.3
 
-enum Ob { BALBAL, ROCK, TREE }
+enum Ob { BALBAL, ROCK, TREE, LARCH, BIRCH, YURT }
 ## Kurgans (x, z, radius, height) and static obstacles (x, z, radius, type) come from the map:
 ## see Maps.LIST.
 

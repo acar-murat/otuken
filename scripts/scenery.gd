@@ -554,3 +554,244 @@ func add_yurt(at: Vector3, look: Vector3, team_col: Color) -> void:
 	cm.shader = load("res://shaders/cloth.gdshader")
 	flag.material_override = cm
 	root.add_child(flag)
+
+
+# ------------------------------------------------------------------------------ cover props
+# Trees, ruined yurts and caravan wrecks: the field's cover besides rocks and walls. All built
+# from primitives with flat colours so World's merge folds each kind into a few meshes.
+
+const FELT := Color(0.76, 0.72, 0.63)
+const FELT_DARK := Color(0.5, 0.46, 0.4)
+const CHAR := Color(0.17, 0.15, 0.13)
+const WOOD := Color(0.43, 0.29, 0.17)
+const WOOD_OLD := Color(0.52, 0.43, 0.33)
+const WOOD_DARK := Color(0.27, 0.19, 0.12)
+const BRASS := Color(0.78, 0.6, 0.28)
+var _cone: CylinderMesh
+var _wheel: CylinderMesh
+
+
+func _cone_mesh() -> CylinderMesh:
+	if _cone == null:
+		_cone = CylinderMesh.new()
+		_cone.top_radius = 0.0
+		_cone.bottom_radius = 0.5
+		_cone.height = 1.0
+		_cone.radial_segments = 9
+		_cone.rings = 1
+	return _cone
+
+
+func _wheel_mesh() -> CylinderMesh:
+	if _wheel == null:
+		_wheel = CylinderMesh.new()
+		_wheel.top_radius = 0.5
+		_wheel.bottom_radius = 0.5
+		_wheel.height = 1.0
+		_wheel.radial_segments = 16
+		_wheel.rings = 1
+	return _wheel
+
+
+## A steppe tree: a Siberian larch (a narrow spire of tiers, now and then gone autumn-gold) or a
+## white birch with a rounded crown. The trunk is bare up to about 2.4 m, so heroes read clearly
+## under the crown; World gives the trunk its collider.
+func add_tree(parent: Node3D, birch: bool, seed_value: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value * 7 + 3
+	var tall := rng.randf_range(0.85, 1.15)
+	var lean := Vector3(rng.randf_range(-3, 3), rng.randf_range(0, 360), rng.randf_range(-3, 3))
+	var tree := Node3D.new()
+	tree.rotation_degrees = lean
+	parent.add_child(tree)
+	if birch:
+		var bark := Color(0.9, 0.88, 0.82)
+		Props.cylinder(tree, Vector3(0, 2.6 * tall, 0), 0.2, 5.4 * tall, bark)
+		for k in 5:   # dark bands of birch bark
+			Props.cylinder(tree, Vector3(0, (0.5 + k * 0.85) * tall, 0), 0.205, 0.12, Color(0.2, 0.19, 0.17), Vector3.ZERO, false)
+		var leaf := Color(0.47, 0.6, 0.27).lerp(Color(0.86, 0.74, 0.3), 0.35 if seed_value % 4 == 0 else 0.0)
+		for k in 4:
+			var a := TAU * k / 4.0 + rng.randf()
+			var c := Vector3(cos(a) * 0.7, (4.2 + rng.randf_range(0.0, 1.4)) * tall, sin(a) * 0.7)
+			Props.sphere(tree, c, Vector3(2.0, 1.6, 2.0) * rng.randf_range(0.85, 1.15), leaf.lightened(rng.randf_range(-0.06, 0.08)))
+		Props.sphere(tree, Vector3(0, 6.0 * tall, 0), Vector3(1.6, 1.8, 1.6), leaf)
+	else:
+		Props.cylinder(tree, Vector3(0, 3.6 * tall, 0), 0.26, 7.2 * tall, WOOD_DARK.lightened(0.1))
+		Props.cylinder(tree, Vector3(0, 0.25, 0), 0.4, 0.5, WOOD_DARK, Vector3.ZERO, false)   # root flare
+		var gold := seed_value % 5 == 0
+		var needles := Color(0.78, 0.6, 0.2) if gold else Color(0.3, 0.44, 0.22)
+		var tiers := 4
+		for k in tiers:   # wide at the bottom, a spire on top; the lowest tier starts at ~2.6 m
+			var t := float(k) / (tiers - 1)
+			var w := lerpf(3.2, 1.2, t) * rng.randf_range(0.9, 1.1)
+			var y := (2.6 + k * 1.35) * tall
+			Props._add(tree, _cone_mesh(), Vector3(0, y + 1.0, 0), Vector3(w, 2.2, w), needles.lightened(rng.randf_range(-0.05, 0.06) + t * 0.05), Vector3.ZERO, true)
+		for k in 3:   # a few bare dead limbs low on the trunk
+			var a := rng.randf() * TAU
+			Props.cylinder(tree, Vector3(cos(a) * 0.4, (1.6 + k * 0.4) * tall, sin(a) * 0.4), 0.04, 0.9, WOOD_DARK,
+				Vector3(rad_to_deg(sin(a)) * 1.2, 0, -rad_to_deg(cos(a)) * 1.2), false)
+
+
+## A yurt wrecked in a raid. The lattice wall (kerege) still stands, crossed laths you can see
+## through, with a gap where it was smashed in. Some roof poles (uuk) still reach for the crown,
+## others are snapped or fallen. The crown ring (shanyrak) has dropped and leans inside. What is
+## left of the felt hangs in torn, partly burnt sheets on one side of the roof and the wall, and
+## lies in the grass with the door.
+func add_ruined_yurt(parent: Node3D, r: float, seed_value: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value * 11 + 5
+	var root := Node3D.new()
+	root.rotation.y = rng.randf() * TAU
+	parent.add_child(root)
+	var R := r * 0.95
+	var wall := 1.45
+	var top := 2.6
+	var crown := 0.45
+	var burnt := seed_value % 3 == 0
+	var lath := WOOD_OLD.lerp(CHAR, 0.6) if burnt else WOOD_OLD
+	var felt := FELT.lerp(CHAR, 0.5) if burnt else FELT
+	var smash := rng.randf() * TAU   # where the wall was broken in
+	var panels := 22
+	var door := PI * 0.5             # the doorway faces +z
+	for i in panels:
+		var a0 := TAU * i / panels
+		var a1 := TAU * (i + 1) / panels
+		var mid := (a0 + a1) * 0.5
+		if absf(angle_difference(mid, door)) < 0.2:
+			continue
+		var broken := absf(angle_difference(mid, smash)) < 0.55
+		var h := wall * (rng.randf_range(0.25, 0.6) if broken else 1.0)
+		var p0 := Vector3(cos(a0) * R, 0.0, sin(a0) * R)
+		var p1 := Vector3(cos(a1) * R, 0.0, sin(a1) * R)
+		# two crossed laths per panel and a top rail
+		_beam(root, p0, p1 + Vector3(0, h, 0), 0.045, lath)
+		_beam(root, p1, p0 + Vector3(0, h, 0), 0.045, lath)
+		if not broken:
+			_beam(root, p0 + Vector3(0, h, 0), p1 + Vector3(0, h, 0), 0.05, lath)
+	# door posts
+	for s in [-0.2, 0.2]:
+		_beam(root, Vector3(cos(door + s) * R, 0, sin(door + s) * R), Vector3(cos(door + s) * R, wall, sin(door + s) * R), 0.09, WOOD)
+	# roof poles: most still reach the crown's old place, some snapped short, some fallen in the grass
+	var poles := 18
+	var hub := Vector3(0, top, 0)
+	for i in poles:
+		var a := TAU * i / poles + rng.randf_range(-0.05, 0.05)
+		var foot := Vector3(cos(a) * R, wall, sin(a) * R)
+		var head := hub + Vector3(cos(a) * crown, 0, sin(a) * crown)
+		if absf(angle_difference(a, smash)) < 0.6:
+			var lie := Vector3(cos(a) * (R + 1.6), 0.05, sin(a) * (R + 1.6))   # fallen outward
+			_beam(root, Vector3(cos(a) * R, 0.05, sin(a) * R) + Vector3(sin(a), 0, -cos(a)) * rng.randf_range(-0.6, 0.6), lie, 0.05, WOOD)
+			continue
+		var t := 1.0 if rng.randf() < 0.55 else rng.randf_range(0.35, 0.7)
+		_beam(root, foot, foot.lerp(head, t) + Vector3(0, -0.35 * (1.0 - t), 0), 0.05, WOOD)
+	# the crown ring has dropped in and leans against the far wall
+	var ring := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = crown - 0.06
+	tm.outer_radius = crown + 0.05
+	tm.rings = 18
+	tm.ring_segments = 6
+	ring.mesh = tm
+	ring.material_override = Props.material(WOOD)
+	ring.position = Vector3(cos(smash + PI) * R * 0.45, 0.55, sin(smash + PI) * R * 0.45)
+	ring.rotation = Vector3(deg_to_rad(65), -(smash + PI), 0)
+	root.add_child(ring)
+	for k in 2:
+		Props.box(ring, Vector3.ZERO, Vector3(crown * 2.0, 0.06, 0.06), WOOD, Vector3(0, 45 + k * 90, 0), false)
+	# torn felt: sheets still on the roof on the side away from the smash, ragged in width and
+	# length, and a sheet hanging down the outside of the wall
+	var keep := smash + PI
+	for i in 4:
+		var a := keep + (i - 1.5) * 0.42 + rng.randf_range(-0.08, 0.08)
+		var foot := Vector3(cos(a) * (R + 0.05), wall + 0.05, sin(a) * (R + 0.05))
+		var head := Vector3(cos(a) * crown, top + 0.05, sin(a) * crown)
+		var reach := rng.randf_range(0.45, 0.85)
+		var tone := felt.darkened(rng.randf_range(0.0, 0.2))
+		if burnt and i % 2 == 0:
+			tone = CHAR
+		_sheet(root, foot, foot.lerp(head, reach), rng.randf_range(0.9, 1.3), tone)
+		if i % 2 == 1:
+			var low := Vector3(cos(a) * (R + 0.07), rng.randf_range(0.35, 0.8), sin(a) * (R + 0.07))
+			_sheet(root, foot, low, rng.randf_range(0.8, 1.1), tone)
+	# what lies in the grass: a felt sheet, the painted door, a pot
+	Props.box(root, Vector3(cos(smash) * (R + 1.0), 0.04, sin(smash) * (R + 1.0)), Vector3(1.6, 0.05, 1.1), felt.darkened(0.12), Vector3(0, rng.randf_range(0, 180), 3), false)
+	Props.box(root, Vector3(cos(door) * (R + 0.8), 0.05, sin(door) * (R + 0.8)), Vector3(0.9, 0.08, 1.3), Color(0.62, 0.24, 0.1), Vector3(0, rng.randf_range(-25, 25), 6), false)
+	Props.cylinder(root, Vector3(0.3, 0.2, -0.2), 0.25, 0.4, Color(0.3, 0.27, 0.24), Vector3(80, rng.randf_range(0, 180), 0), false)
+
+
+## A thin beam (a lath or pole) from a to b.
+func _beam(parent: Node3D, a: Vector3, b: Vector3, thick: float, col: Color) -> void:
+	var d := b - a
+	if d.length() < 0.01:
+		return
+	var z := d.normalized()
+	var x := z.cross(Vector3.UP if absf(z.y) < 0.95 else Vector3.RIGHT).normalized()
+	var y := z.cross(x)
+	var mi := Props.box(parent, Vector3.ZERO, Vector3.ONE, col, Vector3.ZERO, false)
+	mi.transform = Transform3D(Basis(x * thick, y * thick, z * d.length()), (a + b) * 0.5)
+
+
+## A felt sheet from a to b, `width` wide, lying across the line from the yurt's centre.
+func _sheet(parent: Node3D, a: Vector3, b: Vector3, width: float, col: Color) -> void:
+	var d := b - a
+	var z := d.normalized()
+	var side := Vector3(a.x, 0, a.z).normalized().cross(Vector3.UP)
+	var x := (side - z * side.dot(z)).normalized()
+	var y := z.cross(x)
+	var mi := Props.box(parent, Vector3.ZERO, Vector3.ONE, col)
+	mi.transform = Transform3D(Basis(x * width, y * 0.04, z * d.length()), (a + b) * 0.5 + y * 0.03)
+
+
+## Caravan wrecks inside a wall collider (length along x, thickness along z, height h):
+## "cart" a two-wheeled arba down on one axle with its load spilled; "wagon" a covered nomad
+## wagon tipped on its side; "crates" a pile of chests, bales and sacks.
+func add_wreck(body: Node3D, kind: String, len: float, h: float, thick: float, seed_value: int, base: float) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var root := Node3D.new()
+	body.add_child(root)
+	# the collider's centre sits at the lowest ground point under it; lift the prop to the ground here
+	var g := Steppe.base_height(body.position.x, body.position.z) - base
+	root.position.y = g
+	var flip := 1.0 if rng.randf() < 0.5 else -1.0
+	match kind:
+		"cart":
+			# bed tipped down to the ground at the broken end
+			Props.box(root, Vector3(0, 0.55, 0), Vector3(len * 0.8, 0.14, thick * 0.85), WOOD_OLD, Vector3(0, 0, 14.0 * flip))
+			for s in [-1.0, 1.0]:   # side rails
+				Props.box(root, Vector3(0, 0.78, s * thick * 0.4), Vector3(len * 0.78, 0.32, 0.08), WOOD, Vector3(0, 0, 14.0 * flip), false)
+			# the good wheel upright (1.5 m), the broken one flat in the grass
+			Props._add(root, _wheel_mesh(), Vector3(len * 0.12 * flip, 0.75, thick * 0.5 + 0.06), Vector3(1.5, 0.1, 1.5), WOOD_DARK, Vector3(90, 0, 0), true)
+			Props.cylinder(root, Vector3(len * 0.12 * flip, 0.75, thick * 0.5 + 0.13), 0.12, 0.12, BRASS.darkened(0.3), Vector3(90, 0, 0), false)
+			Props._add(root, _wheel_mesh(), Vector3(-len * 0.2 * flip, 0.06, -thick * 0.5 - 0.7), Vector3(1.5, 0.1, 1.5), WOOD_DARK, Vector3(0, 0, 4), false)
+			# shafts pointing at the sky
+			for s in [-1.0, 1.0]:
+				Props.cylinder(root, Vector3(len * 0.5 * flip, 1.0, s * 0.45), 0.05, 2.4, WOOD, Vector3(0, 0, 55.0 * flip), false)
+			# spilled sacks
+			for i in 3:
+				Props.capsule(root, Vector3(-len * 0.45 * flip + rng.randf_range(-0.4, 0.4), 0.28, rng.randf_range(-0.6, 0.6)), 0.28, 0.9,
+					Color(0.72, 0.62, 0.45).darkened(rng.randf_range(0, 0.15)), Vector3(90, rng.randf_range(0, 180), 0), false)
+		"wagon":
+			# a covered wagon lying on its side: floor facing us, felt hood to the other side
+			Props.box(root, Vector3(0, 1.0, -thick * 0.15), Vector3(len * 0.85, 1.9, 0.16), WOOD_OLD)   # the floor, now a wall
+			var hood := Props._add(root, _wheel_mesh(), Vector3(0, 0.8, -thick * 0.05), Vector3(1.8, len * 0.8, 1.6), FELT_DARK, Vector3(0, 0, 90), true)
+			hood.scale = Vector3(1.6, len * 0.8, 1.8)
+			for i in 4:   # the hoops through the torn felt
+				Props.box(root, Vector3(lerpf(-len * 0.35, len * 0.35, i / 3.0), 1.55, 0.2), Vector3(0.08, 0.08, 1.3), WOOD, Vector3.ZERO, false)
+			for s in [-1.0, 1.0]:   # wheels up in the air on the floor side
+				Props._add(root, _wheel_mesh(), Vector3(s * len * 0.3, 1.3 + 0.35 * s * flip, thick * 0.5), Vector3(1.4, 0.12, 1.4), WOOD_DARK, Vector3(90, 0, 0), true)
+				Props.cylinder(root, Vector3(s * len * 0.3, 1.3 + 0.35 * s * flip, thick * 0.5 + 0.08), 0.13, 0.1, BRASS.darkened(0.3), Vector3(90, 0, 0), false)
+			Props.box(root, Vector3(0, 1.3, thick * 0.42), Vector3(len * 0.7, 0.12, 0.12), WOOD_DARK, Vector3.ZERO, false)   # axle beam
+			# a spilled chest and a bale beside it
+			Props.box(root, Vector3(len * 0.5 * flip, 0.3, thick * 0.6), Vector3(0.9, 0.6, 0.6), WOOD_DARK, Vector3(0, 25, 0), false)
+			Props.capsule(root, Vector3(-len * 0.45 * flip, 0.32, thick * 0.55), 0.32, 1.1, Color(0.7, 0.6, 0.42), Vector3(90, 60, 0), false)
+		_:
+			# chests with brass bands, a bale and sacks: low cover about 1 m high
+			for i in 2:
+				var x := (i - 0.5) * len * 0.5
+				var ch := Props.box(root, Vector3(x, 0.32, 0), Vector3(len * 0.45, 0.64, thick * 0.8), WOOD_DARK if i == 0 else WOOD, Vector3(0, rng.randf_range(-8, 8), 0))
+				for b in [-1.0, 1.0]:
+					Props.box(root, Vector3(x + b * len * 0.13, 0.32, 0), Vector3(0.06, 0.66, thick * 0.82), BRASS, ch.rotation_degrees, false)
+			Props.box(root, Vector3(len * 0.1, 0.84, 0), Vector3(len * 0.42, 0.4, thick * 0.65), WOOD_OLD, Vector3(0, rng.randf_range(10, 30), 0))
+			Props.capsule(root, Vector3(-len * 0.3, 0.86, thick * 0.1), 0.2, 0.8, Color(0.74, 0.64, 0.46), Vector3(90, rng.randf_range(0, 180), 0), false)
+			Props.capsule(root, Vector3(len * 0.6, 0.25, thick * 0.3), 0.25, 0.8, Color(0.62, 0.32, 0.2), Vector3(90, rng.randf_range(0, 180), 0), false)
