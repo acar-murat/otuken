@@ -1,0 +1,28 @@
+# Builds the Android APK on Linux (tools/android_ci.sh): the x86_64 emulator build the AI testers
+# use, and the arm64 phone build. Actions > Android build > Run workflow.
+name: Android build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .addon-cache
+            ~/godot-dl
+          key: android-4.7.2-${{ hashFiles('tools/fetch_addons.sh') }}
+      - name: Emulator build (x86_64)
+        run: bash tools/android_ci.sh
+      - name: Phone build (arm64)
+        run: bash tools/android_ci.sh --phone
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Otuken-android
+          path: Builds/Android/*.apk
+          retention-days: 14
