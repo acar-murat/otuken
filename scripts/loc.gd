@@ -96,6 +96,10 @@ const S := {
 		"lost_title": "Tree lost", "lost_sub2": "Stand under the branches to win it back",
 		"feed_kill": "%s  ▸  %s", "feed_ult": "%s: %s!", "feed_took": "%s took the Kut Tree",
 		"lang_button": "TÜRKÇE",
+		"tab_home": "PLAY", "tab_heroes": "HEROES", "select_hero": "SELECT",
+		"news_tag": "NEW", "news_title": "The steppe fights back",
+		"news_body": "Larch groves, raided yurts and wrecked caravans are the cover now. Find the high ground on the ridges.",
+		"play_hint": "ENTER", "hide_hint": "H  hide interface", "show_hint": "H  show interface", "game_mode": "GAME MODE",
 	},
 	"tr": {
 		"eyebrow": "GÖKTÜRKLERİN KUTSAL OVASI",
@@ -184,6 +188,10 @@ const S := {
 		"lost_title": "Ağaç kaybedildi", "lost_sub2": "Geri almak için dallarının altına gir",
 		"feed_kill": "%s  ▸  %s", "feed_ult": "%s: %s!", "feed_took": "%s, Kut Ağacı'nı aldı",
 		"lang_button": "ENGLISH",
+		"tab_home": "OYNA", "tab_heroes": "KAHRAMANLAR", "select_hero": "SEÇ",
+		"news_tag": "YENİ", "news_title": "Bozkır savaşa katıldı",
+		"news_body": "Artık siper melez ve huş korulukları, yağmalanmış yurtlar ve devrik kervanlar. Sırtlardaki yüksek yeri tut.",
+		"play_hint": "ENTER", "hide_hint": "H  arayüzü gizle", "show_hint": "H  arayüzü göster", "game_mode": "OYUN MODU",
 	},
 }
 

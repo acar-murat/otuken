@@ -312,62 +312,217 @@ func _draw_loading() -> void:
 	text(Rect2(0, vh * 0.45, vw, 40), Loc.t("loading"), 26, BONE, HORIZONTAL_ALIGNMENT_CENTER, true)
 
 
+# ------------------------------------------------------------------------------ home screen
+# Laid out like a modern hero shooter's home: the chosen hero stands large in the steppe scene,
+# a thin top bar holds the tabs, the hero's name and kit sit bottom left, and everything needed
+# to start a match is stacked in one column bottom right, ending in a big PLAY button (Enter).
+# H hides the interface. The Heroes tab is the full roster with every ability explained.
+
+var menu_tab := "home"          ## "home" or "heroes"
+var ui_hidden := false
+var _hero_seen := ""
+var _hero_t := 0.0
+const BAR_H := 56.0
+
+
 func _draw_menu() -> void:
-	var L := safe.position.x + 28.0
-	var T := safe.position.y + 20.0
-	var lw := minf(500.0, vw * 0.4)
-	draw_rect(Rect2(0, 0, L + lw + 28.0, vh), Color(NIGHT, 0.88))
-	text(Rect2(L, T, lw, 18), Loc.t("eyebrow"), 12, GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
-	text(Rect2(L - 3, T + 14, lw, 100), "ÖTÜKEN", 84, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+	var hero: Dictionary = main.chosen
+	if _hero_seen != hero.key:
+		_hero_seen = hero.key
+		_hero_t = _now()
+	if ui_hidden:
+		text(Rect2(safe.position.x + 20, safe.end.y - 30, 300, 18), Loc.t("show_hint"), 12, Color(BONE, 0.5), HORIZONTAL_ALIGNMENT_LEFT, true)
+		hit(Rect2(0, 0, vw, vh), "ui_show")
+		main.menu_hero_vx = 0.5
+		return
+	if menu_tab == "heroes":
+		_draw_heroes_page()
+	else:
+		_draw_home()
+	_top_bar()
+
+
+## A vertical (top to bottom) or horizontal gradient over a rectangle.
+func _grad(r: Rect2, a: Color, b: Color, vertical := true) -> void:
+	var p := PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
+	var c := PackedColorArray([a, a, b, b]) if vertical else PackedColorArray([a, b, b, a])
+	draw_polygon(p, c)
+
+
+## A parallelogram leaning right by `skew` pixels.
+func _slant(r: Rect2, col: Color, skew := 12.0) -> void:
+	draw_colored_polygon(PackedVector2Array([r.position + Vector2(skew, 0), Vector2(r.end.x, r.position.y),
+		r.end - Vector2(skew, 0), Vector2(r.position.x, r.end.y)]), col)
+
+
+func _hover(r: Rect2) -> bool:
+	return not touch_mode and r.has_point(mouse_pos)
+
+
+## A slanted button: gold when primary, felt otherwise; lifts a little under the mouse.
+func _sbutton(r: Rect2, label: String, id: String, primary := false, size := 16, selected := false) -> void:
+	var col := GOLD if primary else (Color(0.16, 0.2, 0.3, 0.92) if selected else Color(0.08, 0.11, 0.17, 0.82))
+	if _hover(r):
+		col = col.lightened(0.1)
+	if _pressed_id == id:
+		col = col.darkened(0.1)
+	_slant(r, col, 10.0)
+	if selected and not primary:
+		_slant(Rect2(r.position.x, r.end.y - 3, r.size.x, 3), GOLD, 1.0)
+	text(r, label, size, INK if primary else BONE, HORIZONTAL_ALIGNMENT_CENTER, true, true)
+	hit(r, id)
+
+
+func _top_bar() -> void:
+	var T := safe.position.y
+	_grad(Rect2(0, 0, vw, T + BAR_H + 24), Color(NIGHT, 0.92), Color(NIGHT, 0.0))
+	var x := safe.position.x + 24.0
 	if _emblem == null:
 		_emblem = load("res://icon.svg")
-	var tw := bold.get_string_size("ÖTÜKEN", HORIZONTAL_ALIGNMENT_LEFT, -1, 84).x
-	if tw + 96.0 < lw:   # the wolf, the crescent and the warrior beside the name
-		draw_texture_rect(_emblem, Rect2(L + tw + 14.0, T + 26, 76, 76), false)
-	button(Rect2(L + lw - 104, T - 4, 104, 28), Loc.t("lang_button"), "lang", false, 12)
-	text_wrap(Rect2(L, T + 114, lw, 60), Loc.t("pitch"), 16, ASH)
+	draw_texture_rect(_emblem, Rect2(x, T + 9, 38, 38), false)
+	text(Rect2(x + 46, T + 12, 160, 34), "ÖTÜKEN", 30, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+	x += 46.0 + bold.get_string_size("ÖTÜKEN", HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + 30.0
+	for tab in ["home", "heroes"]:
+		var label := Loc.t("tab_" + tab)
+		var w := bold.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 28.0
+		var r := Rect2(x, T + 8, w, BAR_H - 16)
+		var on: bool = menu_tab == tab
+		if _hover(r) and not on:
+			draw_rect(r, Color(BONE, 0.06))
+		text(r, label, 17, BONE if on else ASH, HORIZONTAL_ALIGNMENT_CENTER, true, true)
+		if on:
+			draw_rect(Rect2(r.position.x + 10, r.end.y - 3, r.size.x - 20, 3), GOLD)
+		hit(r, "tab:" + tab)
+		x += w + 6.0
+	var rx := safe.end.x - 24.0
+	for item in [["panel:settings", Loc.t("settings")], ["panel:feedback", Loc.t("feedback")], ["lang", Loc.t("lang_button")]]:
+		var w := bold.get_string_size(item[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 30.0
+		rx -= w
+		_sbutton(Rect2(rx, T + 13, w, 30), item[1], item[0], false, 13)
+		rx -= 8.0
 
-	var y := T + 182.0
+
+func _draw_home() -> void:
+	var hero: Dictionary = main.chosen
+	var k := AbilityData.kit_for(hero)
+	var L := safe.position.x + 32.0
+	var B := safe.end.y - 26.0
+	var now := _now()
+	# shade the sides and the floor so text reads over the bright steppe
+	_grad(Rect2(0, 0, vw * 0.5, vh), Color(NIGHT, 0.72), Color(NIGHT, 0.0), false)
+	_grad(Rect2(vw * 0.62, 0, vw * 0.38, vh), Color(NIGHT, 0.0), Color(NIGHT, 0.62), false)
+	_grad(Rect2(0, vh * 0.55, vw, vh * 0.45), Color(NIGHT, 0.0), Color(NIGHT, 0.7))
+
+	# one news card under the bar
+	var nr := Rect2(L, safe.position.y + BAR_H + 14, minf(340.0, vw * 0.3), 92)
+	draw_rect(nr, Color(0.06, 0.09, 0.14, 0.78))
+	draw_rect(Rect2(nr.position, Vector2(4, nr.size.y)), GOLD)
+	_slant(Rect2(nr.position + Vector2(14, 12), Vector2(52, 18)), GOLD, 5.0)
+	text(Rect2(nr.position + Vector2(14, 12), Vector2(52, 18)), Loc.t("news_tag"), 11, INK, HORIZONTAL_ALIGNMENT_CENTER, true, true)
+	text(Rect2(nr.position + Vector2(74, 10), Vector2(nr.size.x - 84, 22)), Loc.t("news_title"), 15, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+	text_wrap(Rect2(nr.position + Vector2(14, 38), Vector2(nr.size.x - 26, 50)), Loc.t("news_body"), 12, ASH)
+
+	# the hero: name sliding in when it changes, title, kit icons, change hero / story
+	var e := clampf((now - _hero_t) / 0.35, 0.0, 1.0)
+	e = 1.0 - pow(1.0 - e, 3.0)
+	var ox := -40.0 * (1.0 - e)
+	var a := e
+	var name_s := Loc.upper(String(hero.name))
+	var big := 64 if vw >= 1100 else 52
+	while big > 36 and bold.get_string_size(name_s, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x > vw * 0.42:
+		big -= 4
+	var y := B - 214.0
+	text(Rect2(L + ox, y, 400, 18), Loc.t("health") % [Loc.upper(GameData.txt(k, "role")), int(k.hp)], 13, Color(GOLD, a), HORIZONTAL_ALIGNMENT_LEFT, true)
+	text(Rect2(L + ox - 3, y + 14, vw * 0.5, big + 10), name_s, big, Color(BONE, a), HORIZONTAL_ALIGNMENT_LEFT, true)
+	text(Rect2(L + ox, y + big + 22, vw * 0.45, 22), GameData.txt(hero, "title"), 16, Color(ASH, a))
+	var iy := y + big + 54.0
+	var ix := L
+	for slot in AbilityData.SLOTS:
+		var r := Rect2(ix, iy, 40, 40)
+		draw_rect(r, Color(0.06, 0.09, 0.14, 0.8))
+		frame(r, Color(GOLD, 0.45))
+		_draw_icon(icon(hero.key, slot), r.get_center(), 26, Color(GOLD, 0.95))
+		ix += 46.0
+	var by := B - 44.0
+	_sbutton(Rect2(L, by, 210, 44), Loc.t("change_hero"), "tab:heroes", false, 15)
+	_sbutton(Rect2(L + 220, by, 130, 44), Loc.t("story"), "panel:story", false, 14)
+
+	# the play column, bottom right
+	var cw := clampf(vw * 0.3, 300.0, 400.0)
+	var cx := safe.end.x - 32.0 - cw
+	var py := B - 78.0
+	var pr := Rect2(cx, py, cw, 78)
+	var pulse := 0.5 + 0.5 * sin(now * 2.4)
+	_slant(pr.grow(3.0 + pulse * 2.0), Color(GOLD, 0.18 + pulse * 0.1), 16.0)
+	_sbutton(pr, "", "ride", true)
+	_slant(pr, GOLD.lightened(0.08) if _hover(pr) else GOLD, 16.0)
+	var sx := pr.position.x + fmod(now * 260.0, pr.size.x + 400.0) - 200.0   # a shine sweeping across
+	if sx > pr.position.x + 16.0 and sx < pr.end.x - 40.0:
+		_slant(Rect2(sx, pr.position.y, 26, pr.size.y), Color(1, 1, 1, 0.18), 16.0)
+	text(Rect2(pr.position + Vector2(0, 10), Vector2(cw, 40)), Loc.t("vs_bots"), 30, INK, HORIZONTAL_ALIGNMENT_CENTER, true)
+	var mp := Maps.get_map()
+	text(Rect2(pr.position + Vector2(0, 48), Vector2(cw, 20)), "%s  ·  %s" % [Maps.txt(mp, "mode_name"), Maps.txt(mp, "name")], 13, Color(INK, 0.75), HORIZONTAL_ALIGNMENT_CENTER, true)
+	if not touch_mode:
+		text(Rect2(pr.end.x - 70, pr.position.y + 6, 60, 14), Loc.t("play_hint"), 10, Color(INK, 0.55), HORIZONTAL_ALIGNMENT_RIGHT, true)
+	_sbutton(Rect2(cx, py - 52, cw, 44), Loc.t("vs_players"), "vs_players", false, 16)
+	var dy := py - 96.0
+	var dw := (cw - 12.0) / 3.0
+	for d in 3:
+		_sbutton(Rect2(cx + d * (dw + 6.0), dy, dw, 36), GameData.difficulty_name(d), "diff:%d" % d, false, 13, main.difficulty == d)
+	_label(Vector2(cx, dy - 8), Loc.t("rival"))
+	var my := dy - 30.0
+	for i in range(Maps.LIST.size() - 1, -1, -1):
+		var m: Dictionary = Maps.LIST[i]
+		var r := Rect2(cx, my - 52, cw, 48)
+		var on: bool = Maps.current == m.key
+		draw_rect(r, Color(0.16, 0.2, 0.3, 0.92) if on else (Color(0.1, 0.13, 0.2, 0.86) if _hover(r) else Color(0.06, 0.09, 0.14, 0.78)))
+		draw_rect(Rect2(r.position, Vector2(4, r.size.y)), GOLD if on else Color(ASH, 0.4))
+		text(Rect2(r.position + Vector2(16, 6), Vector2(cw - 24, 20)), Loc.upper(Maps.txt(m, "mode_name")), 16, BONE if on else ASH, HORIZONTAL_ALIGNMENT_LEFT, true)
+		text(Rect2(r.position + Vector2(16, 27), Vector2(cw - 24, 16)), Maps.txt(m, "name"), 12, GOLD if on else Color(ASH, 0.8), HORIZONTAL_ALIGNMENT_LEFT, true)
+		hit(r, "map:" + m.key)
+		my -= 54.0
+	_label(Vector2(cx, my - 6), Loc.t("game_mode"))
+
+	# footer: version and the hide hint
+	var foot := "v%s · %s" % [ProjectSettings.get_setting("application/config/version"), main.tech_line]
+	if not touch_mode:
+		foot += "   ·   " + Loc.t("hide_hint")
+	text(Rect2(L, safe.end.y - 18, vw * 0.6, 14), foot, 10, Color(ASH, 0.7))
+	# the hero stands between the kit and the play column, a little left of centre
+	main.menu_hero_vx = clampf(((L + vw * 0.3) + cx) * 0.5 / vw, 0.4, 0.6)
+	main.menu_hero_dist = 6.6
+
+
+## A small section label that stays readable over the bright scene (dark outline).
+func _label(base: Vector2, s: String) -> void:
+	draw_string_outline(bold, base, s, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 4, Color(NIGHT, 0.85))
+	draw_string(bold, base, s, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, BONE)
+
+
+func _draw_heroes_page() -> void:
+	var L := safe.position.x + 28.0
+	var T := safe.position.y + BAR_H + 16.0
+	var lw := minf(500.0, vw * 0.4)
+	draw_rect(Rect2(0, 0, L + lw + 28.0, vh), Color(NIGHT, 0.88))
+	var y := T
 	text(Rect2(L, y, lw, 18), Loc.t("choose"), 12, ASH, HORIZONTAL_ALIGNMENT_LEFT, true)
 	y += 22.0
 	var cw := (lw - 10.0) / 2.0
-	var ch := 50.0
+	var ch := 54.0
 	var list := GameData.HEROES
 	for i in list.size():
 		var h: Dictionary = list[i]
 		var r := Rect2(L + (i % 2) * (cw + 10.0), y + (i / 2) * (ch + 8.0), cw, ch)
 		var sel: bool = h == main.chosen
-		draw_rect(r, FELT2 if sel else FELT)
+		draw_rect(r, FELT2 if sel else (Color(0.1, 0.14, 0.22, 0.94) if _hover(r) else FELT))
 		frame(r, GOLD if sel else LINE, 2.0 if sel else 1.0)
-		token(h.key, r.position + Vector2(26, ch / 2.0), 19, h.color if sel else GameData.TEAM_COLOR[h.side])
-		text(Rect2(r.position + Vector2(50, 5), Vector2(cw - 56, 24)), Loc.upper(String(h.name)), 17, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
-		text(Rect2(r.position + Vector2(50, 28), Vector2(cw - 56, 18)), Loc.upper(GameData.txt(GameData.kit_of(h), "role")), 11, GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
+		token(h.key, r.position + Vector2(28, ch / 2.0), 21, h.color if sel else GameData.TEAM_COLOR[h.side])
+		text(Rect2(r.position + Vector2(56, 7), Vector2(cw - 62, 24)), Loc.upper(String(h.name)), 18, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+		text(Rect2(r.position + Vector2(56, 31), Vector2(cw - 62, 18)), Loc.upper(GameData.txt(GameData.kit_of(h), "role")), 11, GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
 		hit(r, "hero:%s" % h.key)
-
-	y += ceilf(list.size() / 2.0) * (ch + 8.0) + 8.0
-	text(Rect2(L, y, lw, 18), Loc.t("map"), 12, ASH, HORIZONTAL_ALIGNMENT_LEFT, true)
-	y += 22.0
-	var mw := (lw - 16.0) / 3.0
-	for i in Maps.LIST.size():
-		var mp: Dictionary = Maps.LIST[i]
-		var r := Rect2(L + i * (mw + 8.0), y, mw, 48)
-		button(r, "", "map:" + mp.key, false, 14, Maps.current == mp.key)
-		text(Rect2(r.position + Vector2(0, 5), Vector2(mw, 20)), Maps.txt(mp, "mode_name"), 15, BONE, HORIZONTAL_ALIGNMENT_CENTER, true)
-		text(Rect2(r.position + Vector2(0, 26), Vector2(mw, 16)), Maps.txt(mp, "name"), 11, GOLD, HORIZONTAL_ALIGNMENT_CENTER, true)
-	y += 58.0
-	text(Rect2(L, y, lw, 18), Loc.t("rival"), 12, ASH, HORIZONTAL_ALIGNMENT_LEFT, true)
-	y += 22.0
-	var bw := (lw - 16.0) / 3.0
-	for d in 3:
-		button(Rect2(L + d * (bw + 8.0), y, bw, 40), GameData.difficulty_name(d), "diff:%d" % d, false, 16, main.difficulty == d)
-	y += 52.0
-	var hb := (lw - 8.0) / 2.0
-	button(Rect2(L, y, hb, 40), Loc.t("settings"), "panel:settings", false, 15)
-	button(Rect2(L + hb + 8.0, y, hb, 40), Loc.t("feedback"), "panel:feedback", false, 15)
-	y += 50.0
+	y += ceilf(list.size() / 2.0) * (ch + 8.0) + 10.0
 	if y + 70.0 < safe.end.y - 28.0:
 		text_wrap(Rect2(L, y, lw, 80), Loc.t("controls"), 12, ASH)
-	text(Rect2(L, safe.end.y - 24, lw, 18), "v%s · %s" % [ProjectSettings.get_setting("application/config/version"), main.tech_line], 12, ASH)
 
 	# Hero detail panel
 	var pw := minf(430.0, vw * 0.33)
@@ -377,11 +532,10 @@ func _draw_menu() -> void:
 	draw_rect(Rect2(px, py, pw, ph), FELT)
 	frame(Rect2(px, py, pw, ph), LINE)
 	var hero: Dictionary = main.chosen
-	var k := GameData.kit_of(hero)
 	var x := px + 20.0
 	var w := pw - 40.0
 	var yy := py + 18.0
-	k = AbilityData.kit_for(hero)
+	var k := AbilityData.kit_for(hero)
 	text(Rect2(x, yy, w, 18), Loc.t("health") % [Loc.upper(GameData.txt(k, "role")), int(k.hp)], 12, GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
 	yy += 20.0
 	token(hero.key, Vector2(x + 26, yy + 26), 25, hero.color, 2.5)
@@ -393,10 +547,9 @@ func _draw_menu() -> void:
 	yy += text_wrap(Rect2(x, yy, w, 200), GameData.txt(hero, "lore"), 13, BONE) + 10.0
 	for slot in AbilityData.SLOTS:
 		yy = _ability(x, yy, w, Loc.t("slot_" + slot), AbilityData.name_of(hero.key, slot), AbilityData.text_of(hero.key, slot), icon(hero.key, slot))
-	var hb2 := (w - 10.0) / 2.0
-	button(Rect2(x, py + ph - 20.0 - 60.0, hb2, 60), Loc.t("vs_bots"), "ride", true, 19)
-	button(Rect2(x + hb2 + 10.0, py + ph - 20.0 - 60.0, hb2, 60), Loc.t("vs_players"), "vs_players", true, 19)
+	_sbutton(Rect2(x, py + ph - 20.0 - 56.0, w, 56), Loc.t("select_hero"), "tab:home", true, 22)
 	main.menu_hero_vx = ((L + lw + 28.0) + px) * 0.5 / vw
+	main.menu_hero_dist = 8.5
 
 
 func _ability(x: float, y: float, w: float, label: String, ability_name: String, desc: String, tex: Texture2D = null) -> float:
@@ -1233,6 +1386,16 @@ func _input(event: InputEvent) -> void:
 			if event.keycode == KEY_ESCAPE:
 				close_panel()
 			return   # typing feedback: keys are text, not game controls
+		if main.state == main.State.MENU:
+			match event.keycode:
+				KEY_H: ui_hidden = not ui_hidden
+				KEY_ENTER, KEY_KP_ENTER: main.on_button("ride")
+				KEY_ESCAPE:
+					if ui_hidden:
+						ui_hidden = false
+					else:
+						menu_tab = "home"
+			return
 		match event.keycode:
 			KEY_E: skill_q = true
 			KEY_SHIFT: skill2_q = true

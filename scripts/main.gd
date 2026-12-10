@@ -16,6 +16,7 @@ var chosen: Dictionary
 var difficulty := 1
 var _swallow_done := false
 var menu_hero_vx := 0.5
+var menu_hero_dist := 8.5   ## how far the menu camera stands from the hero (closer on the home screen)
 var feed_items: Array[Dictionary] = []
 var banner_title := ""
 var banner_sub := ""
@@ -348,6 +349,10 @@ func on_button(id: String) -> void:
 			var me: Dictionary = net.players.get(net.my_id(), {})
 			if not me.is_empty():
 				net.set_me(chosen.key, me.team, me.ready)
+	elif id.begins_with("tab:"):
+		screen.menu_tab = id.get_slice(":", 1)
+	elif id == "ui_show":
+		screen.ui_hidden = false
 	elif id == "lang":
 		Loc.set_lang("en" if Loc.lang == "tr" else "tr")
 	elif id.begins_with("map:"):
@@ -862,7 +867,7 @@ func _place_menu_camera(snap: bool, dt := 0.016) -> void:
 		camera.look_at(Vector3(0, 0, 1.5), Vector3.UP)
 		screen.visible = false
 		return
-	var dist := 8.5
+	var dist := menu_hero_dist
 	var tan_h := tan(deg_to_rad(camera.fov) * 0.5) * get_viewport().get_visible_rect().size.aspect()
 	var shift := (2.0 * menu_hero_vx - 1.0) * tan_h * dist
 	var focus := _showcase_pos() + Vector3(-shift, 1.25, 0)
