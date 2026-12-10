@@ -4,12 +4,12 @@ extends RefCounted
 ## ground mesh, craters, spawning and the navigation mesh, so they always agree.
 ## Called from voxel worker threads: everything here must stay read-only after init().
 
-const S := 1.6          ## the field was 48 x 28 m; landmark positions in world.gd are multiplied by this
-const HX := 24.0 * S    ## half width of the playable field (x)
-const HZ := 14.0 * S    ## half depth of the playable field (z)
+const S := 1.6          ## the old field was 48 x 28 m times this; a few old landmark offsets still use it
+const HX := 56.0        ## half width of the playable field (x): 112 m, 56 grid cells (Maps.layout)
+const HZ := 36.0        ## half depth of the playable field (z): 72 m, 36 grid cells
 const POINT := Vector2.ZERO
 const POINT_R := 3.4
-const SPAWN: Array[Vector2] = [Vector2(-20.5 * S, 0.0), Vector2(20.5 * S, 0.0)]
+const SPAWN: Array[Vector2] = [Vector2(-50.0, 0.0), Vector2(50.0, 0.0)]
 const SPAWN_R := 3.3
 
 enum Ob { BALBAL, ROCK, TREE }

@@ -14,6 +14,7 @@ var match_node: Match
 var side := 0
 var chosen: Dictionary
 var difficulty := 1
+var _swallow_done := false
 var menu_hero_vx := 0.5
 var feed_items: Array[Dictionary] = []
 var banner_title := ""
@@ -747,6 +748,16 @@ func _place_game_camera(dt: float) -> void:
 		screen.look_pitch = p.pitch
 	var yaw := screen.look_yaw
 	var pitch := screen.look_pitch
+	var eater: Unit = p.stv.get("swallowed", null) if p.status("swallowed") else null
+	if p.alive and eater != null and is_instance_valid(eater):
+		# Swallowed: the view is pulled out in front of the giant, looking it in the eye, so you see
+		# who has you (inside its belly there is nothing to see).
+		var f := eater.dir2()
+		var want := eater.global_position + Vector3(f.x * 4.2, 2.6, f.y * 4.2)
+		camera.global_position = camera.global_position.lerp(want, 1.0 - exp(-dt * 8.0))
+		camera.look_at(eater.global_position + Vector3(0, 1.7, 0), Vector3.UP)
+		_animate_viewmodel(dt, p)
+		return
 	if p.alive and Settings.third_person:
 		camera.rotation = Vector3(pitch, atan2(-cos(yaw), -sin(yaw)), 0.0)
 		camera.global_position = _shoulder_cam(p, dt)
@@ -904,6 +915,18 @@ func _auto_tick(dt: float) -> void:
 		_auto_net(OS.get_environment("OTUKEN_NET"))
 	if OS.get_environment("OTUKEN_PERF") == "1":
 		_perf_log(dt)
+	# tests: an enemy giant swallows the player 8 s into the match (screenshots of what that looks like)
+	if OS.get_environment("OTUKEN_SWALLOW") == "1" and state == State.PLAYING and match_node != null and not match_node.demo \
+			and match_node.time > 8.0 and not _swallow_done and match_node.player.alive:
+		for e in match_node.units:
+			if e.team != match_node.player.team and e.alive:
+				_swallow_done = true
+				var pl := match_node.player
+				pl.give("swallowed", Abilities.SWALLOW_TIME, e)
+				pl.set_ghost(true, false)
+				match_node.feed.emit(Loc.t("feed_swallowed") % [e.hero.name, pl.hero.name], e.team)
+				Log.i("autotest", "%s swallows the player" % e.hero.key)
+				break
 	var want_panel := OS.get_environment("OTUKEN_PANEL")   # tests: "settings:video" opens that tab
 	if want_panel != "" and state == State.MENU and screen.panel == "":
 		screen.open_panel(want_panel.get_slice(":", 0))

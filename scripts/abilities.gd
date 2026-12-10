@@ -1,5 +1,7 @@
 class_name Abilities
 extends RefCounted
+
+const SWALLOW_TIME := 2.0   ## Tepegöz's Toll of Sheep: seconds inside the giant
 ## What every hero's alt fire, two skills and ultimate do, and the lasting effects they leave:
 ## zones on the ground, tethers, swallowed enemies, riders, comets on their way down, status
 ## effects ticking on heroes. Names, texts and cooldowns live in AbilityData; passives that change
@@ -216,13 +218,15 @@ static func _skill2(m: Match, u: Unit) -> bool:
 			var t := pick(m, u, true, 3.8, 0.9)
 			if t == null:
 				return false
-			t.give("swallowed", 2.0, u)
+			t.give("swallowed", SWALLOW_TIME, u)
 			t.set_ghost(true, false)
 			t.dashing = false
+			# Everyone sees it: a gulp, a red burst between them, the giant's belly swells, and the feed says who.
 			m.vfx.glow(t.chest(), col, 1.6, 0.3)
-			m.vfx.sparks(t.chest(), Color(0.6, 0.1, 0.08), 16, 4.0)
-			if t.is_player:
-				m.banner.emit(Loc.t("st_swallowed"), u.hero.name)
+			m.vfx.sparks(t.chest(), Color(0.6, 0.1, 0.08), 22, 5.0)
+			m.vfx.smoke(u.chest(), Color(0.45, 0.08, 0.06, 0.6), 0.9, 10, 0.8)
+			m.sound.emit("swallow")
+			m.feed.emit(Loc.t("feed_swallowed") % [u.hero.name, t.hero.name], u.team)
 		"albasti":   # Shapeshift: wear an enemy hero's shape
 			var shapes: Array[Dictionary] = []
 			for e in m.units:
@@ -545,6 +549,7 @@ static func tick_unit(m: Match, u: Unit, dt: float) -> void:
 		if is_instance_valid(g) and g.alive:
 			u.global_position = g.global_position + Vector3(0, 0.6, 0)
 			u.velocity = Vector3.ZERO
+			g.belly = 1.0   # the giant's belly swells while someone is inside
 			if pulse:
 				m.damage(g, u, 15.0, g.pos2(), false, false, true)
 	if u.status("riding"):
@@ -593,7 +598,9 @@ static func _on_end(m: Match, u: Unit, s: String) -> void:
 				u.global_position = _ground(p, 0.6)
 				u.velocity = Vector3(g.dir2().x * 6.0, 4.0, g.dir2().y * 6.0)
 				u.stun = maxf(u.stun, 0.4)
-				m.vfx.sparks(u.chest(), Color(0.5, 0.35, 0.2), 14, 5.0)
+				m.vfx.sparks(u.chest(), Color(0.55, 0.12, 0.08), 24, 6.0)
+				m.vfx.smoke(u.chest(), Color(0.5, 0.42, 0.3, 0.7), 0.9, 12, 0.9)
+				m.sound.emit("spit")
 		"riding":
 			u.set_ghost(false)
 			u.velocity = Vector3(-u.dir2().x * 4.0, 5.0, -u.dir2().y * 4.0)

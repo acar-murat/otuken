@@ -194,7 +194,7 @@ func _bake_job(mesh: NavigationMesh, obstacles: Array, walls: Array) -> void:
 		src.add_projected_obstruction(outline, Steppe.height(o.x, o.y) - 1.0, 4.0, true)
 	for w: Array in walls:
 		var dir := Vector2.from_angle(deg_to_rad(float(w[3])))
-		var side := Vector2(-dir.y, dir.x) * (Steppe.WALL_T * 0.5 + 0.15)
+		var side := Vector2(-dir.y, dir.x) * (_wall_t(w) * 0.5 + 0.15)
 		var along := dir * (float(w[2]) * 0.5 + 0.15)
 		var c := Vector2(w[0], w[1])
 		var outline := PackedVector3Array()
@@ -248,6 +248,10 @@ func _build_obstacles() -> void:
 
 ## Dry-stone walls and ruined ramparts: a box collider along the wall, drawn as a row of rough
 ## stones whose tops follow the ground, so the wall sits on the steppe instead of floating.
+static func _wall_t(w: Array) -> float:
+	return float(w[5]) if w.size() > 5 and float(w[5]) > 0.0 else Steppe.WALL_T
+
+
 func _build_walls() -> void:
 	var stone := Color(0.56, 0.53, 0.48)
 	var rng := RandomNumberGenerator.new()
@@ -269,26 +273,27 @@ func _build_walls() -> void:
 		add_child(body)
 		var col := CollisionShape3D.new()
 		var box := BoxShape3D.new()
-		box.size = Vector3(len, h + 1.0, Steppe.WALL_T)
+		var thick := _wall_t(w)
+		box.size = Vector3(len, h + 1.0, thick)
 		col.shape = box
 		col.position.y = (h + 1.0) * 0.5 - 1.0
 		body.add_child(col)
 		# stones: courses of rough blocks, the top course broken for ruins
 		var x := -len * 0.5
 		while x < len * 0.5 - 0.05:
-			var bw := minf(rng.randf_range(0.6, 1.1), len * 0.5 - x)
+			var bw := minf(rng.randf_range(0.6, 1.1) * (2.0 if thick >= 2.0 else 1.0), len * 0.5 - x)   # big blocks on thick walls
 			var q := c + dir * (x + bw * 0.5)
 			var g := Steppe.base_height(q.x, q.y) - base
 			var top := h * (rng.randf_range(0.7, 1.0) if h > 1.5 else rng.randf_range(0.88, 1.06))
 			var tint := stone.lightened(rng.randf_range(-0.08, 0.1))
-			var m := Props.box(body, Vector3(x + bw * 0.5, (g - 0.4 + top) * 0.5, 0), Vector3(bw * 1.02, top - g + 0.4, Steppe.WALL_T * rng.randf_range(0.9, 1.05)), tint,
+			var m := Props.box(body, Vector3(x + bw * 0.5, (g - 0.4 + top) * 0.5, 0), Vector3(bw * 1.02, top - g + 0.4, thick * rng.randf_range(0.94, 1.03)), tint,
 				Vector3(rng.randf_range(-2.0, 2.0), rng.randf_range(-4.0, 4.0), rng.randf_range(-2.0, 2.0)))
 			var mm := _own_mat(m)
 			mm.albedo_texture = load("res://assets/textures/rock_col.jpg")
 			mm.uv1_triplanar = true
 			mm.uv1_scale = Vector3.ONE * 0.6
 			if h > 1.5 and rng.randf() < 0.5:   # a loose block lying at the foot of a ruin
-				Props.box(body, Vector3(x + bw * 0.5, g + 0.15, Steppe.WALL_T * 0.9 * (1.0 if rng.randf() < 0.5 else -1.0)), Vector3(0.5, 0.3, 0.4), tint, Vector3(0, rng.randf_range(0, 90), 8))
+				Props.box(body, Vector3(x + bw * 0.5, g + 0.15, (thick * 0.5 + 0.3) * (1.0 if rng.randf() < 0.5 else -1.0)), Vector3(0.5, 0.3, 0.4), tint, Vector3(0, rng.randf_range(0, 90), 8))
 			x += bw
 
 
@@ -325,19 +330,20 @@ func _build_landmarks() -> void:
 			# altar and the carved couples of their enclosures; kurgan stone rings; the Orkhon river.
 			for team in 2:
 				var sx := -1.0 if team == 0 else 1.0
-				_stele(Vector3(sx * 17.4 * S, Steppe.base_height(sx * 17.4 * S, 0.0), 0.0), team)
-				_altar(Vector3(sx * 12.9 * S, 0.0, 0.0))
-				for z in [-6.2, 6.2]:
-					_couple(Vector3(sx * 17.0 * S, 0.0, z * S), sx)
+				# inside each khanate's fortress: the stele behind its tuğ, the altar and the couples by the walls
+				_stele(Vector3(sx * 54.5, Steppe.base_height(sx * 54.5, 0.0), 0.0), team)
+				_altar(Vector3(sx * 39.0, 0.0, 0.0))
+				for z in [-12.0, 12.0]:
+					_couple(Vector3(sx * 46.0, 0.0, z), sx)
 			for k in Steppe.kurgans:
 				_stone_ring(Vector2(k.x, k.y), k.z * 0.75)
 			_river()
 		"ergenekon":
-			_forge(Vector3(-19.5 * S, Steppe.base_height(-19.5 * S, 3.6 * S), 3.6 * S))
+			_forge(Vector3(-52.0, Steppe.base_height(-52.0, 9.0), 9.0))
 			_iron_mountain()
 			_cliffs()
 			_road_dressing()
-			_wolf_stone(Vector3(18.5 * S, 0.0, 3.2 * S))
+			_wolf_stone(Vector3(52.0, 0.0, -10.0))
 
 
 func _stele(p: Vector3, team: int) -> void:

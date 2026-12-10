@@ -564,7 +564,7 @@ func shoot(u: Unit, dir: Vector3, dmg: float, speed: float, max_range: float, ra
 	p.ghost = ghost
 	p.col = _proj_color(u, kind)
 	p.trench_next = TRENCH_STEP
-	p.key = "%s|%s" % [u.hero.key, kind]
+	p.key = "%s|%s|%d" % [u.hero.key, kind, u.team]
 	_proj_seq += 1
 	p.id = _proj_seq
 	p.node = _take_proj_node(u, kind, p.key)
@@ -572,6 +572,9 @@ func shoot(u: Unit, dir: Vector3, dmg: float, speed: float, max_range: float, ra
 	if absf(dir.y) < 0.995:
 		p.node.look_at(p.pos + dir, Vector3.UP)
 	_projs.append(p)
+	# A small flash at the thrower's hand in their colour: you can see who it came from.
+	if not kind in ["arrow", "tengri"]:
+		vfx.glow(p.pos, p.col, 0.45, 0.14)
 
 
 func _proj_color(u: Unit, kind: String) -> Color:
@@ -620,10 +623,24 @@ func _take_proj_node(u: Unit, kind: String, key: String) -> Node3D:
 			b.outer_radius = 0.12
 			_part(holder, b, Color(0.22, 0.16, 0.1), Vector3.ZERO, Vector3.ZERO)
 		_:
+			# A solid ball in the thrower's colour (it reads in sunlight, unlike a glow that burns to
+			# white), a faint halo in their side's colour, and a thin trail back to where it came from.
 			var size: float = { "light": 0.45, "curse": 0.55, "tamu": 0.6, "ember": 0.75, "astray": 0.6 }.get(kind, 0.5)
-			vfx.core(holder, c.lerp(Color.WHITE, 0.5), size * 0.45)
-			vfx.core(holder, c, size)
-			vfx.trail(holder, c, size * 0.35, 30, 0.3)
+			var ball := SphereMesh.new()
+			ball.radius = size * 0.16
+			ball.height = size * 0.32
+			ball.radial_segments = 12
+			ball.rings = 6
+			var bm := StandardMaterial3D.new()
+			bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			bm.albedo_color = c
+			ball.material = bm
+			var mi := MeshInstance3D.new()
+			mi.mesh = ball
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			holder.add_child(mi)
+			vfx.core(holder, Color(GameData.TEAM_COLOR[u.team], 0.55), size * 0.6)
+			vfx.trail(holder, Color(c, 0.6), size * 0.16, 24, 0.25)
 	return holder
 
 

@@ -12,8 +12,8 @@ func setup(material: Material) -> void:
 	terrain.generator = load("res://scripts/ground/steppe_generator.gd").new()
 	terrain.mesher = VoxelMesherTransvoxel.new()
 	# Voxel units are metres. Bounds cover the field plus its banks, aligned to 16-voxel blocks.
-	terrain.bounds = AABB(Vector3(-64, -32, -48), Vector3(128, 64, 96))
-	terrain.max_view_distance = 128
+	terrain.bounds = AABB(Vector3(-80, -32, -64), Vector3(160, 64, 128))
+	terrain.max_view_distance = 160
 	terrain.generate_collisions = true
 	terrain.collision_layer = 1
 	terrain.collision_mask = 0
@@ -21,7 +21,7 @@ func setup(material: Material) -> void:
 	add_child(terrain)
 	var viewer := VoxelViewer.new()
 	viewer.name = "FieldViewer"
-	viewer.view_distance = 128
+	viewer.view_distance = 160
 	viewer.requires_collisions = true
 	viewer.requires_visuals = true
 	add_child(viewer)

@@ -41,6 +41,8 @@ const MIX := {
 
 func _ready() -> void:
 	_make("bow", 520, 240, 0.07, Wave.TRIANGLE, 0.35)
+	_make("swallow", 240, 55, 0.38, Wave.SINE, 0.7)    # a deep gulp
+	_make("spit", 80, 320, 0.22, Wave.SAW, 0.45)       # coughed back up
 	_make("orb", 700, 900, 0.08, Wave.SINE, 0.3)
 	_make("swing", 180, 90, 0.08, Wave.SAW, 0.25)
 	_make("hit", 140, 60, 0.1, Wave.SQUARE, 0.2)

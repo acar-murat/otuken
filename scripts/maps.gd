@@ -15,32 +15,49 @@ const LIST := [
 			tr = "Kutsal ovada Kut Ağacı'nı tut. Tarafının hâkimiyeti %100'e ulaşan kazanır.",
 			en = "Hold the Kut Tree on the sacred plain. The first side to reach 100% control wins.",
 		},
-		# x, z, radius, height (west half; mirrored)
-		kurgans = [Vector4(-16.0, 0.0, 3.4, 2.6), Vector4(-11.8, 13.3, 3.9, 3.1), Vector4(-11.8, -13.3, 3.9, 3.1)],
-		obstacles = [
-			Vector4(-23.0, 10.9, 0.85, Ob.BALBAL), Vector4(-23.0, -10.9, 0.85, Ob.BALBAL),
-			Vector4(-7.4, 5.6, 0.67, Ob.BALBAL), Vector4(-7.4, -5.6, 0.67, Ob.BALBAL),
-			Vector4(-19.5, 4.8, 0.52, Ob.BALBAL), Vector4(-19.5, -4.8, 0.52, Ob.BALBAL),
-			Vector4(-3.5, 16.8, 1.1, Ob.ROCK), Vector4(-3.5, -16.8, 1.1, Ob.ROCK),
-			Vector4(-28.2, 14.8, 1.0, Ob.ROCK), Vector4(-28.2, -14.8, 1.0, Ob.ROCK),
-			# a boulder shields each camp's door from the tree; the flanks have their own cover
-			Vector4(-25.5, 0.0, 1.4, Ob.ROCK),
-			Vector4(-13.0, 6.8, 1.0, Ob.ROCK), Vector4(-13.0, -6.8, 1.0, Ob.ROCK),
-			Vector4(-31.0, 8.5, 0.7, Ob.BALBAL), Vector4(-31.0, -8.5, 0.7, Ob.BALBAL),
-			Vector4(-20.0, 19.0, 1.2, Ob.ROCK), Vector4(-20.0, -19.0, 1.2, Ob.ROCK),
+		# The layout on a 2 m grid, 56 x 36 cells (see Maps.layout): # tall wall, = low wall, R rock,
+		# B balbal stone, k skin of kımız, K cauldron of broth. Rows run north to south, columns west to east.
+		grid = [
+			"........................................................",
+			"........................................................",
+			"................###.####........####.###................",
+			"..........###...#......#..K..K..#......#...###..........",
+			"........................................................",
+			"................#......#........#......#................",
+			"..........k.R...###..###........###..###...R.k..........",
+			".........................B....B.........................",
+			"........................................................",
+			"...........####..####.###......###.####..####...........",
+			"#########..####..####.###......###.####..####..#########",
+			"........#....##..........................##....#........",
+			".............##.......====....====.......##.............",
+			".............##...##..=#........#=..##...##.............",
+			"........#....##...##..=..........=..##...##....#........",
+			"........#..R.##.......=.#......#.=.......##.R..#........",
+			"........#........B....................B........#........",
+			"....................R..............R....................",
+			"....................R..............R....................",
+			"........#........B....................B........#........",
+			"........#..R.##.......=.#......#.=.......##.R..#........",
+			"........#....##...##..=..........=..##...##....#........",
+			".............##...##..=#........#=..##...##.............",
+			".............##.......====....====.......##.............",
+			"........#....##..........................##....#........",
+			"#########..####..####.###......###.####..####..#########",
+			"...........####..####.###......###.####..####...........",
+			"........................................................",
+			".........................B....B.........................",
+			"..........k.....###..###........###..###.....k..........",
+			"............R...#......#........#......#...R............",
+			"........................................................",
+			"..........###...#......#..K..K..#......#...###..........",
+			"................###.####........####.###................",
+			"........................................................",
+			"........................................................",
 		],
-		# [x, z, length, direction, height]. Each camp opens into a walled yard (two exits past the
-		# boulder); three ways lead to the tree (the middle over the kurgan, a lane along each edge);
-		# low walls ring the tree so it can be held and taken from several sides.
-		walls = [
-			[-28.5, 6.8, 4.5, 90.0, 2.6], [-28.5, -6.8, 4.5, 90.0, 2.6],
-			[-6.5, 0.0, 3.5, 90.0, 1.1], [0.0, 8.5, 4.0, 0.0, 1.1], [0.0, -8.5, 4.0, 0.0, 1.1],
-			[-5.5, 14.0, 4.0, 0.0, 2.6], [-5.5, -14.0, 4.0, 0.0, 2.6],
-			[-20.0, 15.5, 3.5, 30.0, 1.1], [-20.0, -15.5, 3.5, -30.0, 1.1],
-		],
-		# small skins of kımız on the way out of each camp; a cauldron on each flank lane
-		kits = [Vector3(-17.0, 9.0, 0), Vector3(-17.0, -9.0, 0), Vector3(0.0, 15.5, 1), Vector3(0.0, -15.5, 1)],
-		mirror = true,
+		kurgans = [Vector4(-36.0, -24.0, 4.0, 2.2), Vector4(-36.0, 24.0, 4.0, 2.2), Vector4(36.0, -24.0, 4.0, 2.2), Vector4(36.0, 24.0, 4.0, 2.2),
+			Vector4(-20.0, 0.0, 3.5, 1.6), Vector4(20.0, 0.0, 3.5, 1.6)],
+		mirror = false,
 		sun = Color(1.0, 0.95, 0.85),
 	},
 	{
@@ -51,31 +68,50 @@ const LIST := [
 			tr = "Her hanlığın tuğu kendi yazıtının yanında dikili. Düşman tuğunu kap ve kendi tuğunun yanına getir. Üç raundun ikisini alan kazanır.",
 			en = "Each khanate's horse-tail standard stands by its stele. Seize the enemy tuğ and bring it to your own. Best of three rounds.",
 		},
-		kurgans = [Vector4(0.0, 0.0, 4.4, 2.0), Vector4(-11.2, 13.6, 3.9, 2.8), Vector4(-11.2, -13.6, 3.9, 2.8)],
-		obstacles = [
-			# the stele enclosure around each tuğ: balbal rows with gaps
-			Vector4(-25.3, 5.8, 0.6, Ob.BALBAL), Vector4(-25.3, -5.8, 0.6, Ob.BALBAL),
-			Vector4(-21.4, 7.4, 0.6, Ob.BALBAL), Vector4(-21.4, -7.4, 0.6, Ob.BALBAL),
-			Vector4(-17.6, 3.2, 0.9, Ob.ROCK), Vector4(-17.6, -3.2, 0.9, Ob.ROCK),
-			Vector4(-6.4, 8.0, 0.8, Ob.ROCK), Vector4(-6.4, -8.0, 0.8, Ob.ROCK),
-			Vector4(-20.8, 16.8, 1.0, Ob.ROCK), Vector4(-20.8, -16.8, 1.0, Ob.ROCK),
-			Vector4(-3.2, 17.6, 0.7, Ob.BALBAL), Vector4(-3.2, -17.6, 0.7, Ob.BALBAL),
-			# cover between the camps and the middle mound
-			Vector4(-12.5, 0.0, 1.2, Ob.ROCK),
-			Vector4(-14.0, 11.5, 1.0, Ob.ROCK), Vector4(-14.0, -11.5, 1.0, Ob.ROCK),
-			Vector4(-29.5, 9.0, 0.7, Ob.BALBAL), Vector4(-29.5, -9.0, 0.7, Ob.BALBAL),
+		# The layout on a 2 m grid, 56 x 36 cells (see Maps.layout): # tall wall, = low wall, R rock,
+		# B balbal stone, k skin of kımız, K cauldron of broth. Rows run north to south, columns west to east.
+		grid = [
+			"........................................................",
+			"....................#..............#....................",
+			"....................#.....K..K.....#....................",
+			".............#####..#..............#..#####.............",
+			".............#####..#..##.####.##..#..#####.............",
+			".......................##.####.##.......................",
+			".............R............................R.............",
+			"..............####..####.######.####..####..............",
+			"..............####..####.######.####..####..............",
+			"########..##................................##..########",
+			"...........#....k......................k....#...........",
+			"...........#..........####....####..........#...........",
+			".........B.#...##.....#..........#.....##...#.B.........",
+			"...........#...##..B................B..##...#...........",
+			"......=....#...##......................##...#....=......",
+			"......=....#...##.....#.=......=.#.....##...#....=......",
+			"......................#.=......=.#......................",
+			"..................R...#..........#...R..................",
+			"..................R...#..........#...R..................",
+			"......................#.=......=.#......................",
+			"......=....#...##.....#.=......=.#.....##...#....=......",
+			"......=....#...##......................##...#....=......",
+			"...........#...##..B................B..##...#...........",
+			".........B.#...##.....#..........#.....##...#.B.........",
+			"...........#..........####....####..........#...........",
+			"...........#....k......................k....#...........",
+			"########..##................................##..########",
+			"..............####..####.######.####..####..............",
+			"..............####..####.######.####..####..............",
+			".............R............................R.............",
+			".......................##.####.##.......................",
+			".............#####..#..##.####.##..#..#####.............",
+			".............#####..#..............#..#####.............",
+			"....................#.....K..K.....#....................",
+			"....................#..............#....................",
+			"........................................................",
 		],
-		# Ruined walls close the front of each khanate's enclosure, leaving three ways in (the
-		# middle between the rocks and one round each end); low walls give the open middle cover.
-		walls = [
-			[-18.5, 7.8, 3.5, 90.0, 2.6], [-18.5, -7.8, 3.5, 90.0, 2.6],
-			[-24.0, 13.0, 4.0, 0.0, 1.1], [-24.0, -13.0, 4.0, 0.0, 1.1],
-			[-8.0, 3.8, 3.0, 60.0, 1.1], [-8.0, -3.8, 3.0, -60.0, 1.1],
-			[-4.5, 13.5, 4.0, 0.0, 2.6], [-4.5, -13.5, 4.0, 0.0, 2.6],
-		],
-		kits = [Vector3(-14.5, 6.0, 0), Vector3(-14.5, -6.0, 0), Vector3(0.0, 12.0, 1), Vector3(0.0, -12.0, 1)],
-		mirror = true,
-		flags = [Vector2(-24.0, 0.0), Vector2(24.0, 0.0)],
+		kurgans = [Vector4(0.0, 0.0, 4.4, 2.0), Vector4(-30.0, -27.0, 3.5, 2.0), Vector4(-30.0, 27.0, 3.5, 2.0),
+			Vector4(30.0, -27.0, 3.5, 2.0), Vector4(30.0, 27.0, 3.5, 2.0)],
+		mirror = false,
+		flags = [Vector2(-43.0, 0.0), Vector2(43.0, 0.0)],
 		sun = Color(1.0, 0.86, 0.66),
 	},
 	{
@@ -86,28 +122,51 @@ const LIST := [
 			tr = "Demirci demir dağı eritti. Saldıranlar demircinin ateşini taşıyan kağnıyı dağdaki geçide götürür; savunanlar süre bitene dek durdurur.",
 			en = "The smith melted the iron mountain. Attackers escort the ox cart with the smith's fire to the pass; defenders stop it until time runs out.",
 		},
-		kurgans = [Vector4(-6.4, -15.2, 3.9, 2.8), Vector4(12.8, 13.6, 4.2, 3.0), Vector4(-21.6, -15.2, 3.2, 2.3)],
-		obstacles = [
-			Vector4(-20.8, -4.8, 0.9, Ob.ROCK), Vector4(-9.6, 2.1, 0.9, Ob.ROCK), Vector4(-9.6, 15.0, 1.0, Ob.ROCK),
-			Vector4(8.0, 0.3, 0.9, Ob.ROCK), Vector4(-4.8, -4.5, 0.8, Ob.ROCK), Vector4(12.8, -14.7, 1.0, Ob.ROCK),
-			Vector4(22.4, -12.8, 0.9, Ob.ROCK), Vector4(20.2, 5.4, 0.9, Ob.ROCK), Vector4(-19.2, 14.7, 1.0, Ob.ROCK),
-			Vector4(-13.6, -9.0, 0.6, Ob.BALBAL), Vector4(3.2, 14.7, 0.6, Ob.BALBAL), Vector4(16.0, -1.6, 0.6, Ob.BALBAL),
-			Vector4(-25.0, -9.0, 1.1, Ob.ROCK), Vector4(-28.0, 7.0, 1.0, Ob.ROCK), Vector4(-26.0, 13.0, 0.7, Ob.BALBAL),
-			Vector4(26.0, 8.0, 1.1, Ob.ROCK), Vector4(28.0, -6.0, 1.0, Ob.ROCK),
-			Vector4(4.0, -16.0, 1.0, Ob.ROCK), Vector4(0.0, -14.0, 0.6, Ob.BALBAL),
+		# The layout on a 2 m grid, 56 x 36 cells (see Maps.layout): # tall wall, = low wall, R rock,
+		# B balbal stone, k skin of kımız, K cauldron of broth. Rows run north to south, columns west to east.
+		grid = [
+			"........................................................",
+			"........................................................",
+			"........................................................",
+			"........................................................",
+			".......######..######...................................",
+			".....##..............##...............#########.........",
+			"....##................##.......................##.......",
+			"...##..................##.......................##......",
+			"..##........#######.....#........................##.....",
+			".##..............##......#...#....######..####....#.....",
+			"##....#.....B............#..#....#....R....##.#....####.",
+			".....#....................###...#..............#.......#",
+			"....k.................K...##...##..............#........",
+			"...#..................##......................R.#.......",
+			".......................#........................#.......",
+			"............#######....##.....#.............=....#......",
+			"..........#.....###.....#....#........##..##=...........",
+			".........#......##.......###.###..........##=...........",
+			"........#.....==.#............##....#...................",
+			"............#....##................##.........k.........",
+			"...........###.....................#........#...........",
+			"...........#......................##...##...#.......#...",
+			"...................#......B.......#...###....#....##....",
+			"...............#....#............#....#..#....####......",
+			"................#....R######..###........##............#",
+			"................##............##..........##.........##.",
+			".................##.................k......##......##...",
+			"..................##.........................######.....",
+			"....................#########...........................",
+			"........................................................",
+			"........................................................",
+			"........................................................",
+			"........................................................",
+			"........................................................",
+			"........................................................",
+			"........................................................",
 		],
-		# A gate of ruined walls squeezes the road at the first stop; the defenders hold low walls
-		# before the last stretch; each flank has its own cover for going round the fight.
-		walls = [
-			[-10.0, 12.5, 4.0, 0.0, 2.6], [-12.0, 3.6, 3.5, 0.0, 2.6],
-			[12.0, 2.5, 4.0, 20.0, 1.1], [16.0, 4.0, 3.5, 0.0, 2.6],
-			[2.0, -11.5, 3.5, 0.0, 1.1], [-1.0, 17.0, 4.0, 0.0, 2.6],
-		],
-		kits = [Vector3(-22.0, -3.0, 0), Vector3(8.0, 6.0, 0), Vector3(24.0, -10.0, 0),
-			Vector3(0.0, -6.0, 1), Vector3(-8.0, 17.0, 1)],
+		kurgans = [Vector4(-6.0, -22.0, 4.0, 2.5), Vector4(14.0, 20.0, 4.5, 3.0), Vector4(-30.0, 20.0, 3.5, 2.0)],
 		mirror = false,
 		# the cart's road from the smith's forge (west) to the pass in the iron mountain (east)
-		path = [Vector2(-27.2, 0.0), Vector2(-16.0, 8.0), Vector2(-3.2, 8.0), Vector2(6.4, -8.0), Vector2(17.6, -8.0), Vector2(24.0, 0.0)],
+		path = [Vector2(-48.0, 0.0), Vector2(-36.0, -12.0), Vector2(-20.0, -12.0), Vector2(-10.0, 6.0), Vector2(6.0, 6.0),
+			Vector2(16.0, -10.0), Vector2(32.0, -10.0), Vector2(40.0, 4.0), Vector2(48.0, 0.0)],
 		sun = Color(0.92, 0.97, 1.0),
 	},
 ]
@@ -138,7 +197,8 @@ static func kurgans(m: Dictionary) -> Array[Vector4]:
 
 
 static func obstacles(m: Dictionary) -> Array[Vector4]:
-	var out := _mirrored(m.obstacles, m.mirror, false)
+	var out := _mirrored(m.get("obstacles", []), m.mirror, false)
+	out.append_array(layout(m).obstacles)
 	if m.mode == "control":
 		out.append(Vector4(0.0, 0.0, 0.55, Ob.TREE))
 	return out
@@ -151,18 +211,110 @@ static func kits(m: Dictionary) -> Array[Vector3]:
 		out.append(k)
 		if m.mirror and k.x != 0.0:
 			out.append(Vector3(-k.x, k.y, k.z))
+	out.append_array(layout(m).kits)
 	return out
 
 
-## Walls: [x, z, length, direction in degrees (0 = along +x, 90 = along +z), height]. Low walls
-## (about 1.1 m) can be shot over; tall ones (about 2.6 m) block sight. Mirrored like obstacles.
+## Walls: [x, z, length, direction in degrees (0 = along +x, 90 = along +z), height, thickness].
+## Low walls (about 1.1 m) can be shot over; tall ones block sight. Mirrored like obstacles.
 static func walls(m: Dictionary) -> Array:
 	var out: Array = []
 	for w: Array in m.get("walls", []):
 		out.append(w)
 		if m.mirror and float(w[0]) != 0.0:
 			out.append([-float(w[0]), w[1], w[2], 180.0 - float(w[3]), w[4]])
+	out.append_array(layout(m).walls)
 	return out
+
+
+const CELL := 2.0    ## metres per grid cell
+const TALL := 3.2    ## tall walls: over a hero's head, they block sight
+const LOW := 1.1     ## low walls: cover to shoot over
+
+static var _layouts := {}
+
+
+## What a map's grid holds: walls (wall cells merged into as few boxes as possible), stones and
+## healing spots. Read once per map.
+static func layout(m: Dictionary) -> Dictionary:
+	if _layouts.has(m.key):
+		return _layouts[m.key]
+	var rows: Array = m.get("grid", [])
+	var out := { walls = [], obstacles = [] as Array[Vector4], kits = [] as Array[Vector3] }
+	_layouts[m.key] = out
+	if rows.is_empty():
+		return out
+	var h := rows.size()
+	var w := (rows[0] as String).length()
+	var x0 := -w * CELL * 0.5
+	var z0 := -h * CELL * 0.5
+	var centre := func(c: float, r: float) -> Vector2: return Vector2(x0 + (c + 0.5) * CELL, z0 + (r + 0.5) * CELL)
+	for r in h:
+		for c in w:
+			var p: Vector2 = centre.call(c, r)
+			match (rows[r] as String)[c]:
+				"R": out.obstacles.append(Vector4(p.x, p.y, 0.95, Ob.ROCK))
+				"B": out.obstacles.append(Vector4(p.x, p.y, 0.6, Ob.BALBAL))
+				"k": out.kits.append(Vector3(p.x, p.y, 0))
+				"K": out.kits.append(Vector3(p.x, p.y, 1))
+	for ch in ["#", "="]:
+		for rect in _wall_rects(rows, ch):
+			var cmid: Vector2 = centre.call((rect.x + rect.z) * 0.5, (rect.y + rect.w) * 0.5)
+			var cw := (rect.z - rect.x + 1) * CELL
+			var ch_ := (rect.w - rect.y + 1) * CELL
+			var height := TALL if ch == "#" else LOW
+			var thick := 0.8 if ch == "=" else 0.0   # low walls are a dry-stone line, not a block
+			if cw >= ch_:
+				out.walls.append([cmid.x, cmid.y, cw, 0.0, height, thick if thick > 0.0 else ch_])
+			else:
+				out.walls.append([cmid.x, cmid.y, ch_, 90.0, height, thick if thick > 0.0 else cw])
+	return out
+
+
+## Wall cells of one kind merged into rectangles (c0, r0, c1, r1): runs along each row, stacked
+## where the rows below repeat them; what is left joins up down the columns.
+static func _wall_rects(rows: Array, ch: String) -> Array[Vector4i]:
+	var h := rows.size()
+	var w := (rows[0] as String).length()
+	var used := {}
+	var rects: Array[Vector4i] = []
+	var open := {}   # "c0,c1" -> index of the rect that ended on the row above
+	for r in h:
+		var row: String = rows[r]
+		var next_open := {}
+		var c := 0
+		while c < w:
+			if row[c] != ch:
+				c += 1
+				continue
+			var c1 := c
+			while c1 + 1 < w and row[c1 + 1] == ch:
+				c1 += 1
+			if c1 > c:
+				var k := "%d,%d" % [c, c1]
+				if open.has(k):
+					var i: int = open[k]
+					rects[i].w = r
+					next_open[k] = i
+				else:
+					rects.append(Vector4i(c, r, c1, r))
+					next_open[k] = rects.size() - 1
+				for x in range(c, c1 + 1):
+					used[Vector2i(x, r)] = true
+			c = c1 + 1
+		open = next_open
+	for c in w:
+		var r := 0
+		while r < h:
+			if (rows[r] as String)[c] != ch or used.has(Vector2i(c, r)):
+				r += 1
+				continue
+			var r1 := r
+			while r1 + 1 < h and (rows[r1 + 1] as String)[c] == ch and not used.has(Vector2i(c, r1 + 1)):
+				r1 += 1
+			rects.append(Vector4i(c, r, c, r1))
+			r = r1 + 1
+	return rects
 
 
 static func _mirrored(src: Array, mirror: bool, skip_centre: bool) -> Array[Vector4]:

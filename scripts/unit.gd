@@ -77,6 +77,7 @@ var dash_drop := 0.0
 var shield_t := 0.0
 var stun := 0.0
 var invuln := 0.0
+var belly := 0.0   ## Tepegöz: 1 while someone is swallowed, eases back to 0 (the belly bulge)
 var dashing := false
 var dash_vel := Vector2.ZERO
 var dash_t := 0.0
@@ -388,6 +389,11 @@ func sync_visuals(time: float) -> void:
 	else:
 		show = false
 	_ring.visible = show
+	# A swallowed hero bulges the giant's middle, with a slow gulping throb.
+	if belly > 0.001 or _model_root.scale.x != 1.0:
+		belly = maxf(0.0, belly - dt * 2.5)
+		var k := 1.0 + belly * (0.14 + 0.04 * sin(time * 9.0))
+		_model_root.scale = Vector3(k, 1.0 + belly * 0.03, k)
 
 
 ## Plays the attack clip (a swing, a shot, a cast) on the upper body, over the run or idle.

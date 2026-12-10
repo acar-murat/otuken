@@ -478,6 +478,8 @@ func _draw_hud() -> void:
 	# Marked (Judgment) and revealed (Sirius) foes show through hills, as does every foe while the
 	# pack hunts with you (Leader of the Pack). A disguised Albastı wears your colour.
 	for v in m.units:
+		if v.alive and v.status("swallowed") and v != u:
+			_inside_tag(cam, v)   # their portrait over the giant who holds them
 		if not v.alive or v == u or v.status("hidden") or v.status("under") or v.status("swallowed"):
 			continue
 		var wp := v.global_position + Vector3(0, 2.35, 0)
@@ -717,6 +719,48 @@ func _vignette() -> Texture2D:
 
 
 ## Screen effects and labels for what is being done to the player.
+## Swallowed by Tepegöz: a throbbing stomach-red edge, and a card saying who has you, how long
+## until you are spat out, and what it costs.
+func _draw_swallowed(u: Unit) -> void:
+	var g: Unit = u.stv.get("swallowed", null)
+	var left: float = u.st.get("swallowed", 0.0)
+	var beat := pow(0.5 + 0.5 * sin(_now() * TAU * 1.6), 3.0)   # a heartbeat-like throb
+	draw_rect(Rect2(0, 0, vw, vh), Color(0.35, 0.02, 0.03, 0.08 + 0.07 * beat))
+	for i in 8:
+		var w := 30.0 + i * 26.0
+		var a := (0.1 + 0.07 * beat) * (1.0 - i / 8.0)
+		var c := Color(0.45, 0.03, 0.04, a)
+		draw_rect(Rect2(0, 0, vw, w), c)
+		draw_rect(Rect2(0, vh - w, vw, w), c)
+		draw_rect(Rect2(0, 0, w, vh), c)
+		draw_rect(Rect2(vw - w, 0, w, vh), c)
+	if g == null or not is_instance_valid(g):
+		return
+	var card := Rect2((vw - 460.0) / 2.0, vh * 0.62, 460, 96)
+	draw_rect(card, Color(0.08, 0.02, 0.03, 0.88))
+	frame(card, Color(RED, 0.8), 2.0)
+	token(g.hero.key, card.position + Vector2(48, 48), 32, GameData.TEAM_COLOR[g.team], 3.0)
+	text(Rect2(card.position + Vector2(92, 10), Vector2(card.size.x - 104, 34)), Loc.t("swallowed_by") % Loc.upper(String(g.hero.name)), 24, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+	text(Rect2(card.position + Vector2(92, 44), Vector2(card.size.x - 104, 18)), Loc.t("swallowed_sub") % maxf(left, 0.0), 13, ASH)
+	var bar := Rect2(card.position + Vector2(92, 70), Vector2(card.size.x - 112, 10))
+	draw_rect(bar, Color(1, 1, 1, 0.12))
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(left / Abilities.SWALLOW_TIME, 0.0, 1.0), bar.size.y)), RED)
+
+
+## Over a giant with someone inside: that hero's portrait and "INSIDE", so everyone can see who was eaten.
+func _inside_tag(cam: Camera3D, v: Unit) -> void:
+	var g: Unit = v.stv.get("swallowed", null)
+	if g == null or not is_instance_valid(g):
+		return
+	var wp := g.global_position + Vector3(0, 3.1, 0)
+	if cam.is_position_behind(wp) or cam.global_position.distance_to(wp) > 45.0:
+		return
+	var p := cam.unproject_position(wp)
+	token(v.hero.key, p, 15, GameData.TEAM_COLOR[v.team], 2.5)
+	text(Rect2(p.x - 50, p.y + 17, 100, 16), Loc.t("swallowed_tag"), 11, RED, HORIZONTAL_ALIGNMENT_CENTER, true)
+	draw_arc(p, 19 + 3.0 * sin(_now() * 9.0), 0, TAU, 32, Color(RED, 0.8), 2.0)
+
+
 func _draw_status(u: Unit) -> void:
 	if not u.alive:
 		return
@@ -724,10 +768,10 @@ func _draw_status(u: Unit) -> void:
 		draw_rect(Rect2(0, 0, vw, vh), Color(0.92, 0.96, 1.0, clampf(u.st.blind / 2.0, 0.0, 1.0) * 0.7))
 	if u.status("nightmare") or u.status("swallowed") or u.status("hidden") or u.status("under"):
 		var col := Color(0.14, 0.09, 0.04) if (u.status("hidden") or u.status("under")) else (Color(0.3, 0.02, 0.04) if u.status("swallowed") else Color(0.02, 0.0, 0.04))
-		var strength := 1.0 if u.status("nightmare") or u.status("swallowed") else 0.7
+		var strength := 1.0 if u.status("nightmare") else (0.55 if u.status("swallowed") else 0.7)
 		draw_texture_rect(_vignette(), Rect2(0, 0, vw, vh), false, Color(col, strength))
 		if u.status("swallowed"):
-			draw_rect(Rect2(0, 0, vw, vh), Color(col, 0.5))
+			_draw_swallowed(u)
 	if u.status("astray"):
 		for i in 5:
 			var w := 14.0 + i * 12.0

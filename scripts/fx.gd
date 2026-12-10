@@ -56,7 +56,10 @@ func effect(effect_name: String, at: Vector3, scale_mul := 1.0) -> bool:
 	e.set("autofree", true)
 	add_child(e)
 	e.global_position = at
-	e.scale = Vector3.ONE * scale_mul
+	# Effects were filling the screen: smaller overall, and smaller still right in front of the camera.
+	var cam := get_viewport().get_camera_3d()
+	var near := 1.0 if cam == null else clampf((cam.global_position.distance_to(at) - 1.0) / 4.0, 0.35, 1.0)
+	e.scale = Vector3.ONE * scale_mul * 0.75 * near
 	e.call("play")
 	return true
 

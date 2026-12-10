@@ -222,8 +222,8 @@ func glow(at: Vector3, col: Color, size: float, life := 0.35) -> void:
 	if recording:
 		rec.append(["glow", at, col, size, life])
 	# Additive light clips to white over sunlit grass: keep glows modest so fights stay readable.
-	size = minf(size * 0.7, 2.4) * _near_camera(at)
-	col.a *= 0.4
+	size = minf(size * 0.6, 1.6) * _near_camera(at)
+	col.a *= 0.3
 	var p := _emitter(at, 1, life)
 	p.gravity = Vector3.ZERO
 	p.initial_velocity_min = 0.0
