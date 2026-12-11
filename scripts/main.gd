@@ -530,7 +530,8 @@ func on_button(id: String) -> void:
 		capture_mouse()
 	elif id == "sound":
 		sfx.muted = not sfx.muted
-	elif id.begins_with("set:") or id.begins_with("panel:") or id.begins_with("fb:"):
+	elif id.begins_with("set:") or id.begins_with("panel:") or id.begins_with("fb:") or id.begins_with("acc:") \
+			or id.begins_with("avatar:") or id.begins_with("login:") or id.begins_with("signup:"):
 		screen.on_panel_button(id)
 
 

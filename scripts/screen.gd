@@ -419,6 +419,7 @@ func _draw() -> void:
 func _draw_all() -> void:
 	_layout()
 	_hits.clear()
+	_signup_drawn = false
 	if main == null:
 		return
 	match main.state:
@@ -438,7 +439,10 @@ func _draw_all() -> void:
 		_draw_perf()
 	if _mark_last != "":
 		_mark("")
-	if panel != "" and main.state != main.State.PLAYING and main.state != main.State.LOADING:
+	if _signup_box != null and not _signup_drawn:
+		_signup_box.visible = false
+	if panel != "" and main.state != main.State.PLAYING and main.state != main.State.LOADING \
+			and (main.state != main.State.MENU or login_gate() == "" or panel == "avatar"):
 		_draw_panel()
 	else:
 		if _fb_box != null:
@@ -482,6 +486,10 @@ const BAR_H := 56.0
 
 
 func _draw_menu() -> void:
+	var gate := login_gate()
+	if gate != "":
+		_draw_gate(gate)
+		return
 	var hero: Dictionary = main.chosen
 	if _hero_seen != hero.key:
 		_hero_seen = hero.key
@@ -500,6 +508,297 @@ func _draw_menu() -> void:
 	else:
 		_draw_home()
 	_top_bar()
+
+
+# ------------------------------------------------------------------------------ sign-in gate (#43)
+# Online builds need an account to play. The login page offers Google (Apple once it is set up);
+# the first sign-in makes the account, and the sign-up page then asks for the name other players
+# see and an avatar. Both pages stand over the steppe scene with the hero on the right.
+
+var _signup_box: LineEdit
+var _signup_drawn := false
+var _runes := ""
+
+## "login", "signup" or "" (signed in): which gate page the menu shows instead of the home screen.
+func login_gate() -> String:
+	if not Backend.configured() or Accounts.inst == null:
+		return ""   # builds without a backend play offline
+	var force := OS.get_environment("OTUKEN_LOGIN")   # tests: "login" or "signup" shows that page
+	if force != "":
+		return force
+	if main._autotest or OS.get_environment("OTUKEN_SHOTS") != "" or OS.get_environment("OTUKEN_NET") != "":
+		return ""
+	var a := Accounts.inst
+	if not Accounts.signed_in() or not a.profile_ready:
+		return "login"
+	return "signup" if a.new_player else ""
+
+
+func _draw_gate(page: String) -> void:
+	_gate_backdrop()
+	var ts := _ts()
+	var cw := minf(470.0 * ts, safe.size.x * 0.5)
+	var x0 := safe.position.x + maxf(40.0, safe.size.x * 0.06)
+	# the name of the game, carved
+	var big := 78 if vh > 600 and not touch_mode else 56
+	var logo_h := float(big) + 70.0
+	var card_h := (330.0 if page == "login" else 400.0) * ts
+	var y := maxf(safe.position.y + 40.0, (vh - logo_h - card_h - 24.0) * 0.5)
+	if _emblem == null:
+		_emblem = load("res://assets/app_icon/logo_256.png")
+	draw_texture_rect(_emblem, Rect2(x0, y + 4, big * 0.9, big * 0.9), false)
+	text(Rect2(x0 + big + 12, y, cw, big), "ÖTÜKEN", big, BONE, HORIZONTAL_ALIGNMENT_LEFT, true, true)
+	y += big + 14.0
+	_rule(Vector2(x0, y), cw)
+	text_wrap(Rect2(x0, y + 12, cw, 40), Loc.t("login_tag"), 15, Color(BONE, 0.85))
+	y += 56.0
+	var card := Rect2(x0, y, cw, card_h)
+	draw_rect(card, Color(0.05, 0.11, 0.12, 0.88))
+	frame(card, LINE)
+	draw_rect(Rect2(card.position, Vector2(cw, 3)), GOLD)
+	hit(card, "gate:none")
+	if page == "signup":
+		_draw_signup(card, ts)
+	else:
+		_draw_login(card, ts)
+	# language and (PC) quit, top right under the frieze
+	var fs := 16 if touch_mode else 14
+	var bh := 44.0 if touch_mode else 36.0
+	var rx := safe.end.x - 28.0
+	var items := [["lang", Loc.t("lang_button")]]
+	if not OS.has_feature("mobile"):
+		items.push_front(["login:quit", Loc.t("login_quit")])
+	for it in items:
+		var bw := bold.get_string_size(it[1], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 34.0
+		rx -= bw
+		_sbutton(Rect2(rx, safe.position.y + 50, bw, bh), it[1], it[0], false, fs)
+		rx -= 10.0
+
+
+## The steppe with the hero lit on the right, darkened on the left for the card, a slow frieze of
+## Orkhon runes along the top and bottom, and embers rising from the fire.
+func _gate_backdrop() -> void:
+	main.menu_hero_vx = 0.72
+	var now := _now()
+	_grad(Rect2(0, 0, vw * 0.72, vh), Color(NIGHT, 0.95), Color(NIGHT, 0.0), false)
+	draw_rect(Rect2(0, 0, vw * 0.06, vh), Color(NIGHT, 0.4))
+	_grad(Rect2(0, 0, vw, vh * 0.22), Color(NIGHT, 0.75), Color(NIGHT, 0.0))
+	_grad(Rect2(0, vh * 0.72, vw, vh * 0.28), Color(NIGHT, 0.0), Color(NIGHT, 0.9))
+	# embers
+	for i in 46:
+		var h1 := fposmod(sin(i * 12.9898) * 43758.5453, 1.0)
+		var h2 := fposmod(sin(i * 78.233) * 12543.137, 1.0)
+		var speed := 18.0 + h2 * 46.0
+		var py := vh + 20.0 - fposmod(now * speed + h1 * 900.0, vh + 60.0)
+		var px := h1 * vw + sin(now * (0.4 + h2) + i) * 18.0
+		var life := clampf((vh - py) / vh, 0.0, 1.0)
+		var a := (0.15 + 0.5 * h2) * (1.0 - life * 0.8) * (0.7 + 0.3 * sin(now * 3.0 + i))
+		draw_circle(Vector2(px, py), 1.1 + h2 * 1.8, Color(1.0, 0.6 + 0.2 * h1, 0.25, a))
+	# rune friezes
+	if _runes == "":
+		for i in 73:
+			_runes += char(0x10C00 + (i * 11) % 73) + "  "
+	var fs := 20
+	var rw := title.get_string_size(_runes, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var off := fposmod(now * 14.0, rw)
+	for row in [[safe.position.y + 10.0, 1.0], [safe.end.y - 34.0, -1.0]]:
+		var yy: float = row[0]
+		var dir: float = row[1]
+		var sx := -off if dir > 0 else off - rw
+		draw_line(Vector2(0, yy - 4), Vector2(vw, yy - 4), Color(GOLD, 0.14))
+		draw_line(Vector2(0, yy + 28), Vector2(vw, yy + 28), Color(GOLD, 0.14))
+		var x := sx
+		while x < vw:
+			draw_string(title, Vector2(x, yy + 20), _runes, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(GOLD, 0.2))
+			x += rw
+
+
+## A gold rule with a diamond in the middle.
+func _rule(p: Vector2, w: float) -> void:
+	draw_line(p, p + Vector2(w * 0.5 - 9, 0), Color(GOLD, 0.6), 1.5)
+	draw_line(p + Vector2(w * 0.5 + 9, 0), p + Vector2(w, 0), Color(GOLD, 0.6), 1.5)
+	var c := p + Vector2(w * 0.5, 0)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -5), c + Vector2(6, 0), c + Vector2(0, 5), c + Vector2(-6, 0)]), GOLD)
+
+
+func _draw_login(card: Rect2, ts: float) -> void:
+	var a := Accounts.inst
+	var x := card.position.x + 28.0
+	var w := card.size.x - 56.0
+	var y := card.position.y + 22.0
+	text(Rect2(x, y, w, 34), Loc.t("login_title"), 28, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+	y += 54.0
+	var bh := 54.0 * ts
+	var waiting := a.status == Loc.t("acc_browser")
+	if a.busy or waiting:
+		_spinner(Vector2(x + 20, y + bh * 0.5), 14.0)
+		text_wrap(Rect2(x + 48, y + 6, w - 48, bh), Loc.t("login_wait") if a.busy else a.status, 15, BONE)
+		y += bh + 14.0
+		if waiting:
+			button(Rect2(x, y, w, 44 * ts), Loc.t("login_cancel"), "login:cancel", false, 15)
+		y += bh + 14.0
+	else:
+		_provider_button(Rect2(x, y, w, bh), "google", Loc.t("login_google"), true)
+		y += bh + 12.0
+		_provider_button(Rect2(x, y, w, bh), "apple", Loc.t("login_apple"), false)
+		y += bh + 14.0
+	if a.status != "" and not waiting:
+		var col := RED if a.status != Loc.t("acc_offline_now") else GOLD
+		y += text_wrap(Rect2(x, y, w, 40), a.status, 13, col) + 6.0
+		if a.refresh != "" and not a.busy:
+			button(Rect2(x, y, w, 40 * ts), Loc.t("login_retry"), "login:retry", false, 14)
+			y += 40 * ts + 8.0
+	y = maxf(y, card.end.y - 92.0)
+	text_wrap(Rect2(x, y, w, 40), Loc.t("login_new"), 13, ASH)
+	_legal_line(Vector2(x, card.end.y - 34.0), w)
+
+
+## Google's white button with its four-colour G; Apple's black one (shown as coming soon until the
+## Apple developer account and Supabase's Apple provider are set up).
+func _provider_button(r: Rect2, which: String, label: String, enabled: bool) -> void:
+	var google := which == "google"
+	var bg := Color(1, 1, 1) if google else Color(0.02, 0.02, 0.02)
+	if enabled and _hover(r):
+		bg = bg.darkened(0.06) if google else bg.lightened(0.08)
+	if _pressed_id == "login:" + which:
+		bg = bg.darkened(0.12)
+	if not enabled:
+		bg = Color(bg, 0.55)
+	draw_rect(r, bg)
+	if not google:
+		frame(r, Color(BONE, 0.3))
+	var c := r.position + Vector2(r.size.y * 0.5 + 8, r.size.y * 0.5)
+	var rad := r.size.y * 0.2
+	if google:
+		var wv := rad * 0.42
+		draw_arc(c, rad, deg_to_rad(-40), deg_to_rad(45), 12, Color(0.26, 0.52, 0.96), wv)
+		draw_arc(c, rad, deg_to_rad(45), deg_to_rad(135), 12, Color(0.20, 0.66, 0.33), wv)
+		draw_arc(c, rad, deg_to_rad(135), deg_to_rad(215), 12, Color(0.98, 0.74, 0.02), wv)
+		draw_arc(c, rad, deg_to_rad(215), deg_to_rad(320), 12, Color(0.92, 0.26, 0.21), wv)
+		draw_rect(Rect2(c.x, c.y - wv * 0.5, rad + wv * 0.5, wv), Color(0.26, 0.52, 0.96))
+	else:
+		# a simple apple: body, bite and leaf
+		var col := Color(BONE, 0.9 if enabled else 0.5)
+		draw_circle(c + Vector2(-rad * 0.32, rad * 0.15), rad * 0.62, col)
+		draw_circle(c + Vector2(rad * 0.32, rad * 0.15), rad * 0.62, col)
+		draw_circle(c + Vector2(rad * 0.95, -rad * 0.05), rad * 0.38, bg)
+		draw_colored_polygon(PackedVector2Array([c + Vector2(0.05, -0.55) * rad, c + Vector2(0.55, -1.15) * rad, c + Vector2(0.15, -1.05) * rad]), col)
+	var tc := Color(0.13, 0.13, 0.13) if google else Color(BONE, 1.0 if enabled else 0.55)
+	text(Rect2(r.position.x + r.size.y + 14, r.position.y, r.size.x - r.size.y - 20, r.size.y), label, 16, tc, HORIZONTAL_ALIGNMENT_LEFT, true, true)
+	if not enabled:
+		var tag := Loc.t("login_soon")
+		var tw := bold.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 14.0
+		var tr := Rect2(r.end.x - tw - 12, r.position.y + (r.size.y - 20) * 0.5, tw, 20)
+		draw_rect(tr, Color(GOLD, 0.85))
+		text(tr, tag, 11, INK, HORIZONTAL_ALIGNMENT_CENTER, true, true)
+	else:
+		hit(r, "login:" + which)
+
+
+## "By continuing you accept the Terms and the Privacy Policy", with both links tappable.
+func _legal_line(p: Vector2, w: float) -> void:
+	var fs := 12
+	var parts := [[Loc.t("login_legal"), ""], [Loc.t("login_terms"), "login:terms"], [Loc.t("login_and"), ""],
+		[Loc.t("login_privacy"), "login:privacy"], [Loc.t("login_legal_end"), ""]]
+	var x := p.x
+	var y := p.y
+	for part in parts:
+		var s: String = part[0]
+		if s == "":
+			continue
+		var sw := font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var space := font.get_string_size(" ", HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		if s == "." :
+			x -= space
+		elif x + sw > p.x + w:
+			x = p.x
+			y += 16.0
+		var link: String = part[1]
+		var col := GOLD if link != "" else ASH
+		draw_string(font, Vector2(x, y + font.get_ascent(fs)), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+		if link != "":
+			draw_line(Vector2(x, y + font.get_ascent(fs) + 2), Vector2(x + sw, y + font.get_ascent(fs) + 2), Color(GOLD, 0.6))
+			hit(Rect2(x - 4, y - 6, sw + 8, 26), link)
+		x += sw + space
+
+
+func _spinner(c: Vector2, r: float) -> void:
+	var a := _now() * 5.0
+	draw_arc(c, r, 0, TAU, 32, Color(BONE, 0.15), 3.0)
+	draw_arc(c, r, a, a + 1.8, 16, GOLD, 3.0)
+
+
+func _draw_signup(card: Rect2, ts: float) -> void:
+	var a := Accounts.inst
+	_signup_drawn = true
+	var x := card.position.x + 28.0
+	var w := card.size.x - 56.0
+	var y := card.position.y + 22.0
+	text(Rect2(x, y, w, 34), Loc.t("signup_title"), 28, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+	y += 42.0
+	if a.email != "":
+		text(Rect2(x, y, w, 18), Loc.t("signup_as") % a.email, 13, ASH, HORIZONTAL_ALIGNMENT_LEFT, false)
+	y += 30.0
+	# avatar: tap to choose
+	var ar := 34.0 * ts
+	Avatars.draw(self, Settings.avatar, Vector2(x + ar, y + ar), ar, GOLD, 2.5)
+	hit(Rect2(x, y, ar * 2, ar * 2), "panel:avatar")
+	button(Rect2(x + ar * 2 + 16, y + ar - 22, w - ar * 2 - 16, 44), Loc.t("avatar_pick"), "panel:avatar", false, 14)
+	y += ar * 2 + 18.0
+	# the name
+	text(Rect2(x, y, w, 18), Loc.t("set_name"), 13, GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
+	y += 22.0
+	if _signup_box == null:
+		_signup_box = LineEdit.new()
+		_signup_box.max_length = 20
+		_signup_box.add_theme_font_override("font", bold)
+		_signup_box.add_theme_font_size_override("font_size", 20)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.02, 0.06, 0.07, 0.9)
+		sb.border_color = Color(GOLD, 0.7)
+		sb.set_border_width_all(1)
+		sb.content_margin_left = 14
+		sb.content_margin_right = 14
+		_signup_box.add_theme_stylebox_override("normal", sb)
+		var sf := sb.duplicate()
+		sf.set_border_width_all(2)
+		_signup_box.add_theme_stylebox_override("focus", sf)
+		_signup_box.text = _suggest_name()
+		_signup_box.text_submitted.connect(func(_t: String) -> void: on_panel_button("signup:go"))
+		add_child(_signup_box)
+	_signup_box.visible = panel == ""
+	_signup_box.position = Vector2(x, y)
+	_signup_box.size = Vector2(w, 48 * ts)
+	y += 48 * ts + 8.0
+	var ok := Accounts.valid_name(_signup_box.text.strip_edges())
+	if a.status != "":
+		y += text_wrap(Rect2(x, y, w, 40), a.status, 12, RED) + 4.0
+	else:
+		y += text_wrap(Rect2(x, y, w, 40), Loc.t("signup_intro"), 12, ASH if ok else RED) + 4.0
+	var gr := Rect2(x, card.end.y - 24.0 - 56.0 * ts - 30.0, w, 56.0 * ts)
+	if a.busy:
+		draw_rect(gr, Color(GOLD, 0.5))
+		_spinner(gr.position + Vector2(30, gr.size.y * 0.5), 12.0)
+		text(gr, Loc.t("login_wait"), 18, INK, HORIZONTAL_ALIGNMENT_CENTER, true, true)
+	else:
+		button(gr, Loc.t("signup_go"), "signup:go", true, 20)
+	var ow := bold.get_string_size(Loc.t("acc_out"), HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 20.0
+	var orr := Rect2(card.end.x - 28 - ow, card.end.y - 30, ow, 22)
+	text(orr, Loc.t("acc_out"), 12, ASH, HORIZONTAL_ALIGNMENT_CENTER, true, true)
+	hit(orr, "signup:out")
+
+
+## A starting name for the sign-up box: this device's name, else the start of the email, made valid.
+func _suggest_name() -> String:
+	for s in [Settings.player_name, Accounts.inst.email.get_slice("@", 0) if Accounts.inst != null else ""]:
+		var out := ""
+		for ch in String(s):
+			if Accounts.valid_name("aa" + ch):
+				out += ch
+		out = out.left(20)
+		if out.length() >= 3:
+			return out
+	return ""
 
 
 ## Your statistics (#21): career tiles on the left, each hero's record and each mode's on the right.
@@ -1995,6 +2294,8 @@ func _input(event: InputEvent) -> void:
 			if event.keycode == KEY_ESCAPE:
 				close_panel()
 			return   # typing feedback: keys are text, not game controls
+		if main.state == main.State.MENU and login_gate() != "":
+			return   # the login and sign-up pages: only buttons and the name box
 		if main.state == main.State.MENU:
 			match event.keycode:
 				KEY_H: ui_hidden = not ui_hidden
@@ -2796,6 +3097,11 @@ func _name_row(p: Rect2, y: float) -> void:
 				Settings.player_name = clean
 				main.net.my_name = clean
 				Settings.save())
+		var claim := func() -> void:   # signed in: the account keeps the name (checked by the database)
+			if Accounts.signed_in() and Settings.player_name != Accounts.inst.username:
+				Accounts.inst.claim_name(Settings.player_name)
+		_name_box.text_submitted.connect(func(_t: String) -> void: claim.call())
+		_name_box.focus_exited.connect(claim)
 		add_child(_name_box)
 	_name_box.visible = true
 	_name_box.position = Vector2(p.position.x + p.size.x * 0.42, y)
@@ -3005,14 +3311,41 @@ func on_panel_button(id: String) -> void:
 			Settings.avatar = clampi(int(parts[1]), 0, Avatars.COUNT - 1)
 			Settings.save()
 			if Accounts.signed_in():
-				Accounts.inst.save_profile(Settings.player_name, Settings.avatar)
-			open_panel("settings")
+				Accounts.inst.save_avatar(Settings.avatar)
+			if login_gate() != "":
+				close_panel()   # back to the sign-up page
+			else:
+				open_panel("settings")
 		"acc":
 			if Accounts.inst != null:
 				if parts[1] == "out":
 					Accounts.inst.sign_out()
+					close_panel()   # back to the login page
 				else:
 					Accounts.inst.sign_in(parts[1])
+		"login":
+			match parts[1]:
+				"google", "apple":
+					if Accounts.inst != null:
+						Accounts.inst.sign_in(parts[1])
+				"cancel": Accounts.inst.cancel()
+				"retry": Accounts.inst.retry()
+				"terms": OS.shell_open("https://github.com/acar-murat/otuken/blob/godot/docs/TERMS.md")
+				"privacy": OS.shell_open("https://github.com/acar-murat/otuken/blob/godot/docs/PRIVACY.md")
+				"quit": get_tree().quit()
+		"signup":
+			match parts[1]:
+				"out":
+					Accounts.inst.sign_out()
+				"go":
+					if _signup_box == null or Accounts.inst.busy:
+						return
+					var n := _signup_box.text.strip_edges()
+					Accounts.inst.claim_name(n, func(ok: bool) -> void:
+						if ok:
+							main.net.my_name = n
+							_signup_box.release_focus()
+							_signup_box.visible = false)
 		"fb":
 			match parts[1]:
 				"kind": _fb_kind = parts[2]

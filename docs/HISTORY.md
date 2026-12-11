@@ -102,6 +102,34 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: login and sign-up pages; account buttons fixed
+
+![Login page](history/2026-12-11-login.png)
+![Sign-up page, phone layout](history/2026-12-11-signup-phone.png)
+
+- **Sign-in is required to play (#43):** `Screen.login_gate()` puts a page in place of the home
+  screen: "login" while signed out or while the profile loads, "signup" after a first sign-in whose
+  profile has no username yet. Builds without `backend.cfg` play offline. Test runs (autotest,
+  `OTUKEN_SHOTS`, `OTUKEN_NET`) skip the gate; `OTUKEN_LOGIN=login|signup` forces a page.
+- **The pages:** the steppe scene with the hero moved to the right (`menu_hero_vx` 0.72), the
+  left darkened for the card, Orkhon-rune friezes that scroll along the top and bottom, and
+  rising embers. The card has Google's white button with the four-colour G, Apple shown as
+  coming soon, a spinner while signing in, Cancel while the browser is open, Try again when
+  offline with a kept session, and tappable Terms and Privacy links. Sign-up has the avatar (opens
+  the grid), a name box (3–20 letters, digits or _; suggested from the device name or the email)
+  and ENTER ÖTÜKEN. Language and quit (PC) sit top right.
+- **Why the account buttons did nothing:** `Main.on_button` only passed `set:`, `panel:` and
+  `fb:` ids on to `Screen.on_panel_button`, so `acc:google`, `acc:out` and `avatar:N` were
+  dropped. Now `acc:`, `avatar:`, `login:` and `signup:` go through too.
+- **Accounts:** `busy`, `profile_ready` and `new_player` flags; the account's name and avatar
+  overwrite the device's after sign-in; `claim_name` (messages for taken, invalid, once a week)
+  and `save_avatar` replace `save_profile`, which sent the device name with every avatar change
+  and failed when that name broke the database rule. A second press restarts the listener; the
+  callback reads `error`/`error_description`; a spare browser connection without a callback is
+  ignored. `OTUKEN_SIGNIN=google` plus `OTUKEN_NO_BROWSER=1` starts a sign-in and prints the link.
+- Checked: the listener answered an error callback and closed; the game's own authorize link
+  redirects to Google with our client ID; both pages at 1280×720 and the phone layout.
+
 ### 2026-12-11: PC opens full screen
 
 - `Settings.window_mode` now defaults to 1 (borderless full screen). It is saved under a new key,

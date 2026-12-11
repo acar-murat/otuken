@@ -4,6 +4,9 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 
 ## Unreleased
 
+- You sign in to play: a new login page over the night steppe, with Google (Apple coming soon), runes drifting along the edges and embers rising. Your first sign-in makes your account; a sign-up page then asks for the name other riders see and your avatar.
+- Fixed: the Google, Apple and Sign out buttons, and picking an avatar, did nothing when pressed.
+- Picking an avatar no longer fails with "name taken" when your device name is not a valid account name.
 - On PC the game opens full screen by default; a window can still be chosen in Settings → Video.
 - Sign in with Google is switched on.
 - The game is connected to its Supabase project: feedback goes straight to the team.
