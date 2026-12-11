@@ -102,6 +102,23 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: PLAY and the main buttons become carved Orkhon stone
+
+- **Owner request:** "for play button instead of yellow use rock kinda structure based on orkhun inscriptions
+  and use similar places".
+- New `_stone()` in `screen.gd`, used for PLAY and for every primary `button()` / `_sbutton()` (SEÇ,
+  BOTLARA KARŞI, KAPAT, send, and the rest). It draws:
+  - a chipped granite polygon, with chips fixed per button so they don't flicker;
+  - a grey gradient with speckles;
+  - a chiselled edge: light on top and left, shadow on bottom and right;
+  - on buttons at least 52 px tall, carved bands of Old Turkic runes;
+  - the label cut into the face (dark, with a light lip under it).
+- Hover and the PLAY "breath" are a turquoise glow round the stone, in place of the gold pulse and shine.
+- On PLAY, the mode line and the ENTER hint are light grey, and only the top rune band is drawn, so the
+  mode line has room.
+
+![Stone buttons](history/stone_buttons.png)
+
 ### 2026-12-11: new fonts from the owner's typography guide (#42)
 
 - The fonts in `screen.gd` are now:

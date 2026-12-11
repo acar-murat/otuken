@@ -4,6 +4,7 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 
 ## Unreleased
 
+- PLAY and the other main buttons are carved stone like the Orkhon steles, with runes along the edge, in place of flat gold.
 - New fonts: carved Cinzel capitals for titles and hero names, angular Rajdhani for buttons and tabs, Inter with even-width numbers for text and stats.
 - Bigger PLAY label that nearly fills the button.
 - Feedback now reaches us: it goes to the online backend, or, until that is switched on, opens a filled-in GitHub issue in your browser.
