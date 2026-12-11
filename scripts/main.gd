@@ -68,6 +68,7 @@ var _picked_once := false
 var _vnote_once := false
 var _tut_once := false
 var _pick_once := false
+var _showcase_h := 1.8      ## the home-screen hero's height (m), for framing
 var lines: VoiceLines
 var tutorial: Tutorial          ## the practice round, while it runs (#37)
 var _tk_step := -1
@@ -1151,10 +1152,11 @@ func _place_menu_camera(snap: bool, dt := 0.016) -> void:
 		camera.look_at(Vector3(b[0], b[1], b[2]), Vector3.UP)
 		screen.visible = false
 		return
-	var dist := menu_hero_dist
+	var k := clampf(_showcase_h / 1.8, 0.8, 2.2)   # giants need the camera further back and higher
+	var dist := menu_hero_dist * k
 	var tan_h := tan(deg_to_rad(camera.fov) * 0.5) * get_viewport().get_visible_rect().size.aspect()
 	var shift := (2.0 * menu_hero_vx - 1.0) * tan_h * dist
-	var focus := (_showcase.global_position if _showcase != null else _showcase_pos()) + Vector3(-shift, 1.25, 0)
+	var focus := (_showcase.global_position if _showcase != null else _showcase_pos()) + Vector3(-shift, 1.25 * minf(k, 1.6), 0)
 	var want := focus + Vector3(0, 1.4 * clampf(dist / 6.6, 0.4, 1.3), dist)   # closer views come down to the hero's level
 	camera.global_position = want if snap else camera.global_position.lerp(want, 1.0 - exp(-dt * 5.0))
 	camera.look_at(camera.global_position + (focus - want), Vector3.UP)
@@ -1177,6 +1179,7 @@ func _set_showcase(h: Dictionary) -> void:
 		_showcase_model.queue_free()
 	_showcase_model = Unit.build_model(h, h.side, GameData.kit_of(h).radius / GameData.M, _showcase)
 	_showcase_model.position.y = 0.073
+	_showcase_h = _model_height(_showcase_model)
 	if _showcase_model.has_meta("anim"):   # units advance their own trees; the showcase plays by itself
 		(_showcase_model.get_meta("anim") as AnimationTree).callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
 	# a living idle from their story on top of the idle clip, and their ambient effect
@@ -1194,6 +1197,18 @@ func _set_showcase(h: Dictionary) -> void:
 		_showcase_model.add_child(amb)
 	if not first:
 		_showcase_intro(h)
+
+
+## How tall a built hero model stands, in metres (from its meshes), so the menu camera can frame it.
+func _model_height(root: Node3D) -> float:
+	var top := 0.0
+	for mi in root.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		if m.mesh == null or not m.is_visible_in_tree():
+			continue
+		var box := m.get_global_transform() * m.get_aabb()
+		top = maxf(top, box.end.y - root.global_position.y)
+	return top if top > 0.5 else 1.8
 
 
 ## A hero was picked (#30): they turn in to face you and rise onto the dais in a flash of their colour,

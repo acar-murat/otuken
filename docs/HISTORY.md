@@ -112,6 +112,11 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
   - **Cause:** today's pick intro tweened the model's scale to 1. Hero models are scaled by `GameData.M`, so
     they shrank.
   - **Fix:** it now grows back to the model's own scale.
+- **Then:** at 3.4 m the giant Tepegöz's head was cut off.
+  - **Fix:** the menu camera now frames each hero by its measured height (`_model_height`, from the mesh
+    bounds). Distance and focus height scale with height ÷ 1.8 m (0.8-2.2×).
+
+![heroes page up close](history/heroes_closeup.png)
 
 ### 2026-12-11: no yellow ring around your own hero
 
