@@ -383,14 +383,15 @@ func on_button(id: String) -> void:
 		if chosen.side != side:
 			chosen = GameData.side(side)[0]
 		_set_showcase(chosen)
-	elif id == "hero_pick":   # in a match: the hero picker (over the pause screen)
-		if state == State.PLAYING and not match_node.over:
-			state = State.PAUSED
+	elif id == "hero_pick":   # in a match, in your base: the hero picker over the live game
+		if state == State.PLAYING and not match_node.over and can_change_now() and not match_node.demo:
+			screen.hero_pick = true
 			screen.reset_input()
 			release_mouse()
-		screen.hero_pick = state == State.PAUSED
 	elif id == "hero_back":
 		screen.hero_pick = false
+		if state == State.PLAYING:
+			capture_mouse()
 	elif id.begins_with("dead_hero:"):   # pick the hero to come back as
 		for h in GameData.HEROES:
 			if h.key == id.get_slice(":", 1) and match_node != null:
@@ -403,11 +404,9 @@ func on_button(id: String) -> void:
 					Log.i("match", "player changed to %s in the spawn area" % h.key)
 				else:
 					match_node.next_hero = h if h.key != p.hero.key else {}
-		if screen.hero_pick:   # picked from the in-match picker: back into the match
+		if screen.hero_pick:   # picked from the in-match picker: back to playing
 			screen.hero_pick = false
-			if state == State.PAUSED:
-				state = State.PLAYING
-				screen.reset_input()
+			if state == State.PLAYING:
 				capture_mouse()
 	elif id.begins_with("hero:"):
 		for h in GameData.HEROES:
@@ -641,6 +640,8 @@ func _process_main(dt: float) -> void:
 		if now - feed_items[i].born > 6.0:
 			feed_items.remove_at(i)
 	_apply_dusk(dt)
+	if screen != null and screen.hero_pick and (state != State.PLAYING or not can_change_now()):
+		screen.hero_pick = false   # left the base (or died, or the match ended): the picker closes
 	if _showcase_model != null and _showcase.visible:
 		# the hero sways gently on their own; a drag turns them, and they drift back after a while
 		_spin_idle += dt
@@ -1154,10 +1155,15 @@ func _auto_tick(dt: float) -> void:
 		if OS.get_environment("OTUKEN_PIT") != "":
 			match_node.player.place(Vector2(-6.0, 1.5))
 			_pit_t = match_node.time
-	# OTUKEN_HEROPICK=1 (tests): opens the in-match hero picker 6 s in, for screenshots
-	if OS.get_environment("OTUKEN_HEROPICK") != "" and state == State.PLAYING and match_node.time > 6.0 and not screen.hero_pick and not _picked_once:
+	# OTUKEN_HEROPICK=<hero> (tests): opens the hero picker in the base 1 s in (the match keeps
+	# running), then picks that hero 2 s later
+	if OS.get_environment("OTUKEN_HEROPICK") != "" and state == State.PLAYING and match_node.time > 1.0 and not _picked_once:
 		_picked_once = true
 		on_button("hero_pick")
+		Log.i("autotest", "hero picker open: %s, state %s" % [screen.hero_pick, State.keys()[state]])
+	if _picked_once and screen.hero_pick and match_node.time > 3.0:
+		on_button("dead_hero:" + OS.get_environment("OTUKEN_HEROPICK"))
+		Log.i("autotest", "picked in the base: now %s, match time %.1f, state %s" % [match_node.player.hero.key, match_node.time, State.keys()[state]])
 	# OTUKEN_CAST=1 (tests): the player casts alt, skill, skill2 and ult in turn every 2 s, ignoring
 	# cooldowns, so screenshots catch every effect from the player's own view
 	if OS.get_environment("OTUKEN_CAST") != "" and state == State.PLAYING and match_node.player.alive and match_node.time > 3.0:

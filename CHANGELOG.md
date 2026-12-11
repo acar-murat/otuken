@@ -5,7 +5,7 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 ## Unreleased
 
 - No more coloured circles under the heroes' feet.
-- Change hero any time in a match: the hero button next to pause (H on PC) or CHANGE HERO in the pause menu. In your spawn area the change is instant, elsewhere you come back as the new hero at your next respawn.
+- Change hero in your base without pausing: the hero button (top left, H on PC) appears while you are in your spawn area and swaps your hero at once; the match keeps running. After a death you can still pick who you come back as.
 - Pick your hero right on the play page before starting.
 - Skill effects are calmer: they fade when right in front of the camera and glow less white, so your own skills no longer wash out the screen.
 - Changing hero and reading their story moved to the HEROES page (top bar): pick a hero, then press STORY next to SELECT. The home screen keeps only the hero and PLAY.

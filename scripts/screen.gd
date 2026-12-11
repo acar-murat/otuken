@@ -397,7 +397,10 @@ func _draw_all() -> void:
 	match main.state:
 		main.State.MENU: _draw_menu()
 		main.State.LOADING: _draw_loading()
-		main.State.PLAYING: _draw_hud()
+		main.State.PLAYING:
+			_draw_hud()
+			if hero_pick:
+				_draw_hero_pick()   # over the live game: the match goes on while you choose
 		main.State.PAUSED:
 			_draw_hud()
 			_draw_pause()
@@ -984,15 +987,15 @@ func _draw_hud() -> void:
 			sy += 20.0
 
 	_mark("Hero button")
-	if not main.match_node.demo:
+	if not main.match_node.demo and u.alive and main.can_change_now():   # only in your base
 		var hr := hero_rect()
 		draw_rect(hr, Color(0, 0, 0, 0.35) if not _hover(hr) else Color(1, 1, 1, 0.12))
 		frame(hr, Color(GOLD, 0.7))
 		token(u.hero.key, hr.get_center(), 19, u.hero.color, 1.5)
 		if not touch_mode:
 			text(Rect2(hr.position + Vector2(36, 34), Vector2(14, 14)), "H", 11, GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
-		if u.alive and not main.match_node.next_hero.is_empty():
-			stext(Rect2(hr.end.x + 8, hr.position.y + 18, 260, 16), Loc.t("next_hero") % String(main.match_node.next_hero.name), 12, GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
+		if not hero_pick:
+			stext(Rect2(hr.end.x + 8, hr.position.y + 18, 260, 16), Loc.t("change_hero"), 12, GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
 
 	_mark("Player panel")
 	if touch_mode:
@@ -1481,17 +1484,12 @@ func _alive_counter(m: Match, u: Unit, top_right: Vector2) -> void:
 
 func _draw_pause() -> void:
 	draw_rect(Rect2(0, 0, vw, vh), Color(0.030, 0.065, 0.070, 0.8))
-	if hero_pick:
-		_draw_hero_pick()
-		return
-	var p := Rect2((vw - 420.0) / 2.0, (vh - 424.0) / 2.0, 420, 424)
+	var p := Rect2((vw - 420.0) / 2.0, (vh - 362.0) / 2.0, 420, 362)
 	draw_rect(p, FELT)
 	frame(p, LINE)
 	text(Rect2(p.position + Vector2(24, 18), Vector2(p.size.x - 48, 60)), Loc.t("paused"), 40, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
 	var y := p.position.y + 96.0
 	button(Rect2(p.position.x + 24, y, p.size.x - 48, 52), Loc.t("resume"), "resume", true, 20)
-	y += 62.0
-	button(Rect2(p.position.x + 24, y, p.size.x - 48, 52), Loc.t("change_hero"), "hero_pick", false, 18)
 	y += 62.0
 	var hb := (p.size.x - 56.0) / 2.0
 	button(Rect2(p.position.x + 24, y, hb, 52), Loc.t("settings"), "panel:settings", false, 17)
@@ -1500,14 +1498,15 @@ func _draw_pause() -> void:
 	button(Rect2(p.position.x + 24, y, p.size.x - 48, 52), Loc.t("leave"), "quit", false, 18)
 
 
-## The in-match hero picker: your side's heroes as big cards. In the spawn area the change is
-## instant; elsewhere it waits for the next respawn (the card says which).
+## The hero picker in a match, as in Overwatch's spawn room: it opens only in your base, over the
+## live game (no pause), and the change is instant. It closes by itself when you leave the base.
 func _draw_hero_pick() -> void:
 	var m: Match = main.match_node
 	var u := m.player
-	text(Rect2(0, vh * 0.12, vw, 44), Loc.t("change_hero"), 34, BONE, HORIZONTAL_ALIGNMENT_CENTER, true)
-	var note := Loc.t("pick_online") if main.net.active() else (Loc.t("pick_dead") if not u.alive else (Loc.t("pick_now") if main.can_change_now() else Loc.t("pick_next")))
-	text(Rect2(0, vh * 0.12 + 48, vw, 20), note, 14, GOLD, HORIZONTAL_ALIGNMENT_CENTER)
+	draw_rect(Rect2(0, vh * 0.1, vw, vh * 0.62), Color(0.030, 0.065, 0.070, 0.6))
+	stext(Rect2(0, vh * 0.12, vw, 44), Loc.t("change_hero"), 34, BONE, HORIZONTAL_ALIGNMENT_CENTER, true)
+	var note := Loc.t("pick_online") if main.net.active() else Loc.t("pick_now")
+	stext(Rect2(0, vh * 0.12 + 48, vw, 20), note, 14, GOLD, HORIZONTAL_ALIGNMENT_CENTER)
 	if not main.net.active():
 		var heroes := GameData.side(main.side)
 		var cw := minf(180.0, (vw - 80.0 - (heroes.size() - 1) * 14.0) / heroes.size())
@@ -1525,7 +1524,7 @@ func _draw_hero_pick() -> void:
 			text(Rect2(r.position + Vector2(0, ch * 0.72), Vector2(cw, 24)), Loc.upper(String(h.name)), int(clampf(cw * 0.1, 12, 18)), BONE, HORIZONTAL_ALIGNMENT_CENTER, true)
 			text(Rect2(r.position + Vector2(0, ch * 0.72 + 24), Vector2(cw, 16)), Loc.upper(GameData.txt(GameData.kit_of(h), "role")), 11, GOLD, HORIZONTAL_ALIGNMENT_CENTER, true)
 			hit(r, "dead_hero:" + String(h.key))
-	button(Rect2((vw - 200.0) / 2.0, vh - safe.position.y - 90.0, 200, 50), Loc.t("back_pause"), "hero_back", false, 17)
+	button(Rect2((vw - 200.0) / 2.0, vh * 0.12 + 90.0 + minf(180.0, (vw - 80.0) / 4.0) * 1.25 + 18.0, 200, 46), Loc.t("back_pause"), "hero_back", false, 17)
 
 
 ## The hero button in a match, next to pause (and the mic): your hero's portrait; opens the picker.
@@ -1606,7 +1605,7 @@ func _in_game() -> bool:
 func _game_region(p: Vector2) -> String:
 	if pause_rect().has_point(p):
 		return "pause"
-	if hero_rect().has_point(p):
+	if hero_rect().has_point(p) and main.can_change_now() and not main.match_node.demo:
 		return "hero"
 	if _mic_shown() and mic_rect().has_point(p):
 		return "mic"
@@ -1667,11 +1666,11 @@ func _input(event: InputEvent) -> void:
 		mouse_down = event.pressed
 		if panel == "layout" and _layout_touch(-2, event.position, event.pressed):
 			return
-		if _in_game():
+		if _in_game() and not hero_pick:
 			if event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 				if pause_rect().has_point(event.position):
 					main.on_button("pause")
-				elif hero_rect().has_point(event.position):
+				elif hero_rect().has_point(event.position) and main.can_change_now():
 					main.on_button("hero_pick")
 				else:
 					main.capture_mouse()
@@ -1712,7 +1711,7 @@ func _input(event: InputEvent) -> void:
 func _on_touch(index: int, p: Vector2, pressed: bool) -> void:
 	if panel == "layout" and _layout_touch(index, p, pressed):
 		return
-	if not _in_game():
+	if not _in_game() or hero_pick:
 		if pressed:
 			_button_touch[index] = _hit_id(p)
 			_pressed_id = _button_touch[index]

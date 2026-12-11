@@ -102,6 +102,19 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: change hero in your base, without pausing
+
+- **Owner feedback:** "I don't want to pause the game to change hero, I want to change at base."
+- **Now (as in Overwatch's spawn room):** the hero button (top left, `H` on PC) shows only while you are
+  alive in your base (`main.can_change_now()`: within 10 m of your spawn point). It opens
+  `_draw_hero_pick()` over the live game, state stays PLAYING, and a pick swaps the hero at once. The
+  picker closes itself when you leave the base, die or the match ends. CHANGE HERO is gone from the
+  pause menu; the death screen keeps its picker for your next respawn. While the picker is open,
+  taps and clicks go to its buttons (`screen._on_touch` / mouse branch check `hero_pick`).
+- **Test:** `OTUKEN_HEROPICK=<hero>` opens the picker 1 s into the match and picks that hero 2 s later;
+  the log shows the state stays PLAYING and the hero changes in the spawn area. (The screenshots of
+  that run came out black: the PC screen had locked; the log is the evidence.)
+
 ### 2026-12-11: easy hero choice before and during a match; skill effects toned down
 
 ![Hero picker in a match, play page with the hero row, phone HUD with the hero button](history/hero_pick.png)
