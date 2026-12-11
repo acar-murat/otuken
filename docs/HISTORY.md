@@ -102,6 +102,24 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: living home-screen heroes and the Kurgan Dais (#30, phase 1)
+
+![Kurgan Dais](history/kurgan_dais_umay.png) ![Moves: Asena howl, Mergen draw, Erlik raise](history/showcase_moves.png)
+
+- **Research:** maister `reports/Hero idle poses and Turkic pedestal.md` (summarised in issue #30).
+- **`scripts/showcase_pose.gd` (`ShowcasePose`, a `SkeletonModifier3D` under the hero's Skeleton3D):** runs after the idle clip and turns bones about the model's axes (Y up, facing +Z). `_turn()` converts a model-space rotation into the bone's local pose, `parent_global⁻¹ · R · global`, so it works on every hero's skeleton without knowing the bone axes.
+  - Per hero, `STYLE` gives the breath period and size, how far the hero glances, and a bag of moves. Each move is played once before any repeats, every 6-12 s, with a smoothstep sine envelope.
+  - Moves: look, sniff, howl, chest, flourish, draw, scan, bless, nod, loom, lean, flicker, shrug, beckon, raise.
+  - Signs were checked on screenshots: +X bows forward, +Y turns to the hero's left, −X on an upper arm raises it forward.
+  - The `move` signal tells main to flicker Albastı (the model is hidden 3 times with a Tween).
+- **`scripts/showcase.gd` (`Showcase`):**
+  - `build_dais()`: two octagonal CylinderMesh steps (`radial_segments = 8`, triplanar rock texture), an ochre border and a felt-red top.
+  - 8 flat Label3Ds on the border in Noto Sans Old Turkic (`assets/fonts`, OFL) read "𐱅𐰭𐰼𐰃 ⁚ 𐰇𐱅𐰜𐰤" (Tengri ⁚ Ötüken). Each label's basis is x = (−n)×up, y = −n, z = up, so the letters stand upright for someone outside the stand. The runes first sat on the vertical sides, where the camera only sees a sliver, so they moved to the top.
+  - 7 balbal boxes stand in an arc behind (seed 552).
+  - `ambience(key)` adds CPUParticles3D: Erlik smoke, Umay gold, Albastı embers, Asena snow, Tepegöz dust, Şulmus violet.
+- **main.gd:** `_set_showcase` hides the team disc under the feet (the stand has its own felt) and adds the pose and the ambience. `OTUKEN_SHOWCASE=<hero>` puts that hero on the home screen, and `OTUKEN_FIDGET=<move>` repeats one move.
+- **Not yet (later phases of #30):** real animation clips per hero (Quaternius UAL CC0 retargeted), myth moments with sound, the intro when a hero is picked, the turtle head and the ibex tamga (its exact shape still needs checking).
+
 ### 2026-12-11: usernames (#25)
 
 - **Data:** `GameData.BOT_NAMES` (41 old Turkic names) and `bot_name(i, seed)`, which steps by 7 so names don't repeat in a match. `GameData.clean_name()` keeps letters (Turkish included), digits, space, `_` and `-`, needs 3-16 characters and rejects a short list of rude words. It is used by the Settings name box.

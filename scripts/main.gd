@@ -140,6 +140,9 @@ func _ready() -> void:
 	screen.main = self
 	layer.add_child(screen)
 	chosen = GameData.HEROES[0]
+	for h in GameData.HEROES:   # tests and screenshots: OTUKEN_SHOWCASE=<hero> stands that hero on the home screen
+		if h.key == OS.get_environment("OTUKEN_SHOWCASE"):
+			chosen = h
 	_build_showcase()
 	_set_showcase(chosen)
 	var vt := Engine.get_version_info()
@@ -961,10 +964,7 @@ func _build_showcase() -> void:
 	_showcase.name = "Showcase"
 	add_child(_showcase)
 	_showcase.global_position = _showcase_pos()
-	Props.cylinder(_showcase, Vector3(0, -0.1, 0), 1.4, 0.3, Color(0.36, 0.34, 0.31))
-	Props.cylinder(_showcase, Vector3(0, -0.35, 0), 1.75, 0.3, Color(0.22, 0.21, 0.2))
-	Props.cylinder(_showcase, Vector3(0, 0.06, 0), 1.42, 0.02, Color(0.91, 0.71, 0.29), Vector3.ZERO, false)
-	Props.cylinder(_showcase, Vector3(0, 0.07, 0), 1.3, 0.02, Color(0.36, 0.34, 0.31), Vector3.ZERO, false)
+	Showcase.build_dais(_showcase)
 
 
 func _set_showcase(h: Dictionary) -> void:
@@ -974,9 +974,35 @@ func _set_showcase(h: Dictionary) -> void:
 	if _showcase_model != null:
 		_showcase_model.queue_free()
 	_showcase_model = Unit.build_model(h, h.side, GameData.kit_of(h).radius / GameData.M, _showcase)
-	_showcase_model.position.y = 0.06
+	_showcase_model.position.y = 0.073
 	if _showcase_model.has_meta("anim"):   # units advance their own trees; the showcase plays by itself
 		(_showcase_model.get_meta("anim") as AnimationTree).callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
+	for mi: MeshInstance3D in _showcase_model.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh is CylinderMesh and absf(mi.position.y - 0.012) < 0.001:
+			mi.visible = false   # the team disc under the feet: the stand has its own felt
+	# a living idle from their story on top of the idle clip, and their ambient effect
+	var sks := _showcase_model.find_children("*", "Skeleton3D", true, false)
+	if not sks.is_empty():
+		var pose := ShowcasePose.new()
+		pose.hero = h.key
+		pose.move.connect(_on_showcase_move)
+		(sks[0] as Skeleton3D).add_child(pose)
+	var amb := Showcase.ambience(h.key)
+	if amb != null:
+		_showcase_model.add_child(amb)
+
+
+## A showcase move started: Albastı flickers out of sight for a moment, as if changing shape.
+func _on_showcase_move(name: String) -> void:
+	if name != "flicker" or _showcase_model == null:
+		return
+	var tw := create_tween()
+	var m := _showcase_model
+	for i in 3:
+		tw.tween_callback(func() -> void: if is_instance_valid(m): m.visible = false)
+		tw.tween_interval(0.06)
+		tw.tween_callback(func() -> void: if is_instance_valid(m): m.visible = true)
+		tw.tween_interval(0.12 + i * 0.05)
 
 
 # ------------------------------------------------------------------------------ automated test
