@@ -1155,7 +1155,7 @@ func _place_menu_camera(snap: bool, dt := 0.016) -> void:
 	var tan_h := tan(deg_to_rad(camera.fov) * 0.5) * get_viewport().get_visible_rect().size.aspect()
 	var shift := (2.0 * menu_hero_vx - 1.0) * tan_h * dist
 	var focus := (_showcase.global_position if _showcase != null else _showcase_pos()) + Vector3(-shift, 1.25, 0)
-	var want := focus + Vector3(0, 1.4, dist)
+	var want := focus + Vector3(0, 1.4 * clampf(dist / 6.6, 0.4, 1.3), dist)   # closer views come down to the hero's level
 	camera.global_position = want if snap else camera.global_position.lerp(want, 1.0 - exp(-dt * 5.0))
 	camera.look_at(camera.global_position + (focus - want), Vector3.UP)
 
@@ -1202,10 +1202,11 @@ func _showcase_intro(h: Dictionary) -> void:
 	var m := _showcase_model
 	_spin = -PI * 0.55   # facing away; the drift back turns them toward the camera
 	_spin_idle = 5.0
-	m.scale = Vector3.ONE * 0.9
+	var size := m.scale   # each hero's model has its own size: grow back to it, not to 1
+	m.scale = size * 0.9
 	m.position.y = -0.35
 	var tw := create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(m, "scale", Vector3.ONE, 0.6)
+	tw.tween_property(m, "scale", size, 0.6)
 	tw.tween_property(m, "position:y", 0.073, 0.6)
 	var flash := OmniLight3D.new()
 	flash.light_color = Color(h.color).lerp(Color.WHITE, 0.3)

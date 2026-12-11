@@ -4,6 +4,7 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 
 ## Unreleased
 
+- The HEROES page shows the hero up close, and a hero no longer shrinks after switching.
 - No more yellow ring around your own hero; rings now only show spawn protection and stuns.
 - Picking a hero plays a short intro: they rise onto the dais and turn to you in a flash of their colour, the fires flare, and they greet you with their signature move.
 - A STATISTICS page: your career numbers, each hero's record and each mode's, saved on your device after every match.

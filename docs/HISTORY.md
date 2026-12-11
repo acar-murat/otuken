@@ -102,6 +102,17 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: heroes page framing; hero no longer shrinks after a switch
+
+- **Owner report: "character so small in the HEROES tab".**
+  - **Cause:** the camera stood 8.5 m back.
+  - **Fix:** it now stands at 3.4 m. The camera's height also scales with distance (`1.4 × dist / 6.6`), so
+    close views look at the hero instead of down at the dais.
+- **Owner report: "after changing to another hero, hero gets small".**
+  - **Cause:** today's pick intro tweened the model's scale to 1. Hero models are scaled by `GameData.M`, so
+    they shrank.
+  - **Fix:** it now grows back to the model's own scale.
+
 ### 2026-12-11: no yellow ring around your own hero
 
 - Owner request: remove the yellow circle around the hero if it isn't useful.

@@ -826,7 +826,7 @@ func _draw_heroes_page() -> void:
 	_sbutton(Rect2(x, py + ph - 20.0 - 56.0, sw, 56), Loc.t("story"), "panel:story", false, 18)
 	_sbutton(Rect2(x + sw + 10.0, py + ph - 20.0 - 56.0, w - sw - 10.0, 56), Loc.t("select_hero"), "tab:home", true, 22)
 	main.menu_hero_vx = ((L + lw + 28.0) + px) * 0.5 / vw
-	main.menu_hero_dist = 8.5
+	main.menu_hero_dist = 3.4   # close: the hero fills the gap between the list and the details
 
 
 func _ability(x: float, y: float, w: float, label: String, ability_name: String, desc: String, tex: Texture2D = null) -> float:
