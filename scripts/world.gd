@@ -411,6 +411,9 @@ func _build_tree() -> void:
 	t.add_child(col)
 	scenery.add_kut_tree(t)
 	point_light = OmniLight3D.new()
+	point_light.distance_fade_enabled = true   # far lights are not drawn (each one costs a pass in Compatibility)
+	point_light.distance_fade_begin = 40.0
+	point_light.distance_fade_length = 8.0
 	point_light.position = Vector3(0, 3.4, 0)
 	point_light.omni_range = 8.0
 	point_light.light_energy = 1.4
@@ -486,6 +489,9 @@ func _forge(p: Vector3) -> void:
 	fm.emission = Color(1.0, 0.5, 0.15)
 	fm.emission_energy_multiplier = 3.0
 	var l := OmniLight3D.new()
+	l.distance_fade_enabled = true   # far lights are not drawn (each one costs a pass in Compatibility)
+	l.distance_fade_begin = 40.0
+	l.distance_fade_length = 8.0
 	l.position = Vector3(-0.3, 1.4, 0)
 	l.light_color = Color(1.0, 0.55, 0.2)
 	l.light_energy = 1.6
@@ -519,6 +525,9 @@ func _iron_mountain() -> void:
 	gm.emission = Color(1.0, 0.42, 0.12)
 	gm.emission_energy_multiplier = 2.0
 	var l := OmniLight3D.new()
+	l.distance_fade_enabled = true   # far lights are not drawn (each one costs a pass in Compatibility)
+	l.distance_fade_begin = 40.0
+	l.distance_fade_length = 8.0
 	l.position = Vector3(Steppe.HX + 5.0, 3.0, 0.0)
 	l.light_color = Color(1.0, 0.5, 0.2)
 	l.light_energy = 2.0

@@ -15,6 +15,9 @@ func _ready() -> void:
 	omni_range = 5.0
 	omni_attenuation = 1.4
 	shadow_enabled = false
+	distance_fade_enabled = true   # far fires are not drawn: each light is another pass in Compatibility
+	distance_fade_begin = 40.0
+	distance_fade_length = 8.0
 
 
 func _process(dt: float) -> void:

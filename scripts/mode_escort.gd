@@ -493,6 +493,9 @@ func _build_cart() -> Node3D:
 		fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		f.material_override = fm
 	var l := OmniLight3D.new()
+	l.distance_fade_enabled = true   # far lights are not drawn (each one costs a pass in Compatibility)
+	l.distance_fade_begin = 40.0
+	l.distance_fade_length = 8.0
 	l.position = Vector3(0.2, 2.2, 0)
 	l.light_color = Color(1.0, 0.55, 0.2)
 	l.light_energy = 1.6

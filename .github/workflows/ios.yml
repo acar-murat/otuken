@@ -10,6 +10,10 @@ name: iOS build
 
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: "macOS runner (macos-15-intel when Apple-silicon runners are out of capacity)"
+        default: macos-15
   push:
     tags: ["v*"]
 
@@ -22,7 +26,7 @@ permissions:
 
 jobs:
   ios:
-    runs-on: macos-15   # has Xcode 26 too; macos-26 runners are often out of capacity
+    runs-on: ${{ inputs.runner || 'macos-15' }}   # has Xcode 26 too; macos-26 runners are often out of capacity
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4

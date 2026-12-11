@@ -248,6 +248,9 @@ func _build_tug(t: int) -> Node3D:
 		Props.cylinder(n, Vector3(cos(a) * 0.1, 2.75, sin(a) * 0.1), 0.045, 0.75, Color(0.92, 0.9, 0.86) if i % 2 == 0 else Color(0.12, 0.1, 0.09), Vector3(sin(a) * 8.0, 0, -cos(a) * 8.0), false)
 	Props.box(n, Vector3(0.42, 2.25, 0), Vector3(0.78, 0.55, 0.03), tc)
 	var l := OmniLight3D.new()
+	l.distance_fade_enabled = true   # far lights are not drawn (each one costs a pass in Compatibility)
+	l.distance_fade_begin = 40.0
+	l.distance_fade_length = 8.0
 	l.position = Vector3(0, 2.6, 0)
 	l.light_color = tc
 	l.light_energy = 1.2
