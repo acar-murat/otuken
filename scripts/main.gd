@@ -144,6 +144,9 @@ func _ready() -> void:
 	voice.name = "Voice"
 	voice.net = net
 	add_child(voice)
+	var accounts := Accounts.new()   # Google / Apple sign-in through Supabase, once backend.cfg exists
+	accounts.name = "Accounts"
+	add_child(accounts)
 	voice.place_of = _voice_place
 	net.voice_targets = _voice_targets
 	net.left.connect(func(reason: String) -> void:

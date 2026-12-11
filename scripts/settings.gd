@@ -78,55 +78,8 @@ static func touch_up() -> void:
 	quality = _match_preset()
 
 
-## The player's own face photo, if they chose one: a 256 px square kept only on this device
-## (user://face.png). It is never sent to other players; they see the hero token.
-const FACE_FILE := "user://face.png"
-static var _face: Texture2D
-static var _face_loaded := false
-
-
-static func face() -> Texture2D:
-	if not _face_loaded:
-		_face_loaded = true
-		var img := Image.new()
-		if FileAccess.file_exists(FACE_FILE) and img.load(FACE_FILE) == OK:
-			_face = ImageTexture.create_from_image(img)
-	return _face
-
-
-## Reads a picture (a file path, or a content:// address from the Android picker), crops the
-## middle square, shrinks it and keeps it. Returns false if the file is not a readable image.
-static func set_face_from(path: String) -> bool:
-	var bytes := FileAccess.get_file_as_bytes(path)
-	var img := Image.new()
-	var ok := false
-	if bytes.size() > 12:   # tell the format from the first bytes (the address may have no extension)
-		if bytes[0] == 0x89 and bytes[1] == 0x50:
-			ok = img.load_png_from_buffer(bytes) == OK
-		elif bytes[0] == 0xFF and bytes[1] == 0xD8:
-			ok = img.load_jpg_from_buffer(bytes) == OK
-		elif bytes.slice(8, 12).get_string_from_ascii() == "WEBP":
-			ok = img.load_webp_from_buffer(bytes) == OK
-	if not ok:
-		return false
-	var side := mini(img.get_width(), img.get_height())
-	if side < 16:
-		return false
-	img = img.get_region(Rect2i((img.get_width() - side) / 2, (img.get_height() - side) / 2, side, side))
-	img.convert(Image.FORMAT_RGB8)
-	img.resize(256, 256, Image.INTERPOLATE_LANCZOS)
-	if img.save_png(FACE_FILE) != OK:
-		return false
-	_face = ImageTexture.create_from_image(img)
-	_face_loaded = true
-	return true
-
-
-static func clear_face() -> void:
-	if FileAccess.file_exists(FACE_FILE):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(FACE_FILE))
-	_face = null
-	_face_loaded = true
+## The player's picture: one of the built-in avatars (Avatars.COUNT), never a photo.
+static var avatar := 0
 
 
 static func load_all() -> void:
@@ -171,6 +124,9 @@ static func load_all() -> void:
 	damage_numbers = cfg.get_value("game", "damage_numbers", damage_numbers)
 	map = cfg.get_value("game", "map", map)
 	player_name = cfg.get_value("game", "player_name", player_name)
+	avatar = clampi(int(cfg.get_value("game", "avatar", avatar)), 0, Avatars.COUNT - 1)
+	if FileAccess.file_exists("user://face.png"):   # photos are gone (#49): remove the old one
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://face.png"))
 	last_hero = cfg.get_value("game", "last_hero", last_hero)
 	vibration = cfg.get_value("game", "vibration", vibration)
 	if OS.get_environment("OTUKEN_PID") != "":
@@ -220,6 +176,7 @@ static func save() -> void:
 	cfg.set_value("game", "damage_numbers", damage_numbers)
 	cfg.set_value("game", "map", map)
 	cfg.set_value("game", "player_name", player_name)
+	cfg.set_value("game", "avatar", avatar)
 	cfg.set_value("game", "last_hero", last_hero)
 	cfg.set_value("game", "vibration", vibration)
 	cfg.set_value("game", "player_id", player_id)

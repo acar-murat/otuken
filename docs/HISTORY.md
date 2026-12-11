@@ -102,6 +102,50 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: PLAY label, feedback that arrives, 48 avatars, account tab with Supabase sign-in (#43–#47, #49)
+
+- **#46 PLAY label.**
+  - The button is 78 px tall (was 62).
+  - The label is sized at 62% of the button's height, shrunk only if it would overflow the width.
+  - The mode and map line sits in the bottom quarter.
+- **#47 "feedback section not working".**
+  - **Problem:** `FEEDBACK_URL` was empty, so feedback was only ever saved in `user://feedback/` on the
+    player's own device. Nobody received it.
+  - **Fix:** feedback is still saved locally, then:
+    - with a backend configured, it is POSTed to the Supabase `feedback` table;
+    - otherwise, a filled-in GitHub issue opens in the browser (title, text, rating, version, device).
+- **#49 avatars.**
+  - The photo picker, `Settings.face*` and `user://face.png` are removed; an old photo is deleted on load.
+  - `scripts/avatars.gd` draws 48 avatars:
+    - the 8 hero portraits;
+    - 40 emblems, each one Old Turkic letter (Noto Sans Old Turkic) on one of 8 palettes, with a notched
+      ring whose count changes per row.
+  - Chosen in an 8×6 grid (`panel:avatar`), and saved as `game/avatar`.
+- **#43 / #44 / #45 accounts, on Supabase (owner's choice).**
+  - `scripts/backend.gd` reads `res://backend.cfg` (project URL and anon key). Without that file the
+    game stays offline.
+  - `scripts/accounts.gd` signs in with Google or Apple through Supabase OAuth with PKCE:
+    - the browser opens the authorize page, and the redirect lands on a loopback listener at
+      `127.0.0.1:53682/cb`;
+    - the code is exchanged for a session, and the refresh token is kept in `user://account.cfg`;
+    - the profile (username, avatar, role) is loaded from and saved to `profiles`.
+  - `backend/supabase/schema.sql` holds the tables and rules:
+    - `profiles` with a `user_role` enum (player, developer, maintainer, admin);
+    - row-level security, plus a trigger that only lets admins change roles and allows one username
+      change a week;
+    - names of 3–20 letters (Turkish allowed), unique;
+    - the `feedback` table, readable by maintainers and admins only.
+  - Setup steps: `backend/supabase/README.md`.
+  - New ACCOUNT tab in Settings: name, avatar, Google / Apple buttons or e-mail, role and sign out.
+  - Still to do:
+    - the owner creates the Supabase project and the Google/Apple provider keys;
+    - a deep link (`otuken://auth`) for iOS, which suspends the app while the browser is open.
+- Test note: `OTUKEN_PANEL=settings:<tab>` no longer opens the settings panel (already the case before
+  this change). Use `OTUKEN_PANEL=settings OTUKEN_SET_TAB=<tab>`.
+
+![Avatars and the bigger PLAY label](history/avatars_play.png)
+![Account tab](history/account_tab.png)
+
 ### 2026-12-11: the gameplay video recorder is in the repo
 
 - `tools/video/record.sh` records gameplay takes (free-for-all, team deathmatch, Kut Tree, corral, camp)

@@ -4,6 +4,10 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 
 ## Unreleased
 
+- Bigger PLAY label that nearly fills the button.
+- Feedback now reaches us: it goes to the online backend, or, until that is switched on, opens a filled-in GitHub issue in your browser.
+- Photo upload is gone; pick one of 48 built-in avatars (8 hero portraits, 40 Orkhon rune emblems).
+- New ACCOUNT settings tab: name, avatar, and Google / Apple sign-in (switched on once the Supabase project is set up).
 - The HEROES page shows the hero from the front again, at eye level.
 - The menu scene fills the screen right up to the tabs (no empty band of sky), and the performance readout is one faint line at the top right, under Settings.
 - Menus run much faster on phones; the top-bar tabs are bigger on touch screens; Albastı no longer blinks on the home screen; the performance readout has its own box and no longer covers text.

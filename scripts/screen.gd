@@ -80,7 +80,6 @@ var _ip_box: LineEdit
 var _pass_box: LineEdit
 var lobby_tab := "rooms"             ## the room browser shows "rooms" or "friends"
 var _name_box: LineEdit
-var _face_msg := ""
 var _emblem: Texture2D
 
 
@@ -684,11 +683,11 @@ func _draw_home() -> void:
 	# the PLAY button, bottom right; it opens the play page (mode, rival, bots or players)
 	var cw := clampf(vw * 0.21, 230.0, 290.0) * (1.08 if touch_mode else 1.0)
 	var cx := safe.end.x - 32.0 - cw
-	var ph := 62.0 * ts
+	var ph := 78.0 * ts
 	var pr := Rect2(cx, B - ph, cw, ph)
 	_play_button(pr, Loc.t("play_big"), "tab:play", now)
 	var mp := Maps.get_map(main.chosen_map)
-	text(Rect2(pr.position + Vector2(0, ph * 0.62), Vector2(cw, 20)), "%s  ·  %s" % [Maps.txt(mp, "mode_name"), Maps.txt(mp, "name")], int(13 * ts), Color(INK, 0.75), HORIZONTAL_ALIGNMENT_CENTER, true)
+	text(Rect2(pr.position + Vector2(0, ph * 0.72), Vector2(cw, ph * 0.22)), "%s  ·  %s" % [Maps.txt(mp, "mode_name"), Maps.txt(mp, "name")], int(12 * ts), Color(INK, 0.75), HORIZONTAL_ALIGNMENT_CENTER, true)
 	if not touch_mode:
 		text(Rect2(pr.end.x - 70, pr.position.y + 6, 60, 14), Loc.t("play_hint"), 10, Color(INK, 0.55), HORIZONTAL_ALIGNMENT_RIGHT, true)
 
@@ -711,7 +710,12 @@ func _play_button(pr: Rect2, label: String, id: String, now: float) -> void:
 	var sx := pr.position.x + fmod(now * 260.0, pr.size.x + 400.0) - 200.0   # a shine sweeping across
 	if sx > pr.position.x + 16.0 and sx < pr.end.x - 40.0:
 		_slant(Rect2(sx, pr.position.y, 26, pr.size.y), Color(1, 1, 1, 0.18), 16.0)
-	text(Rect2(pr.position + Vector2(0, pr.size.y * 0.1), Vector2(pr.size.x, pr.size.y * 0.5)), label, int(pr.size.y * 0.38), INK, HORIZONTAL_ALIGNMENT_CENTER, true)
+	# the label nearly fills the top of the button: as tall as fits, but never wider than it
+	var fs := pr.size.y * 0.62
+	var lw := bold.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, int(fs)).x
+	if lw > pr.size.x - 48.0:
+		fs *= (pr.size.x - 48.0) / lw
+	text(Rect2(pr.position + Vector2(0, pr.size.y * 0.02), Vector2(pr.size.x, pr.size.y * 0.7)), label, int(fs), INK, HORIZONTAL_ALIGNMENT_CENTER, true)
 
 
 ## After PLAY: pick the game mode and how to play: against bots (with their strength) or
@@ -1437,15 +1441,16 @@ func icon(hero_key: String, slot: String) -> Texture2D:
 
 
 ## A hero's round portrait token (assets/tokens, rendered by tools/render_tokens.gd) with a ring.
-## A round hero token. me: this is the local player, so show their own face photo if they chose one.
+## me: this is the local player, so their chosen avatar is shown instead.
 func token(hero_key: String, c: Vector2, r: float, ring: Color, ring_w := 2.0, me := false) -> void:
+	if me:
+		Avatars.draw(self, Settings.avatar, c, r, ring, ring_w)
+		return
 	var k := "token_" + hero_key
 	if not _icons.has(k):
 		var path := "res://assets/tokens/%s.png" % hero_key
 		_icons[k] = load(path) if ResourceLoader.exists(path) else null
 	var tex: Texture2D = _icons[k]
-	if me and Settings.face() != null:
-		tex = Settings.face()
 	draw_circle(c, r + ring_w, ring)
 	draw_circle(c, r, Color(0.100, 0.143, 0.150))
 	if tex == null:
@@ -2055,9 +2060,8 @@ func read_player() -> Dictionary:
 
 # ------------------------------------------------------------------------------ panels: settings, feedback, story
 
-## Where feedback is sent (HTTP POST, JSON body). Empty: feedback is only saved on the device,
-## in user://feedback/. Set it to a form or webhook endpoint to collect it.
-const FEEDBACK_URL := ""
+## Feedback is always saved in user://feedback/, then sent to the Supabase feedback table, or,
+## with no backend configured, opened as a filled-in GitHub issue in the browser.
 
 
 func open_panel(which: String) -> void:
@@ -2102,6 +2106,7 @@ func _draw_panel() -> void:
 		"feedback": _draw_feedback()
 		"story": _draw_story()
 		"lobby": _draw_lobby()
+		"avatar": _draw_avatar_picker()
 	if panel != "feedback" and _fb_box != null:
 		_fb_box.visible = false
 	if _ip_box != null and (panel != "lobby" or main.net.active()):
@@ -2579,7 +2584,7 @@ func _draw_settings() -> void:
 	hit(p, "panel:none")
 	text(Rect2(p.position.x + 24, p.position.y + 14, p.size.x - 48, 40), Loc.t("settings"), 30, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
 	# tabs
-	var tabs := ["game", "video", "audio", "voice", "controls"]
+	var tabs := ["account", "game", "video", "audio", "voice", "controls"]
 	var tw := (p.size.x - 48.0 - 8.0 * (tabs.size() - 1)) / tabs.size()
 	for i in tabs.size():
 		button(Rect2(p.position.x + 24 + i * (tw + 8.0), p.position.y + 62, tw, 40), Loc.t("tab_" + tabs[i]), "set:tab:" + tabs[i], false, 14, _set_tab == tabs[i])
@@ -2589,16 +2594,32 @@ func _draw_settings() -> void:
 		_name_box.visible = false
 	var pc := not touch_mode
 	match _set_tab:
-		"game":
+		"account":   # who you are: name, avatar, and the Google / Apple sign-in (#43, #44, #45, #49)
 			_name_row(p, y)
 			y += step
-			text(Rect2(p.position.x + 24, y, p.size.x * 0.4, 40), Loc.t("set_face"), 15, BONE, HORIZONTAL_ALIGNMENT_LEFT, true, true)
+			text(Rect2(p.position.x + 24, y, p.size.x * 0.4, 40), Loc.t("set_avatar"), 15, BONE, HORIZONTAL_ALIGNMENT_LEFT, true, true)
 			var fx0 := p.position.x + p.size.x * 0.42
-			token(main.chosen.key, Vector2(fx0 + 20, y + 20), 18, GOLD, 2.0, true)
-			var bw := (p.end.x - 24.0 - (fx0 + 48.0) - 8.0) / 2.0
-			button(Rect2(fx0 + 48, y, bw, 40), Loc.t("face_pick"), "set:face:pick", false, 13)
-			button(Rect2(fx0 + 56 + bw, y, bw, 40), Loc.t("face_off"), "set:face:off", false, 13, false)
+			Avatars.draw(self, Settings.avatar, Vector2(fx0 + 20, y + 20), 18, GOLD, 2.0)
+			button(Rect2(fx0 + 48, y, p.end.x - 24.0 - (fx0 + 48.0), 40), Loc.t("avatar_pick"), "panel:avatar", false, 13)
+			hit(Rect2(fx0, y, 40, 40), "panel:avatar")
 			y += step
+			var acc := Accounts.inst
+			var lx := p.position.x + 24.0
+			var x1 := p.position.x + p.size.x * 0.42
+			var rw := p.end.x - 24.0 - x1
+			text(Rect2(lx, y, p.size.x * 0.4, 40), Loc.t("acc_title"), 15, BONE, HORIZONTAL_ALIGNMENT_LEFT, true, true)
+			if Accounts.signed_in():
+				text(Rect2(x1, y, rw - 130, 20), acc.email, 13, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+				text(Rect2(x1, y + 20, rw - 130, 18), Loc.t("acc_role") + ": " + Loc.t("role_" + acc.role), 12, GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
+				button(Rect2(p.end.x - 24 - 120, y, 120, 40), Loc.t("acc_out"), "acc:out", false, 13)
+			else:
+				var bw := (rw - 8.0) / 2.0
+				button(Rect2(x1, y, bw, 40), "Google", "acc:google", false, 14)
+				button(Rect2(x1 + bw + 8, y, bw, 40), "Apple", "acc:apple", false, 14)
+			y += step
+			var st := acc.status if acc != null and acc.status != "" else (Loc.t("acc_offline") if not Backend.configured() else ("" if Accounts.signed_in() else Loc.t("acc_why")))
+			text_wrap(Rect2(lx, y, p.size.x - 48, 40), st, 12, ASH)
+		"game":
 			_choice_row(p, y, Loc.t("set_view"), [Loc.t("view_tps"), Loc.t("view_fps")], ["set:view:tps", "set:view:fps"], 0 if Settings.third_person else 1)
 			y += step
 			_choice_row(p, y, Loc.t("set_dmg"), [Loc.t("off"), Loc.t("on")], ["set:dmg:0", "set:dmg:1"], 1 if Settings.damage_numbers else 0)
@@ -2677,10 +2698,10 @@ func _draw_settings() -> void:
 				_choice_row(p, y, Loc.t("set_vib"), [Loc.t("off"), Loc.t("on")], ["set:vib:0", "set:vib:1"], 1 if Settings.vibration else 0)
 				y += step
 				button(Rect2(p.position.x + 24, y, p.size.x - 48, 40), Loc.t("lay_edit"), "panel:layout", false, 15)
-	var note := _face_msg if _face_msg != "" else (Loc.t("voice_no_mic") if main.voice.mic_failed else (Loc.t("face_note") if _set_tab == "game" else ""))
+	var note := Loc.t("voice_no_mic") if main.voice.mic_failed else ""
 	if note == "" and _set_tab == "voice" and main.voice.testing:
 		note = Loc.t("echo_note")
-	text(Rect2(p.position.x + 24, p.end.y - 92, p.size.x - 48, 20), note, 12, ASH if note in [Loc.t("face_note"), Loc.t("echo_note")] else RED)
+	text(Rect2(p.position.x + 24, p.end.y - 92, p.size.x - 48, 20), note, 12, ASH if note == Loc.t("echo_note") else RED)
 	button(Rect2(p.position.x + 24, p.end.y - 64, p.size.x - 48, 48), Loc.t("close"), "panel:close", true, 18)
 
 
@@ -2756,6 +2777,26 @@ func _draw_feedback() -> void:
 	button(Rect2(x + bw + 12, p.end.y - 64, bw, 48), Loc.t("close"), "panel:close", false, 18)
 
 
+## The avatar grid (#49): every built-in avatar; a tap picks it and closes the grid.
+func _draw_avatar_picker() -> void:
+	var cols := 8
+	var rows := ceili(Avatars.COUNT / float(cols))
+	var cell := minf(84.0, (minf(vh, safe.size.y) - 170.0) / rows)
+	var p := _panel_rect(cols * cell + 48.0, rows * cell + 150.0)
+	draw_rect(p, FELT)
+	frame(p, LINE)
+	hit(p, "panel:none")
+	text(Rect2(p.position.x + 24, p.position.y + 14, p.size.x - 48, 40), Loc.t("set_avatar"), 28, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+	var x0 := p.position.x + 24.0
+	var y0 := p.position.y + 62.0
+	for i in Avatars.COUNT:
+		var c := Vector2(x0 + (i % cols + 0.5) * cell, y0 + (i / cols + 0.5) * cell)
+		var on := i == Settings.avatar
+		Avatars.draw(self, i, c, cell * 0.4, GOLD if on else Color(BONE, 0.25), 3.0 if on else 1.5)
+		hit(Rect2(c - Vector2(cell, cell) * 0.5, Vector2(cell, cell)), "avatar:%d" % i)
+	button(Rect2(p.end.x - 184, p.end.y - 64, 160, 48), Loc.t("close"), "panel:settings", false, 18)
+
+
 func _star(c: Vector2, r: float, col: Color) -> void:
 	var pts := PackedVector2Array()
 	for i in 10:
@@ -2812,7 +2853,7 @@ func on_panel_button(id: String) -> void:
 		"panel":
 			match parts[1]:
 				"close": close_panel()
-				"settings", "feedback", "story", "layout": open_panel(parts[1])
+				"settings", "feedback", "story", "layout", "avatar": open_panel(parts[1])
 		"set":
 			match parts[1]:
 				"view": Settings.third_person = parts[2] == "tps"
@@ -2901,36 +2942,25 @@ func on_panel_button(id: String) -> void:
 					Settings.vibration = parts[2] == "1"
 					Settings.buzz(40)
 				"lang": Loc.set_lang(parts[2])
-				"face":
-					_face_msg = ""
-					if parts[2] == "pick":
-						_pick_face()
-					else:
-						Settings.clear_face()
 			Settings.save()
 			main.apply_settings()
+		"avatar":
+			Settings.avatar = clampi(int(parts[1]), 0, Avatars.COUNT - 1)
+			Settings.save()
+			if Accounts.signed_in():
+				Accounts.inst.save_profile(Settings.player_name, Settings.avatar)
+			open_panel("settings")
+		"acc":
+			if Accounts.inst != null:
+				if parts[1] == "out":
+					Accounts.inst.sign_out()
+				else:
+					Accounts.inst.sign_in(parts[1])
 		"fb":
 			match parts[1]:
 				"kind": _fb_kind = parts[2]
 				"rate": _fb_rating = int(parts[2])
 				"send": _send_feedback()
-
-
-## Opens the system picture picker (the gallery on phones). Take a selfie with the camera app
-## first, then pick it here.
-func _pick_face() -> void:
-	var dlg := FileDialog.new()
-	dlg.use_native_dialog = true
-	dlg.file_mode = FileDialog.FILE_MODE_OPEN_FILE
-	dlg.access = FileDialog.ACCESS_FILESYSTEM
-	dlg.filters = PackedStringArray(["*.jpg, *.jpeg, *.png, *.webp ; " + Loc.t("face_images")])
-	dlg.title = Loc.t("face_pick")
-	dlg.file_selected.connect(func(path: String) -> void:
-		_face_msg = "" if Settings.set_face_from(path) else Loc.t("face_bad")
-		dlg.queue_free())
-	dlg.canceled.connect(dlg.queue_free)
-	add_child(dlg)
-	dlg.popup_centered_ratio(0.8)
 
 
 func _send_feedback() -> void:
@@ -2954,15 +2984,18 @@ func _send_feedback() -> void:
 	if f != null:
 		f.store_string(JSON.stringify(data, "\t"))
 		f.close()
-	if FEEDBACK_URL != "":
+	if Backend.configured():   # the feedback table on Supabase
 		var req := HTTPRequest.new()
 		add_child(req)
 		req.request_completed.connect(func(_r: int, code: int, _h: PackedStringArray, _b: PackedByteArray) -> void:
 			_fb_status = Loc.t("fb_sent") if code >= 200 and code < 300 else Loc.t("fb_saved")
 			req.queue_free())
-		req.request(FEEDBACK_URL, ["Content-Type: application/json"], HTTPClient.METHOD_POST, JSON.stringify(data))
+		var row := {kind = _fb_kind, rating = _fb_rating, text = msg, info = data}
+		req.request(Backend.rest("feedback"), Backend.headers(Accounts.token()), HTTPClient.METHOD_POST, JSON.stringify(row))
 		_fb_status = Loc.t("fb_sending")
-	else:
-		_fb_status = Loc.t("fb_saved")
+	else:   # no backend yet: a filled-in GitHub issue in the browser, the player presses Submit there
+		var info := "v%s · %s %s · %s · %s · %d FPS" % [data.version, data.os, data.device, data.lang, data.hero, data.fps]
+		OS.shell_open(Backend.feedback_issue_url(_fb_kind, _fb_rating, msg, info))
+		_fb_status = Loc.t("fb_browser")
 	_fb_box.text = ""
 	_fb_rating = 0
