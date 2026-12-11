@@ -112,6 +112,10 @@ func _ready() -> void:
 	title = FontVariation.new()
 	title.base_font = carved
 	title.spacing_glyph = 1
+	# The HUD draws a few hundred strings a frame; each font keeps only 64 shaped lines by default,
+	# so most were shaped again every frame. A bigger cache keeps them.
+	for f: Font in [font, bold, title, body, head, carved]:
+		f.set_cache_capacity(1024, 128)
 
 
 func _process(dt: float) -> void:
