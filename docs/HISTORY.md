@@ -102,6 +102,25 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: player statistics (#21)
+
+- **Storage:** `scripts/stats.gd` keeps the career totals, each hero's record and each mode's record in
+  `user://stats.cfg`, on the device.
+- **Recording:** each real match is recorded when it ends (not the demo or the tutorial). Recorded: result,
+  takedowns, deaths, assists, damage dealt, healing, the best streak (takedowns in one life) and the time
+  played.
+- **New top-bar page, STATISTICS:**
+  - 12 career tiles: matches, wins, win rate, takedowns, deaths, K/D, assists, damage, healing, best streak,
+    time, losses/draws.
+  - A table for the 8 heroes, with the most played marked by a gold edge and ★.
+  - A card for each of the 5 modes.
+  - Columns that don't fit on a narrow screen are dropped instead of overlapping.
+- **Test:** `OTUKEN_END=<s>` ends an autotest match early with the player's side winning. The test entry was
+  then deleted from this PC's stats file.
+- **Later:** sync to the server profile once accounts exist.
+
+![stats page](history/stats_page.png)
+
 ### 2026-12-11: new-player guide (#37); score without a plate; the dais on real ground, centred
 
 - **The practice round** (`scripts/tutorial.gd`) is your hero on the first map with `Match.practice`: bots

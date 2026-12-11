@@ -4,6 +4,7 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 
 ## Unreleased
 
+- A STATISTICS page: your career numbers, each hero's record and each mode's, saved on your device after every match.
 - A tutorial for new players (offered on the home screen, replayable from Settings), a how-to-win note the first time you play each mode, and matchups on each hero's story page.
 - The score at the top has no dark plate any more, like the health bars.
 - The hero's dais sits on the real ground in the middle of the screen; the grass no longer covers it.

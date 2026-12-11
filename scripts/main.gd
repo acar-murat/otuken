@@ -239,6 +239,9 @@ func _start_pending() -> void:
 			_push_notice(vn, v, true))
 	takedowns.clear()
 	killed_by = {}
+	_life_kills = 0
+	_best_streak = 0
+	_assists = 0
 	match_node.banner.connect(_on_banner)
 	match_node.ended.connect(_on_ended)
 	match_node.sound.connect(func(c: String) -> void: if not match_node.demo: sfx.play(c))
@@ -607,6 +610,10 @@ func _on_kill_feed(killer: String, killer_team: int, victim: String, victim_team
 		feed_items.pop_back()
 	if by_player and not of_player:
 		_push_notice(victim_name if victim_name != "" else victim, victim, false)
+		_life_kills += 1
+		_best_streak = maxi(_best_streak, _life_kills)
+	if of_player:
+		_life_kills = 0
 	if of_player and not by_player:
 		killed_by = { name = killer_name if killer_name != "" else killer, hero = killer }
 
@@ -614,6 +621,9 @@ func _on_kill_feed(killer: String, killer_team: int, victim: String, victim_team
 var takedowns: Array[Dictionary] = []   ## your recent takedowns/assists under the crosshair (#22)
 var killed_by := {}                      ## who took you down last (the death screen)
 var _streak := 0
+var _life_kills := 0      ## takedowns since the player last fell (for the best streak, #21)
+var _best_streak := 0
+var _assists := 0
 var _streak_t := -99.0
 
 
@@ -624,6 +634,8 @@ func _push_notice(victim_name: String, victim_hero: String, assist: bool) -> voi
 	if not assist:
 		_streak = _streak + 1 if now - _streak_t < 4.0 else 1
 		_streak_t = now
+	else:
+		_assists += 1
 	takedowns.push_front({ name = victim_name, hero = victim_hero, assist = assist, born = now, streak = 0 if assist else _streak })
 	Log.i("match", "%s: %s (%s), streak %d" % ["assist" if assist else "takedown", victim_name, victim_hero, _streak])
 	if takedowns.size() > 3:
@@ -952,6 +964,10 @@ func _enter_end() -> void:
 	state = State.ENDED
 	end_rows = match_node.units.duplicate()
 	end_rows.sort_custom(func(a: Unit, b: Unit) -> bool: return a.team < b.team if a.team != b.team else a.kills > b.kills)
+	var p := match_node.player
+	if not match_node.demo and tutorial == null and p != null:   # your statistics (#21)
+		var res := 0 if match_node.winner < 0 else (1 if match_node.winner == p.team else -1)
+		Stats.record(String(p.hero.key), Maps.mode(), res, p.kills, p.deaths, _assists, p.dealt, p.healed, _best_streak, match_node.time)
 
 
 # ------------------------------------------------------------------------------ camera
@@ -1278,6 +1294,10 @@ func _auto_tick(dt: float) -> void:
 	if _picked_once and screen.hero_pick and match_node.time > 3.0:
 		on_button("dead_hero:" + OS.get_environment("OTUKEN_HEROPICK"))
 		Log.i("autotest", "picked in the base: now %s, match time %.1f, state %s" % [match_node.player.hero.key, match_node.time, State.keys()[state]])
+	# OTUKEN_END=<s> (tests, #21): the player's side wins after that many seconds of match time
+	if OS.get_environment("OTUKEN_END") != "" and state == State.PLAYING and not match_node.demo and not match_node.over \
+			and match_node.time > OS.get_environment("OTUKEN_END").to_float():
+		match_node.end_match(match_node.player.team)
 	# OTUKEN_VOICENOTE=1 (tests, #38): show the proximity-voice note once the match is on
 	if OS.get_environment("OTUKEN_VOICENOTE") != "" and state == State.PLAYING and not match_node.demo and not _vnote_once:
 		_vnote_once = true

@@ -471,11 +471,89 @@ func _draw_menu() -> void:
 		return
 	if menu_tab == "heroes":
 		_draw_heroes_page()
+	elif menu_tab == "stats":
+		_draw_stats_page()
 	elif menu_tab == "play":
 		_draw_play_page()
 	else:
 		_draw_home()
 	_top_bar()
+
+
+## Your statistics (#21): career tiles on the left, each hero's record and each mode's on the right.
+## Readable on phones: big numbers, few columns, everything on one screen.
+func _draw_stats_page() -> void:
+	Stats.load_all()
+	var c: Dictionary = Stats.career
+	main.menu_hero_vx = 0.5
+	draw_rect(Rect2(0, 0, vw, vh), Color(NIGHT, 0.9))
+	var L := safe.position.x + 28.0
+	var T := safe.position.y + BAR_H + 16.0
+	var R := safe.end.x - 28.0
+	var lw := minf(560.0, (R - L) * 0.5)
+	text(Rect2(L, T, lw, 18), Loc.t("st_career"), 12, GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
+	var tiles := [
+		[Loc.t("st_matches"), str(c.matches)],
+		[Loc.t("st_wins"), str(c.wins)],
+		[Loc.t("st_winrate"), Loc.pct(Stats.win_rate(c.wins, c.matches))],
+		[Loc.t("st_kills"), str(c.kills)],
+		[Loc.t("st_deaths"), str(c.deaths)],
+		[Loc.t("st_kd"), Stats.kd(c.kills, c.deaths)],
+		[Loc.t("st_assists"), str(c.assists)],
+		[Loc.t("st_dealt"), str(c.dealt)],
+		[Loc.t("st_healed"), str(c.healed)],
+		[Loc.t("st_streak"), str(c.best_streak)],
+		[Loc.t("st_time"), Stats.duration(int(c.time))],
+		[Loc.t("st_losses"), "%d / %d" % [c.losses, c.draws]],
+	]
+	var cols := 3
+	var tw := (lw - 10.0 * (cols - 1)) / cols
+	var th := 74.0
+	for i in tiles.size():
+		var r := Rect2(L + (i % cols) * (tw + 10.0), T + 24.0 + (i / cols) * (th + 10.0), tw, th)
+		draw_rect(r, FELT)
+		draw_rect(Rect2(r.position, Vector2(3, r.size.y)), GOLD if i < 3 else LINE)
+		text(Rect2(r.position + Vector2(14, 8), Vector2(tw - 20, 16)), tiles[i][0], 11, ASH, HORIZONTAL_ALIGNMENT_LEFT, true)
+		text(Rect2(r.position + Vector2(14, 26), Vector2(tw - 20, 40)), tiles[i][1], 28, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+	if int(c.matches) == 0:
+		text_wrap(Rect2(L, T + 24.0 + 4 * (th + 10.0), lw, 40), Loc.t("st_none"), 14, ASH)
+	# heroes
+	var x := L + lw + 36.0
+	var w := R - x
+	text(Rect2(x, T, w, 18), Loc.t("st_heroes"), 12, GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
+	var cols_x := [x + 220.0, x + 300.0, x + 380.0, x + 460.0]
+	var heads := [Loc.t("st_matches"), Loc.t("st_winrate"), Loc.t("st_kills"), Loc.t("st_kd")]
+	for i in heads.size():
+		if cols_x[i] + 70.0 <= R:
+			text(Rect2(cols_x[i], T + 22, 76, 14), heads[i], 10, ASH, HORIZONTAL_ALIGNMENT_LEFT, true)
+	var y := T + 40.0
+	var top := Stats.most_played()
+	for h in GameData.HEROES:
+		var d: Dictionary = Stats.heroes.get(h.key, { matches = 0, wins = 0, kills = 0, deaths = 0, time = 0 })
+		var r := Rect2(x, y, w, 40)
+		draw_rect(r, FELT2 if h.key == top else Color(FELT, 0.7))
+		if h.key == top:
+			draw_rect(Rect2(r.position, Vector2(3, r.size.y)), GOLD)
+		token(h.key, Vector2(x + 22, y + 20), 14, h.color, 1.5)
+		text(Rect2(x + 44, y, 170, 40), Loc.upper(String(h.name)) + ("  ★" if h.key == top else ""), 14, BONE if int(d.matches) > 0 else ASH, HORIZONTAL_ALIGNMENT_LEFT, true, true)
+		var vals := [str(d.matches), Loc.pct(Stats.win_rate(d.wins, d.matches)), str(d.kills), Stats.kd(d.kills, d.deaths)]
+		for i in vals.size():
+			if cols_x[i] + 70.0 <= R:
+				text(Rect2(cols_x[i], y, 76, 40), vals[i] if int(d.matches) > 0 else "–", 15, BONE, HORIZONTAL_ALIGNMENT_LEFT, true, true)
+		y += 44.0
+	# modes
+	y += 10.0
+	text(Rect2(x, y, w, 18), Loc.t("st_modes"), 12, GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
+	y += 22.0
+	var mw := (w - 8.0 * 4.0) / 5.0
+	var mi := 0
+	for mk in ["control", "ctf", "escort", "deathmatch", "ffa"]:
+		var d: Dictionary = Stats.modes.get(mk, { matches = 0, wins = 0 })
+		var r := Rect2(x + mi * (mw + 8.0), y, mw, 58)
+		draw_rect(r, Color(FELT, 0.7))
+		text(Rect2(r.position + Vector2(8, 6), Vector2(mw - 12, 14)), Loc.t("mode_" + mk), 10, ASH, HORIZONTAL_ALIGNMENT_LEFT, true)
+		text(Rect2(r.position + Vector2(8, 22), Vector2(mw - 12, 30)), "%d · %s" % [d.matches, Loc.pct(Stats.win_rate(d.wins, d.matches))], 15, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+		mi += 1
 
 
 ## A vertical (top to bottom) or horizontal gradient over a rectangle.
@@ -529,7 +607,7 @@ func _top_bar() -> void:
 		draw_texture_rect(_emblem, Rect2(x, T + 9, 38, 38), false)
 		text(Rect2(x + 46, T + 12, 160, 34), "ÖTÜKEN", 30, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
 		x += 46.0 + bold.get_string_size("ÖTÜKEN", HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + 30.0
-	for tab in ["home", "heroes"]:
+	for tab in ["home", "heroes", "stats"]:
 		var label := Loc.t("tab_" + tab)
 		var w := bold.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 28.0
 		var r := Rect2(x, T + 8, w, BAR_H - 16)
