@@ -226,7 +226,7 @@ func _draw_hit_dirs(u: Unit, cam: Camera3D, now: float) -> void:
 	var fwd := Vector2(-cam.global_basis.z.x, -cam.global_basis.z.z).normalized()
 	var right := Vector2(cam.global_basis.x.x, cam.global_basis.x.z).normalized()
 	var c := Vector2(vw, vh) * 0.5
-	var rad := minf(vw, vh) * 0.24
+	var rad := minf(vw, vh) * 0.16
 	for i in range(_hit_dirs.size() - 1, -1, -1):
 		var h: Dictionary = _hit_dirs[i]
 		var age: float = now - h.t
@@ -238,16 +238,16 @@ func _draw_hit_dirs(u: Unit, cam: Camera3D, now: float) -> void:
 			continue
 		var a := atan2(d.dot(right), d.dot(fwd))   # 0 = straight ahead, + = to the right
 		var fade := clampf(1.0 - age / 1.2, 0.0, 1.0)
-		var w := 6.0 + 14.0 * clampf(h.frac * 4.0, 0.0, 1.0)
-		var span := deg_to_rad(16.0 + 14.0 * clampf(h.frac * 4.0, 0.0, 1.0))
+		var w := 3.0 + 5.0 * clampf(h.frac * 4.0, 0.0, 1.0)
+		var span := deg_to_rad(10.0 + 8.0 * clampf(h.frac * 4.0, 0.0, 1.0))
 		var ang := a - PI / 2.0   # screen angle: up is -90 degrees
-		draw_arc(c, rad, ang - span, ang + span, 24, Color(0.0, 0.0, 0.0, 0.35 * fade), w + 4.0, true)
-		draw_arc(c, rad, ang - span, ang + span, 24, Color(RED, 0.9 * fade), w, true)
+		draw_arc(c, rad, ang - span, ang + span, 16, Color(0.0, 0.0, 0.0, 0.18 * fade), w + 2.0, true)
+		draw_arc(c, rad, ang - span, ang + span, 16, Color(RED, 0.55 * fade), w, true)
 		# a small arrow head on the outside of the arc
-		var tip := c + Vector2(cos(ang), sin(ang)) * (rad + w + 10.0)
-		var side := Vector2(-sin(ang), cos(ang)) * 9.0
+		var tip := c + Vector2(cos(ang), sin(ang)) * (rad + w + 6.0)
+		var side := Vector2(-sin(ang), cos(ang)) * 5.0
 		var base := c + Vector2(cos(ang), sin(ang)) * (rad + w * 0.5)
-		draw_colored_polygon(PackedVector2Array([tip, base + side, base - side]), Color(RED, 0.9 * fade))
+		draw_colored_polygon(PackedVector2Array([tip, base + side, base - side]), Color(RED, 0.55 * fade))
 	var low := 1.0 - clampf(u.hp_frac() / 0.3, 0.0, 1.0)
 	if low > 0.0 and u.alive:
 		var pulse := 0.6 + 0.4 * sin(now * 5.0)

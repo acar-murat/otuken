@@ -4,6 +4,15 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 
 ## Unreleased
 
+- New mode: Ölüm Maçı (Team Deathmatch) on the Ötüken plain, first side to 30 takedowns.
+- One big PLAY button on the home screen opens a page to pick the mode, the rival strength, and whether to play against bots or players. Back buttons on every page, the Android back key works, and buttons are bigger on phones.
+- Picking a mode no longer restarts the game, and a loading screen with a progress bar covers the map being built.
+- Change hero while waiting to respawn.
+- Small red arcs around the crosshair show where damage came from, and the screen edge pulses when health is low.
+- Balance: every hero has 25% more health; headshots do 1.5x.
+- Thrown axes, stones and snares no longer glow.
+- Fixed: a crash when the map changed while bots' paths were still being worked out; bots stuck in their camp at the start on phones.
+- A simpler logo.
 - Settings in four tabs: Game, Graphics, Sound and Controls. Graphics has a quality preset (Low, Medium, High, or Custom once you change something), 3D resolution, a frame limit (30, 60, 90, 120 or none; phones start at 30), shadows (off, low, high) and grass (off, sparse, full); on a PC also window, borderless or full screen, the window size and VSync. Controls has a HUD size setting.
 - New phone buttons: a bigger fire button set in from the edge, the two skills and the ultimate on an arc around it, alt fire and jump beside it. Cooldowns show as a dark clock wipe from 12 o'clock with the seconds (tenths in the last two), a ring pops when a long cooldown is over, a slash shows when you cannot act (stunned, underground), and the ultimate fills a warm ring and glows gently when ready.
 - New PC HUD: your health at the bottom left (portrait, a big number, a notched bar with a drain trail, a red pulse when low), the ultimate as a ring at the bottom centre that turns into a lit Q, and the abilities as tiles at the bottom right with their keys on keycaps underneath. An "alive" count (5 v 4) sits above the kill feed.

@@ -1,0 +1,195 @@
+# Ötüken: development history and handbook
+
+**Golden rule of this project: update this file after every commit.** Add what changed, why,
+problems hit and how they were fixed, and screenshots (in `docs/history/`). A new session starts here.
+
+## 1. What the game is
+
+- Ötüken is an original 5v5 hero shooter built on Turkic mythology, with 8 heroes: Alp Er Tunga, Asena, Mergen,
+  Umay (Tengri's side) and Tepegöz, Albastı, Şulmus, Erlik (Erlik's side). Their lore is in `docs/lore/`.
+- **Modes, each tied to a map** (`scripts/maps.gd`, `Maps.LIST`):
+  - Kut Ağacı (control) on Ötüken
+  - Tuğ Kapma (capture the flag) on Orhun Yazıtları
+  - Göç (escort) on Ergenekon
+  - Ölüm Maçı (Team Deathmatch) on the Ötüken ground without its tree. It is added in
+    `Maps._static_init`; `Maps.LIST` is a `static var`.
+- **Platforms:** Android (main), Windows and iOS (unsigned .ipa). You can play against bots, or with real players
+  over LAN (`scripts/net.gd`).
+- **Version:** the `VERSION` file holds it (0.4.0 now). `tools/version.sh sync` stamps it into the export presets.
+  The changelog is `CHANGELOG.md`; add to "## Unreleased" for every player-facing change.
+
+## 2. Stack and tools
+
+- **Engine:** Godot **4.7.2** with the Compatibility renderer, GDScript, and Jolt physics.
+  - The Godot binary is at `C:/Users/acar-/Tools/godot-4.7.2/Godot_v4.7.2-stable_win64_console.exe`.
+- **GDExtensions:** Voxel Tools (destructible ground), Terrain3D (backdrop) and Effekseer (effects).
+  - Get them with `tools/fetch_addons.sh`.
+- **Branch:** `godot` (GitHub acar-murat/otuken). Commit as
+  `-c user.name="murat acar" -c user.email="332931458+acar-murat@users.noreply.github.com"`.
+  Never credit AI in commits, code or docs.
+- **Builds:**
+  - Windows: `bash tools/windows.sh`, which makes `Builds/Windows/Otuken-<v>-windows.zip`.
+  - Android: `bash tools/android.sh` (build, install and run on a USB phone), with `--build-only` and `--emulator`.
+  - Linux CI for Android: `tools/android_ci.sh`.
+  - iOS: GitHub Actions `ios.yml` (workflow_dispatch). It runs on **macos-15 with Xcode 26**, because Godot 4.7's
+    iOS template needs the iOS 26 SDK. macos-26 runners kept getting cancelled for lack of capacity.
+- **CI workflows:** `android.yml` (APK artifacts), `ios.yml`, and `emulator.yml`.
+  - `emulator.yml` is a smoke test: it installs the APK on an API 34 emulator, presses Enter, runs a seeded
+    monkey, then checks logcat for SCRIPT ERROR and crashes (`tools/emulator_smoke.sh`).
+- **3D models:** **Sculta** (wrong-nebula/sculta, npm `sculta-3d@0.4.6`).
+  - Sources are `assets/models/src/*.sculta`. Export with
+    `npx -y sculta-3d@0.4.6 eval --scene --no-strict --out X.glb src/X.sculta`; add `--render prev.png` for a preview.
+  - Its MCP server is registered user-wide, limited to `--root assets/models`. A security audit found nothing
+    malicious, but file access is unrestricted without `--root`, and lookalike repos exist, so use only
+    wrong-nebula/sculta.
+  - Sculta is Z-up with X forward; Godot imports it Y-up, facing +X, with node names kept.
+  - Use `rot()` and `scale()` **before** `move()`: they work around the world origin.
+  - `mat()` must be applied to a mesh inline; it can't be defined on its own.
+- **Testers:** acar-murat/otuken-testers (mobile-agent-testers) is set up but waits on the owner running
+  `setup.ps1` with a Claude token.
+- **Research reports** are in `C:\Users\acar-\Projects\maister\reports\`. Topics: home screen design, map cover
+  objects, free testing tools, free sound effects, mobile performance, and others.
+
+## 3. Test switches (environment variables)
+
+| Variable | What it does |
+|---|---|
+| `OTUKEN_AUTOTEST=1` | A bot plays a match by itself and logs status every 5 s |
+| `OTUKEN_MAP=otuken\|orhun\|ergenekon\|olum` | The map at start |
+| `OTUKEN_HERO=<key>` | The autotest hero |
+| `OTUKEN_QUIT=<s>` | Quit after this many seconds |
+| `OTUKEN_SHOTS=<dir>` and `OTUKEN_SHOT_EVERY=<s>` | Save screenshots |
+| `OTUKEN_TOUCH=1` | Phone UI on a PC |
+| `OTUKEN_LOOK="x,y,z>tx,ty,tz"` | Places the menu camera (close-ups of props) |
+| `OTUKEN_MENU_TAB=home\|heroes\|play` | Opens a menu page |
+| `OTUKEN_SWITCH_MAP=<key>` | The autotest picks another mode on the home screen before playing |
+| `OTUKEN_DEAD_HERO=<key>` | The autotest picks this hero each time it dies |
+| `OTUKEN_STUCK=1` | Logs bots still near their spawn every 5 s |
+| `OTUKEN_DMGLOG=1` | Logs hits of 80 damage or more, and time-to-kill per kill |
+| `OTUKEN_FAKE_HIT=1` | Fakes hits from two directions (damage arcs) |
+| `OTUKEN_NO_VOXELS=1` and `OTUKEN_NO_T3D=1` | Plain ground or backdrop |
+
+**Parse check:** `godot --headless --path . --check-only -s scripts/X.gd`.
+
+**Error check on all maps:**
+`for m in otuken orhun ergenekon olum; do OTUKEN_AUTOTEST=1 OTUKEN_MAP=$m OTUKEN_QUIT=40 godot --path . | grep -c "SCRIPT ERROR"; done`
+
+## 4. Code map
+
+- **`scripts/main.gd`**: game states (LOADING, MENU, PLAYING, PAUSED, ENDED); `on_button(id)` handles every UI
+  action; the autotest; staged map loading.
+  - `chosen_map` is the mode picked on the home screen. It is only applied when a match starts.
+- **`scripts/screen.gd`**: all 2D UI, drawn in `_draw` (no Control nodes).
+  - Home, Heroes and Play pages: `menu_tab`.
+  - HUD, death screen with hero change, damage arcs (`add_hit_dir`, `_draw_hit_dirs`), and the loading screen
+    with a progress bar.
+  - `_ts()` makes buttons 1.3× bigger on touch screens.
+- **`scripts/match.gd`**: the match (units, projectiles, damage, kills, respawn).
+  - Mode rules: `ModeCtf`, `ModeEscort`, `ModeDeathmatch`; control is built in.
+  - `PHYSICAL` thrown kinds (axe, stone, snare) have no glow.
+- **`scripts/world.gd`**: builds the map in `BUILD_STEPS` steps (`build_step(i)`), and handles navigation baking
+  on a worker thread.
+  - Call `finish_jobs()` before freeing a world.
+- **`scripts/scenery.gd`**: props.
+  - Built from primitives: trees, yurts, carts, wagons, fences, bushes.
+  - Sculta GLB models: horse, cow, hut, through `_add_animal` and `add_hut`.
+  - `Props.merge()` merges static meshes into few draws; animals sit under Marker3D so they stay animated.
+- **`scripts/maps.gd`**: map grids (2 m cells, 56×36), kurgans (hills) and the grid letters.
+  - Grids are generated by `tools/maps/design.py`.
+- **`scripts/unit.gd`**: a hero. `change_hero(h)` swaps the hero on the same node.
+- **`scripts/brain.gd`**: bot AI. `_nav_dir` follows navigation; an unstick step kicks in when a bot hasn't moved.
+
+## 5. History (newest first)
+
+### 2026-12-11: bug-fix round (issues #5 to #18), deathmatch, logo, home flow
+
+- **#10, mode selection restarted the game.** Picking a mode called `_reset_and_start("demo")`, which rebuilt
+  the world.
+  - Fix: it now only sets `chosen_map`; the map is built when PLAY is pressed.
+- **#11, loading progress bar.** The world build was one long frame, so players watched the scene render.
+  - Fix: `World.build_step` runs one step per frame behind a dark loading screen showing the mode, the map and
+    a progress bar. The ground's readiness and the navigation mesh are part of the bar.
+- **#16 (and probably #13), crash after a map change.** A navigation bake on a worker thread finished on a freed
+  world.
+  - Fix: `world.finish_jobs()` waits for the task before the world is freed.
+- **#5, change hero while dead.** The death screen has hero buttons; the pick applies at respawn through
+  `Unit.change_hero`.
+- **#7, axes glowed.** Physical throws lost the hand flash, the additive trail and the coloured sparks.
+  - Note: `vfx.trail` is additive, so even a grey trail glows. Don't use it for solid objects.
+- **#8, bots stuck at the start.** On phones the navigation mesh is not ready when the match begins, and bots
+  without a mesh walk straight into the camp's yurts and fences.
+  - Fix: the match starts only once `world.nav_ready` (20 s timeout). On PC no bot stayed in camp at the start.
+- **#14 and #15.**
+  - A back button in the top bar on sub pages; the Android back key works (`quit_on_go_back=false`).
+  - Bigger buttons on touch screens.
+- **Home flow (user request).** One big PLAY button opens a "how do you want to play" page with the modes,
+  rival strength, VS BOTS and PLAYER MATCH.
+- **#12, overlapping text.** The hero title overlapped the big name; the layout now stacks up from the buttons.
+  Other screens still need checking.
+- **#17, balance.** Measured with `OTUKEN_DMGLOG`: no real one-shots between bots (median time-to-kill about
+  8 s).
+  - Still raised every hero's health by 25% and set headshots to 1.5×.
+- **#18, damage feedback.** Small, semi-transparent red arcs around the crosshair point to the attacker. They
+  show only when health is actually lost. The screen edge pulses below 30% health.
+- **Team Deathmatch "Ölüm Maçı"** (`scripts/mode_deathmatch.gd`): first to 30 takedowns or ahead after 8 min.
+  Free-for-all is issue #19.
+- **Simpler logo:** a white crescent and star over one dark ridge on turquoise.
+  - Change `assets/app_icon/fg.svg`, then run `godot --headless -s tools/render_icon.gd`.
+  - `icon_256.png` (the Windows exe icon) is made separately from `icon_1024.png`.
+- **Still open:** #6 home music and #9 sound effects (both need research first), #12 checking every screen,
+  #13 Android crash (needs logcat from the phone), and future items #1 to #4 and #19.
+
+![home](history/home.png)
+![play page](history/play_page.png)
+![heroes](history/heroes_page.png)
+![logo](history/logo.png)
+![hit arcs, first version (later made smaller)](history/hit_arcs_first_version.png)
+
+### 2026-12-10: camps, Sculta models, iOS, testing
+
+- **Steppe cover instead of walls:** trees, kurgans, raided and whole yurts, carts, wagons, crates, huts,
+  fences, bushes, and horse and cow herds that graze (the neck and tail animate).
+- **Horse, cow and hut modelled in Sculta.** First attempts had problems:
+  - Swapped axes made the horse wide and flat.
+  - Parts were misplaced because rot and scale work around the origin.
+  - The hut was a plain box.
+- **Imported GLB parts kept an owner,** which caused warnings when reparented. Set `mi.owner = null` first.
+- **iOS build:**
+  - The Xcode 16 link failed with missing `_CADynamicRange` and `_MTLTensorDomain`; it needs Xcode 26.
+  - The .ipa name was missing its version: `version.sh sync` printed nothing on the Mac runner, so the workflow
+    now falls back to the `VERSION` file.
+- **Sideloading on Windows:**
+  - Sideloadly's installer was unsigned and its hash didn't match the one winget expects, so it wasn't used.
+  - Impactor (CLARATION/Impactor) was installed through winget with a verified hash.
+  - Impactor showed "No Device" until **Apple Mobile Device Support** was installed
+    (`winget install Apple.AppleMobileDeviceSupport`).
+  - Apple ID errors:
+    - -22406: wrong password, or the account isn't activated yet.
+    - 423: too many SMS codes requested; wait.
+- **Android on the owner's phone** (Huawei P30, ELE-L29):
+  - `adb install -r -g Builds/Android/Otuken-0.4.0.apk`.
+  - USB debugging must be allowed on the phone, otherwise it shows "unauthorized".
+- **Home screen** in the style of a modern hero shooter, and a turquoise logo.
+- **Emulator smoke-test CI;** testing-tools research.
+
+![corral](history/corral.png)
+![camp and hut](history/camp_hut.png)
+
+### 2026-11-24 to 2026-12-09: foundations
+
+- Started as a 4v4 brawler and became a 5v5 hero shooter.
+- Added LAN multiplayer, semantic versioning, the device-test CI, the Windows build, maze maps (later replaced
+  by steppe cover), the swallow mechanic, readable projectiles, and performance work (merged props, fewer
+  shadows, background navigation, animation LOD).
+- See `git log` and `CHANGELOG.md` for every step.
+
+## 6. Known problems and how to fix them
+
+- **Godot reports "Cannot call method on a previously freed instance" in `_bake_job`:** a world was freed during
+  a bake. Always call `world.finish_jobs()` first.
+- **Python string replaces that insert code before a line:** the old text can also match inside a longer, more
+  indented line. Check indentation afterwards (this happened in `main.gd`).
+- **adb "unauthorized":** allow USB debugging on the phone.
+- **GitHub macOS runners not starting:** use macos-15, which has Xcode 26 too.
+- **winget hash mismatch:** don't bypass it. Download from the official release and compare with the
+  published hash.

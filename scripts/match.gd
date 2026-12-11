@@ -476,7 +476,8 @@ func damage(src: Unit, t: Unit, amt: float, from: Vector2, headshot := false, qu
 		if not quiet:
 			shake.emit(0.25)
 			sound.emit("hurt")
-			hurt_from.emit(src.pos2(), amt / maxf(1.0, float(t.kit.hp)))
+			if hd >= 0.5:   # only when health was really lost (not blocked by shields or untouchable)
+				hurt_from.emit(src.pos2(), hd / maxf(1.0, float(t.kit.hp)))
 	if t.hp <= 0.0:
 		_kill(t, src)
 
