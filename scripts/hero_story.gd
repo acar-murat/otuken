@@ -80,6 +80,20 @@ const DATA := {
 
 
 ## { story, tips: Array[String], difficulty } in the current language.
+## Matchups (#37): [heroes this one does well against, heroes to watch out for], from how the kits meet:
+## a shield stops arrows, a pounce or a chest-ride gets past it, an eye shot fells a giant, and so on.
+const COUNTERS := {
+	alp = [["mergen", "sulmus"], ["albasti", "tepegoz"]],
+	asena = [["mergen", "erlik"], ["tepegoz", "alp"]],
+	mergen = [["tepegoz", "erlik"], ["asena", "albasti"]],
+	umay = [["sulmus", "albasti"], ["asena", "mergen"]],
+	tepegoz = [["asena", "umay"], ["mergen", "sulmus"]],
+	albasti = [["mergen", "umay"], ["alp", "tepegoz"]],
+	sulmus = [["tepegoz", "alp"], ["asena", "mergen"]],
+	erlik = [["alp", "tepegoz"], ["asena", "albasti"]],
+}
+
+
 static func get_story(key: String) -> Dictionary:
 	var d: Dictionary = DATA.get(key, {})
 	if d.is_empty():

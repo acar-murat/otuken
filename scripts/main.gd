@@ -66,7 +66,9 @@ var _pit_t := -1.0
 var _cast_i := -1
 var _picked_once := false
 var _vnote_once := false
+var _tut_once := false
 var lines: VoiceLines
+var tutorial: Tutorial          ## the practice round, while it runs (#37)
 var _tk_step := -1
 var _auto_dug := false
 var _auto_nav_seen := 0
@@ -257,14 +259,27 @@ func _start_pending() -> void:
 		fx.recording = net.is_host()
 		net.report_loaded()
 	if _pending == "demo":
+		if _showcase != null:
+			_showcase.global_position = _showcase_pos()   # this map's ground, not the first one's
 		match_node.setup(world, fx, true, {}, 1)
 		state = State.MENU
 		sfx.set_music(true)
 		_showcase.visible = true
 		_demo_restart = -1.0
 	else:
-		if _pending == "match":
+		if _pending == "match" or _pending == "tutorial":
 			match_node.setup(world, fx, false, chosen, difficulty)
+		if _pending == "tutorial":
+			match_node.practice = true
+			tutorial = Tutorial.new()
+			tutorial.begin(match_node)
+			match_node.dealt.connect(func(_t: Unit, _a: float, _h: bool, _k: bool) -> void:
+				if tutorial != null:
+					tutorial.on_hit())
+		elif not Maps.mode() in Settings.modes_seen:   # first time in this mode: say how it is won
+			Settings.modes_seen.append(Maps.mode())
+			Settings.save()
+			screen.mode_note_t = 12.0
 		var p := match_node.player
 		for t in 2:
 			team_label[t] = Loc.upper(GameData.team_name(t)) + (Loc.t("you") if t == p.team else "")
@@ -274,7 +289,8 @@ func _start_pending() -> void:
 		screen.reset_input()
 		_end_delay = -1.0
 		_shake = 0.0
-		match Maps.mode():
+		match "tutorial" if tutorial != null else Maps.mode():
+			"tutorial": _on_banner(Loc.t("tut_title"), Loc.t("tut_sub"))
 			"ctf": _on_banner(Loc.t("start_ctf"), Maps.txt(Maps.get_map(), "desc"))
 			"deathmatch": _on_banner(Loc.t("start_dm"), Maps.txt(Maps.get_map(), "desc"))
 			"ffa": _on_banner(Loc.t("start_ffa"), Maps.txt(Maps.get_map(), "desc"))
@@ -305,6 +321,10 @@ func _reset_and_start(what: String) -> void:
 		match_node = null
 	if what == "match":
 		Maps.current = chosen_map
+	if what == "tutorial":
+		Maps.current = "otuken"   # the first map, open field, no objective to explain yet
+	else:
+		tutorial = null
 	_build_step = 0 if Steppe.map_key != Maps.current else -1
 	if _build_step < 0:
 		world.reset_ground()
@@ -454,6 +474,20 @@ func on_button(id: String) -> void:
 		_reset_and_start("demo")
 		if id == "again":
 			screen.open_panel("lobby")
+	elif id.begins_with("tut:"):   # the tutorial: start, skip, finish
+		var a := id.substr(4)
+		Log.i("tutorial", "button " + a)
+		if a == "start":
+			Settings.last_hero = chosen.key
+			screen.close_panel()
+			_reset_and_start("tutorial")
+			return
+		Settings.tutorial_done = true
+		Settings.save()
+		if a == "play":
+			_reset_and_start("match")
+		elif a == "skip" or a == "home":
+			_reset_and_start("demo")
 	elif id == "ride" or id == "again":
 		_reset_and_start("match")
 	elif id == "menu" or id == "quit":
@@ -691,6 +725,10 @@ func _process_main(dt: float) -> void:
 		if now - feed_items[i].born > 6.0:
 			feed_items.remove_at(i)
 	_apply_dusk(dt)
+	if tutorial != null and state == State.PLAYING and match_node != null:
+		tutorial.update(match_node, screen, dt)
+		if tutorial.finished() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			release_mouse()   # the end card has buttons
 	if screen != null and screen.hero_pick and (state != State.PLAYING or not can_change_now()):
 		screen.hero_pick = false   # left the base (or died, or the match ended): the picker closes
 	if _showcase_model != null and _showcase.visible:
@@ -1065,8 +1103,17 @@ func can_change_now() -> bool:
 	return p.alive and p.pos2().distance_to(p.home) < 10.0
 
 
+## On the north bank, at the height of the ground actually there: the highest point under the dais,
+## so no slope or bump of the current map pokes through its top (its lower tier hides the drop on
+## the low side). Maps differ, so this is worked out again whenever the home screen loads.
 func _showcase_pos() -> Vector3:
-	return Vector3(0, Steppe.base_height(0.0, Steppe.HZ + 5.5), Steppe.HZ + 5.5)   # on the north bank
+	var c := Vector2(0.0, Steppe.HZ + 5.5)
+	var top := Steppe.height(c.x, c.y)
+	for r in [1.0, 1.8, 2.6]:
+		for i in 16:
+			var a := TAU * i / 16.0
+			top = maxf(top, Steppe.height(c.x + cos(a) * r, c.y + sin(a) * r))
+	return Vector3(c.x, top + 0.02, c.y)
 
 
 func _place_menu_camera(snap: bool, dt := 0.016) -> void:
@@ -1090,7 +1137,7 @@ func _place_menu_camera(snap: bool, dt := 0.016) -> void:
 	var dist := menu_hero_dist
 	var tan_h := tan(deg_to_rad(camera.fov) * 0.5) * get_viewport().get_visible_rect().size.aspect()
 	var shift := (2.0 * menu_hero_vx - 1.0) * tan_h * dist
-	var focus := _showcase_pos() + Vector3(-shift, 1.25, 0)
+	var focus := (_showcase.global_position if _showcase != null else _showcase_pos()) + Vector3(-shift, 1.25, 0)
 	var want := focus + Vector3(0, 1.4, dist)
 	camera.global_position = want if snap else camera.global_position.lerp(want, 1.0 - exp(-dt * 5.0))
 	camera.look_at(camera.global_position + (focus - want), Vector3.UP)
@@ -1178,6 +1225,10 @@ func _auto_tick(dt: float) -> void:
 		if want_panel.contains(":"):
 			screen.on_panel_button("set:tab:" + want_panel.get_slice(":", 1))
 
+	# OTUKEN_TUTORIAL=1|walk (tests, #37): start the practice round from the menu
+	if OS.get_environment("OTUKEN_TUTORIAL") != "" and state == State.MENU and _auto_t > 4.0 and not _tut_once:
+		_tut_once = true
+		on_button("tut:start")
 	if not _autotest:
 		return
 	if state == State.MENU and _auto_t > 20.0 and _pending == "":

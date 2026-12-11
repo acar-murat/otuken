@@ -4,6 +4,9 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 
 ## Unreleased
 
+- A tutorial for new players (offered on the home screen, replayable from Settings), a how-to-win note the first time you play each mode, and matchups on each hero's story page.
+- The score at the top has no dark plate any more, like the health bars.
+- The hero's dais sits on the real ground in the middle of the screen; the grass no longer covers it.
 - Heroes speak: lines for skills, ultimates (enemies hear a different, threatening one), takedowns, falling and spawning, in Turkish and English, shown as subtitles until recordings are added.
 - Settings → Sound has separate sliders for master, music, sound effects, hero voice lines and ambience, plus mute in background; voice chat settings moved to their own VOICE CHAT tab.
 - Voice chat noise suppression (Off / Normal / Strong), mic sensitivity, and a mic test with a live level meter in Settings → Audio. In online matches the pause menu lists voices with mute buttons.

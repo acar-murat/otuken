@@ -75,6 +75,7 @@ var _dmg_log := OS.get_environment("OTUKEN_DMGLOG") == "1"
 var next_hero := {}            ## picked by the player while dead; used at their next respawn
 var hero_changed := false      ## set when the player respawned as another hero (main rebuilds the view)
 var demo := false
+var practice := false               ## the tutorial: bots stand still and the match never ends (#37)
 var over := false
 var winner := -1
 var time := 0.0
@@ -335,6 +336,8 @@ func _update_unit(u: Unit, dt: float, pc: Dictionary) -> void:
 		raw = _from_player(u, pc)
 	elif u.peer > 0:
 		raw = _from_player(u, inputs.get(u.peer, {}))
+	elif practice and not u.is_player:
+		raw = {}   # practice dummies: they stand and take it
 	else:
 		var t0 := Time.get_ticks_usec() if _profiling else 0
 		raw = Brain.think(self, u, dt)
@@ -1183,7 +1186,7 @@ func marks() -> Array:
 
 
 func _end(w: int) -> void:
-	if over:
+	if over or practice:
 		return
 	over = true
 	winner = w

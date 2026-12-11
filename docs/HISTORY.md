@@ -102,6 +102,40 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: new-player guide (#37); score without a plate; the dais on real ground, centred
+
+- **The practice round** (`scripts/tutorial.gd`) is your hero on the first map with `Match.practice`: bots
+  stand still and the match never ends.
+  - Nine steps, each with phone and PC wording and a progress bar: move 8 m, look around, jump, land 3 hits
+    on an enemy placed 7 m ahead, second attack, skill, skill 2, ultimate (filled for you), and a takedown
+    (the dummy drops to 35%).
+  - Your own bots wait in a row behind you.
+  - Skip at any time with a button, or F1 on PC.
+  - The end card offers PLAY A MATCH or Home.
+- **New players** see a card on the home screen ("New to Ötüken?") until they finish or dismiss it. Settings →
+  Game has "Play the tutorial again".
+- **Mode notes:** the first match in each mode shows how it is won (Kut Tree, Tuğ, caravan, deathmatch, FFA)
+  under the score for 12 s. It waits until the voice note is gone.
+- **Hero story page:** STRONG AGAINST and WATCH OUT FOR, with portraits. The data is in
+  `HeroStory.COUNTERS` and follows the kits.
+- **Score panel** (owner request): no plate, like the health bars. Shadowed text and slanted bars with a
+  faint shadow; the caravan route bar is restyled to match.
+- **Dais bug** (owner report: "not centred, kinda broken"):
+  - It sat at `base_height`, which is below the real bumpy ground, so the grass covered most of its top.
+  - It also stayed at the first map's height when the home screen later ran on another map.
+  - **Fix:** it now sits at the highest point of `Steppe.height` under its footprint, worked out again each
+    time the home screen loads.
+  - The home camera now centres it (it used to sit at about 54% across).
+- **Test:** `OTUKEN_TUTORIAL=1|walk` (`walk` passes each step after 3 s for screenshots).
+- **Problem:** the test hook sat after the `if not _autotest: return` in `_auto_tick`, so it never ran.
+  **Fix:** moved above it.
+
+![tutorial step](history/tutorial_step.png)
+![tutorial end](history/tutorial_done.png)
+![score without plate](history/score_noplate.png)
+![matchups](history/matchups.png)
+![dais centred](history/dais_centred.png)
+
 ### 2026-12-11: hero voice lines: words, rules and subtitles (#40, part 2)
 
 - **Words:** each of the 8 heroes has a Turkish and an English line for skill, skill 2, ultimate, the enemy

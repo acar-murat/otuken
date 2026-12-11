@@ -104,6 +104,8 @@ func _ready() -> void:
 func _process(dt: float) -> void:
 	if _in_game() and main.state == main.State.PLAYING:   # count only while the match is on screen
 		voice_note_t = maxf(voice_note_t - dt, 0.0)
+		if voice_note_t <= 0.0:   # one note at a time: the mode note waits for the voice note
+			mode_note_t = maxf(mode_note_t - dt, 0.0)
 	if OS.get_environment("OTUKEN_NO_HUD") != "1":
 		queue_redraw()
 	if Settings.gyro and touch_mode and _in_game() and panel == "":
@@ -184,9 +186,10 @@ func _draw_damage(cam: Camera3D, now: float) -> void:
 func _draw_route_bar(r: Rect2, rt: Dictionary) -> void:
 	var y := r.position.y + r.size.y * 0.5
 	var ac: Color = GameData.TEAM_COLOR[ModeEscort.ATTACK]
-	draw_rect(Rect2(r.position.x, y - 3, r.size.x, 6), Color(0, 0, 0, 0.55))
 	var fx := r.position.x + r.size.x * clampf(rt.frac, 0, 1)
-	draw_rect(Rect2(r.position.x, y - 3, fx - r.position.x, 6), ac)
+	_block(Rect2(r.position.x + 1.5, y - 1.5, r.size.x, 6), 3.0, Color(0, 0, 0, 0.3))   # shadow, no plate
+	_block(Rect2(r.position.x, y - 3, r.size.x, 6), 3.0, Color(1, 1, 1, 0.2))
+	_block(Rect2(r.position.x, y - 3, fx - r.position.x, 6), 3.0, ac)
 	for f in rt.cps:
 		var cx := r.position.x + r.size.x * float(f)
 		var reached := float(rt.frac) >= float(f)
@@ -401,6 +404,8 @@ func _draw_all() -> void:
 		main.State.LOADING: _draw_loading()
 		main.State.PLAYING:
 			_draw_hud()
+			if main.tutorial != null:
+				_draw_tutorial()
 			if hero_pick:
 				_draw_hero_pick()   # over the live game: the match goes on while you choose
 		main.State.PAUSED:
@@ -563,6 +568,14 @@ func _draw_home() -> void:
 	text(Rect2(nr.position + Vector2(14, 12), Vector2(52, 18)), Loc.t("news_tag"), 11, INK, HORIZONTAL_ALIGNMENT_CENTER, true, true)
 	text(Rect2(nr.position + Vector2(74, 10), Vector2(nr.size.x - 84, 22)), Loc.t("news_title"), 15, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
 	text_wrap(Rect2(nr.position + Vector2(14, 38), Vector2(nr.size.x - 26, 50)), Loc.t("news_body"), 12, ASH)
+	if not Settings.tutorial_done:   # new players: one card that offers the practice round (#37)
+		var tr := Rect2(nr.position.x, nr.end.y + 10.0, nr.size.x, 96)
+		draw_rect(tr, Color(0.060, 0.129, 0.140, 0.86))
+		draw_rect(Rect2(tr.position, Vector2(4, tr.size.y)), Color(0.45, 0.95, 0.5))
+		text(Rect2(tr.position + Vector2(14, 8), Vector2(tr.size.x - 50, 22)), Loc.t("tut_new"), 15, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+		text(Rect2(tr.position + Vector2(14, 30), Vector2(tr.size.x - 28, 18)), Loc.t("tut_new_sub"), 12, ASH)
+		button(Rect2(tr.position.x + 14, tr.end.y - 42, tr.size.x * 0.55, 34), Loc.t("tut_start"), "tut:start", true, 14)
+		button(Rect2(tr.end.x - 38, tr.position.y + 6, 30, 26), "×", "tut:dismiss", false, 16)
 
 	# the hero: name sliding in when it changes, title, kit icons (changing hero and the story are on
 	# the HEROES page, from the top bar)
@@ -605,7 +618,7 @@ func _draw_home() -> void:
 		foot += "   ·   " + Loc.t("hide_hint")
 	text(Rect2(L, safe.end.y - 18, vw * 0.6, 14), foot, 10, Color(ASH, 0.7))
 	# the hero stands between the kit and the play column, a little left of centre
-	main.menu_hero_vx = clampf(((L + vw * 0.3) + cx) * 0.5 / vw, 0.4, 0.6)
+	main.menu_hero_vx = 0.5   # the dais in the middle of the screen
 	main.menu_hero_dist = 6.6
 
 
@@ -846,6 +859,7 @@ func _draw_hud() -> void:
 	_draw_hit_dirs(u, cam, now)
 	_draw_takedowns(u)
 	_draw_voice_note()
+	_draw_mode_note()
 	_draw_captions()
 
 	_mark("Health bars over heroes ")
@@ -949,22 +963,23 @@ func _draw_hud() -> void:
 	_mark("Score panel")
 	# Score panel
 	var sw := minf(580.0, vw - 300.0)
+	# No plate, as with the health bars: shadowed text and slanted bars straight over the game.
 	var sr := Rect2((vw - sw) / 2.0, safe.position.y + 10.0, sw, 64)
-	draw_rect(sr, FELT)
-	frame(sr, LINE)
 	var colw := (sw - 150.0) / 2.0
 	var info := m.hud(u.team)
 	for t in 2:
 		var x := sr.position.x + 12.0 if t == 0 else sr.end.x - 12.0 - colw
 		var al := HORIZONTAL_ALIGNMENT_LEFT if t == 0 else HORIZONTAL_ALIGNMENT_RIGHT
-		text(Rect2(x, sr.position.y + 7, colw, 14), main.team_label[t], 11, BONE if t == u.team else ASH, al, true)
-		text(Rect2(x, sr.position.y + 20, colw, 30), info.big[t], 26, GameData.TEAM_COLOR[t], al, true)
-		draw_rect(Rect2(x, sr.position.y + 52, colw, 5), Color(1, 1, 1, 0.1))
-		var fw := colw * clampf(info.frac[t], 0, 1)
-		draw_rect(Rect2(x if t == 0 else x + colw - fw, sr.position.y + 52, fw, 5), GameData.TEAM_COLOR[t])
+		stext(Rect2(x, sr.position.y + 7, colw, 14), main.team_label[t], 11, BONE if t == u.team else Color(BONE, 0.75), al, true)
+		stext(Rect2(x, sr.position.y + 20, colw, 30), info.big[t], 26, GameData.TEAM_COLOR[t], al, true)
+		var bar := Rect2(x, sr.position.y + 52, colw - 4.0, 7)
+		var fw := bar.size.x * clampf(info.frac[t], 0, 1)
+		_block(Rect2(bar.position + Vector2(1.5, 1.5), bar.size), 3.0, Color(0, 0, 0, 0.3))   # a faint shadow
+		_block(bar, 3.0, Color(1, 1, 1, 0.2))
+		_block(Rect2(bar.position.x if t == 0 else bar.end.x - fw, bar.position.y, fw, bar.size.y), 3.0, GameData.TEAM_COLOR[t])
 	var left := int(ceil(info.time_left))
-	text(Rect2(sr.get_center().x - 75, sr.position.y + 8, 150, 28), "%d:%02d" % [left / 60, left % 60], 24, BONE, HORIZONTAL_ALIGNMENT_CENTER, true)
-	text(Rect2(sr.get_center().x - 85, sr.position.y + 40, 170, 16), info.status, 11, info.status_col, HORIZONTAL_ALIGNMENT_CENTER, true)
+	stext(Rect2(sr.get_center().x - 75, sr.position.y + 8, 150, 28), "%d:%02d" % [left / 60, left % 60], 24, BONE, HORIZONTAL_ALIGNMENT_CENTER, true)
+	stext(Rect2(sr.get_center().x - 85, sr.position.y + 40, 170, 16), info.status, 11, info.status_col, HORIZONTAL_ALIGNMENT_CENTER, true)
 	if info.has("route"):
 		_draw_route_bar(Rect2(sr.position.x + 40.0, sr.end.y + 6.0, sr.size.x - 80.0, 22.0), info.route)
 
@@ -1149,6 +1164,7 @@ func _draw_takedowns(u: Unit) -> void:
 		stext(Rect2(0, y, vw, 18), Loc.t("tk_count") % u.kills, 13, Color(BONE, 0.85), HORIZONTAL_ALIGNMENT_CENTER, true)
 
 
+var mode_note_t := 0.0    ## seconds left on the how-to-win note of a mode played for the first time
 var voice_note_t := 0.0   ## seconds left on the proximity-voice note
 var _temp_t := -10.0
 var _temp_txt := ""
@@ -1737,6 +1753,8 @@ func _in_game() -> bool:
 func _game_region(p: Vector2) -> String:
 	if pause_rect().has_point(p):
 		return "pause"
+	if main.tutorial != null and tut_skip_rect().has_point(p):
+		return "tut_skip"
 	if hero_rect().has_point(p) and main.can_change_now() and not main.match_node.demo:
 		return "hero"
 	if _mic_shown() and mic_rect().has_point(p):
@@ -1798,10 +1816,12 @@ func _input(event: InputEvent) -> void:
 		mouse_down = event.pressed
 		if panel == "layout" and _layout_touch(-2, event.position, event.pressed):
 			return
-		if _in_game() and not hero_pick:
+		if _in_game() and not _ui_over_game():
 			if event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 				if pause_rect().has_point(event.position):
 					main.on_button("pause")
+				elif main.tutorial != null and tut_skip_rect().has_point(event.position):
+					main.on_button("tut:skip")
 				elif hero_rect().has_point(event.position) and main.can_change_now():
 					main.on_button("hero_pick")
 				else:
@@ -1838,12 +1858,13 @@ func _input(event: InputEvent) -> void:
 			KEY_SPACE: jump_q = true
 			KEY_ESCAPE, KEY_P: main.on_button("pause_toggle")
 			KEY_H: main.on_button("hero_pick")
+			KEY_F1: if main.tutorial != null: main.on_button("tut:skip")
 
 
 func _on_touch(index: int, p: Vector2, pressed: bool) -> void:
 	if panel == "layout" and _layout_touch(index, p, pressed):
 		return
-	if not _in_game() or hero_pick:
+	if not _in_game() or _ui_over_game():
 		if pressed:
 			_button_touch[index] = _hit_id(p)
 			_pressed_id = _button_touch[index]
@@ -1863,6 +1884,7 @@ func _on_touch(index: int, p: Vector2, pressed: bool) -> void:
 		match _game_region(p):
 			"pause": main.on_button("pause")
 			"hero": main.on_button("hero_pick")
+			"tut_skip": main.on_button("tut:skip")
 			"mic": main.voice.ptt_down = not main.voice.ptt_down   # phones: tap to talk, tap to stop
 			"fire":
 				_fire_id = index
@@ -2146,6 +2168,60 @@ func _head_mic(v: Unit, at: Vector2) -> void:
 		_mic_icon(at + Vector2(0, 1), green, 0.5 + 0.12 * lv)
 	elif String(pl.get("mic", "")) != "":
 		_mic_icon(at + Vector2(0, 1), Color(BONE, 0.45), 0.42)
+
+
+## Buttons drawn over the running game take clicks and taps: the hero picker, the tutorial's end card.
+func _ui_over_game() -> bool:
+	return hero_pick or (main.tutorial != null and main.tutorial.finished())
+
+
+func tut_skip_rect() -> Rect2:
+	return Rect2(Vector2((vw + minf(620.0, vw - 40.0)) / 2.0 - 102.0, safe.position.y + 106.0), Vector2(90, 30))
+
+
+## The tutorial's prompt under the score: step n of 9, what to do, how on this device, a progress
+## bar. At the end, a card with "play a match" and "home" (#37).
+func _draw_tutorial() -> void:
+	var tut: Tutorial = main.tutorial
+	var k := tut.key()
+	var w := minf(620.0, vw - 40.0)
+	if tut.finished():
+		var r := Rect2((vw - w) / 2.0, vh * 0.26, w, 210)
+		draw_rect(r, Color(0.040, 0.092, 0.100, 0.92))
+		frame(r, GOLD, 2.0)
+		text(Rect2(r.position + Vector2(24, 18), Vector2(w - 48, 40)), Loc.t("tut_done"), 30, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+		text_wrap(Rect2(r.position + Vector2(24, 64), Vector2(w - 48, 60)), Loc.t("tut_done_sub"), 14, ASH)
+		var bw := (w - 58.0) / 2.0
+		button(Rect2(r.position.x + 24, r.end.y - 70, bw, 50), Loc.t("tut_play"), "tut:play", true, 18)
+		button(Rect2(r.position.x + 34 + bw, r.end.y - 70, bw, 50), Loc.t("tut_home"), "tut:home", false, 16)
+		return
+	var r := Rect2((vw - w) / 2.0, safe.position.y + 96.0, w, 92)
+	draw_rect(r, Color(0.040, 0.092, 0.100, 0.85))
+	frame(r, Color(GOLD, 0.8), 1.5)
+	text(Rect2(r.position + Vector2(18, 10), Vector2(200, 16)), Loc.t("tut_step") % [tut.step + 1, Tutorial.STEPS.size() - 1], 11, GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
+	stext(Rect2(r.position + Vector2(18, 26), Vector2(w - 130, 26)), Loc.t("tut_" + k), 20, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+	stext(Rect2(r.position + Vector2(18, 54), Vector2(w - 36, 18)), Loc.t("tut_%s_%s" % [k, "touch" if touch_mode else "pc"]), 13, Color(BONE, 0.85))
+	var bar := Rect2(r.position.x + 18, r.end.y - 12, w - 36, 4)
+	draw_rect(bar, Color(1, 1, 1, 0.12))
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * tut.progress, bar.size.y)), Color(0.45, 0.95, 0.5))
+	var sk := tut_skip_rect()
+	draw_rect(sk, Color(0, 0, 0, 0.3))
+	frame(sk, LINE)
+	text(sk, Loc.t("tut_skip") if touch_mode else Loc.t("tut_skip") + " (F1)", 11, BONE, HORIZONTAL_ALIGNMENT_CENTER, true, true)
+
+
+## The first match in each mode: how it is won, under the score for a few seconds (#37).
+func _draw_mode_note() -> void:
+	if mode_note_t <= 0.0 or main.tutorial != null:
+		return
+	var a := clampf(mode_note_t, 0.0, 1.0)
+	var w := minf(600.0, vw - 40.0)
+	var r := Rect2((vw - w) / 2.0, safe.position.y + 96.0, w, 84)
+	draw_rect(r, Color(0.040, 0.092, 0.100, 0.82 * a))
+	frame(r, Color(GOLD, 0.7 * a), 1.5)
+	var mode := Maps.mode()
+	stext(Rect2(r.position + Vector2(18, 10), Vector2(w - 36, 22)), Loc.t("mode_how") % Maps.txt(Maps.get_map(), "name"), 15, Color(GOLD, a), HORIZONTAL_ALIGNMENT_LEFT, true)
+	text_wrap(Rect2(r.position + Vector2(18, 36), Vector2(w - 36, 44)), Loc.t("mhelp_" + mode), 13, Color(BONE, a))
 
 
 ## Hero voice lines as captions, low in the middle like film subtitles: "Name: words". Ultimate lines
@@ -2438,10 +2514,13 @@ func _draw_settings() -> void:
 			_choice_row(p, y, Loc.t("set_fps"), [Loc.t("off"), "FPS", Loc.t("perf_full")], ["set:fps:0", "set:fps:1", "set:fps:2"], Settings.perf)
 			y += step
 			_choice_row(p, y, Loc.t("set_lang"), ["Türkçe", "English"], ["set:lang:tr", "set:lang:en"], 0 if Loc.lang == "tr" else 1)
+			y += step
+			# the practice round again (#37), and on computers the log folder, side by side
+			var full := p.size.x - 48.0
+			var half := (full - 8.0) / 2.0 if not OS.has_feature("mobile") else full
+			button(Rect2(p.position.x + 24, y, half, 40), Loc.t("tut_again"), "tut:start", false, 13)
 			if not OS.has_feature("mobile"):
-				y += step
-				text(Rect2(p.position.x + 24, y, p.size.x * 0.4, 40), Loc.t("set_logs"), 15, BONE, HORIZONTAL_ALIGNMENT_LEFT, true, true)
-				button(Rect2(p.position.x + p.size.x * 0.42, y, p.end.x - 24.0 - (p.position.x + p.size.x * 0.42), 40), Loc.t("logs_open"), "set:logs", false, 13)
+				button(Rect2(p.position.x + 32 + half, y, half, 40), Loc.t("logs_open"), "set:logs", false, 13)
 		"video":
 			_choice_row(p, y, Loc.t("set_preset"), [Loc.t("q_low"), Loc.t("q_med"), Loc.t("q_high"), Loc.t("q_custom")],
 				["set:q:0", "set:q:1", "set:q:2", "set:none"], Settings.quality)
@@ -2606,6 +2685,18 @@ func _draw_story() -> void:
 	y += 18.0
 	token(hero.key, Vector2(x + 24, y + 24), 23, hero.color, 2.5)
 	text(Rect2(x + 56, y, w - 56, 46), Loc.upper(String(hero.name)), 34, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+	# matchups, top right: who this hero does well against, and who to watch out for
+	var cn: Array = HeroStory.COUNTERS.get(hero.key, [[], []])
+	for row in 2:
+		var ry := p.position.y + 16.0 + row * 34.0
+		text(Rect2(p.end.x - 250, ry + 6, 130, 18), Loc.t("vs_strong" if row == 0 else "vs_weak"), 11, Color(0.55, 1.0, 0.6) if row == 0 else RED, HORIZONTAL_ALIGNMENT_RIGHT, true)
+		for j in cn[row].size():
+			var hk: String = cn[row][j]
+			var hc := Color.WHITE
+			for h in GameData.HEROES:
+				if h.key == hk:
+					hc = h.color
+			token(hk, Vector2(p.end.x - 100 + j * 34.0, ry + 15), 14, hc, 1.5)
 	y += 54.0
 	text(Rect2(x, y, w, 20), GameData.txt(hero, "title"), 14, ASH)
 	y += 30.0
