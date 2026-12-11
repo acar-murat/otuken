@@ -102,6 +102,16 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: the home screen sees the hero from the front too
+
+- **Owner:** "why am i seeing hero from top it should show in front of it".
+- **Problem:** the home view (6.6 m away) still used the steeper height factor (about 2.0) from the
+  "fill the background" change.
+- **Fix:** every page now uses the original near-eye-level factor of 1.4. A band of night sky shows above
+  the trees again; seeing the hero from the front matters more to the owner.
+
+![Home from the front](history/home_front_view.png)
+
 ### 2026-12-11: our own display font, Otuken Orkhon
 
 - **Owner request:** a clean, geometric display face inspired by the Orkhon and Yenisey runes. Tall and
