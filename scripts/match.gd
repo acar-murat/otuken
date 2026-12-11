@@ -7,6 +7,7 @@ extends Node3D
 signal hurt_from(from: Vector2, frac: float)   ## the player was hit from `from` (x, z) for `frac` of their health
 signal feed(text: String, team: int)
 ## A kill, for the feed: each side is drawn in its own team colour so mirror picks stay clear.
+signal assist(victim: String, victim_name: String)   ## the player hit someone an ally then took down
 signal kill_feed(killer: String, killer_team: int, victim: String, victim_team: int, by_player: bool, of_player: bool, killer_name: String, victim_name: String)
 signal banner(title: String, sub: String)
 signal ended(winner: int)
@@ -469,6 +470,8 @@ func heal(src: Unit, t: Unit, amt: float) -> void:
 func damage(src: Unit, t: Unit, amt: float, from: Vector2, headshot := false, quiet := false, pure := false) -> void:
 	if not t.alive or t.team == src.team:
 		return
+	if src.is_player:
+		t.set_meta("player_hit_t", time)   # for assists
 	if not pure and t.untouchable():
 		return
 	if t.status("ring") and not headshot and not pure:
@@ -587,6 +590,9 @@ func _kill(t: Unit, src: Unit) -> void:
 		if e.alive and e.hero.key == "erlik" and e.pos2().distance_to(t.pos2()) < 15.0:
 			e.ult = minf(100.0, e.ult + 8.0)   # Tribute
 	kill_feed.emit(src.hero.name, src.team, t.hero.name, t.team, src.is_player, t.is_player, src.display_name(), t.display_name())
+	if not src.is_player and player != null and t.team != player.team and time - float(t.get_meta("player_hit_t", -99.0)) < 8.0:
+		assist.emit(t.hero.name, t.display_name())
+	t.remove_meta("player_hit_t")
 	if src.is_player:
 		sound.emit("kill")
 		Settings.buzz(45, 0.8)

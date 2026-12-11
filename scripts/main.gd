@@ -65,6 +65,7 @@ var _auto_next := 0.0
 var _pit_t := -1.0
 var _cast_i := -1
 var _picked_once := false
+var _tk_step := -1
 var _auto_dug := false
 var _auto_nav_seen := 0
 var _shots_dir := ""
@@ -225,6 +226,11 @@ func _start_pending() -> void:
 	add_child(match_node)
 	match_node.feed.connect(_on_feed)
 	match_node.kill_feed.connect(_on_kill_feed)
+	match_node.assist.connect(func(v: String, vn: String) -> void:
+		if not match_node.demo:
+			_push_notice(vn, v, true))
+	takedowns.clear()
+	killed_by = {}
 	match_node.banner.connect(_on_banner)
 	match_node.ended.connect(_on_ended)
 	match_node.sound.connect(func(c: String) -> void: if not match_node.demo: sfx.play(c))
@@ -543,6 +549,29 @@ func _on_kill_feed(killer: String, killer_team: int, victim: String, victim_team
 		mine = by_player or of_player })
 	if feed_items.size() > 5:
 		feed_items.pop_back()
+	if by_player and not of_player:
+		_push_notice(victim_name if victim_name != "" else victim, victim, false)
+	if of_player and not by_player:
+		killed_by = { name = killer_name if killer_name != "" else killer, hero = killer }
+
+
+var takedowns: Array[Dictionary] = []   ## your recent takedowns/assists under the crosshair (#22)
+var killed_by := {}                      ## who took you down last (the death screen)
+var _streak := 0
+var _streak_t := -99.0
+
+
+## A takedown (or assist) notice under the crosshair; takedowns within 4 s of each other make a
+## streak (double, triple...).
+func _push_notice(victim_name: String, victim_hero: String, assist: bool) -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	if not assist:
+		_streak = _streak + 1 if now - _streak_t < 4.0 else 1
+		_streak_t = now
+	takedowns.push_front({ name = victim_name, hero = victim_hero, assist = assist, born = now, streak = 0 if assist else _streak })
+	Log.i("match", "%s: %s (%s), streak %d" % ["assist" if assist else "takedown", victim_name, victim_hero, _streak])
+	if takedowns.size() > 3:
+		takedowns.pop_back()
 
 
 func _on_banner(title: String, sub: String) -> void:
@@ -1164,6 +1193,22 @@ func _auto_tick(dt: float) -> void:
 	if _picked_once and screen.hero_pick and match_node.time > 3.0:
 		on_button("dead_hero:" + OS.get_environment("OTUKEN_HEROPICK"))
 		Log.i("autotest", "picked in the base: now %s, match time %.1f, state %s" % [match_node.player.hero.key, match_node.time, State.keys()[state]])
+	# OTUKEN_TAKEDOWN=1 (tests, #22): the player takes down three foes in a row (a triple), then
+	# helps an ally take one (an assist), then is taken down, for screenshots of every notice
+	if OS.get_environment("OTUKEN_TAKEDOWN") != "" and state == State.PLAYING and not match_node.demo:
+		var step := int(match_node.time - 4.0)
+		if step >= 0 and step != _tk_step and step <= 8:
+			_tk_step = step
+			var pl := match_node.player
+			var foes := match_node.units.filter(func(e: Unit) -> bool: return e.alive and e.team != pl.team)
+			var mates := match_node.units.filter(func(e: Unit) -> bool: return e.alive and e.team == pl.team and e != pl)
+			if step <= 2 and not foes.is_empty():
+				match_node.damage(pl, foes[0], 99999.0, pl.pos2(), false, false, true)
+			elif step == 4 and not foes.is_empty() and not mates.is_empty():
+				match_node.damage(pl, foes[0], 10.0, pl.pos2(), false, false, true)
+				match_node.damage(mates[0], foes[0], 99999.0, mates[0].pos2(), false, false, true)
+			elif step == 7 and not foes.is_empty():
+				match_node.damage(foes[0], pl, 99999.0, foes[0].pos2(), false, false, true)
 	# OTUKEN_CAST=1 (tests): the player casts alt, skill, skill2 and ult in turn every 2 s, ignoring
 	# cooldowns, so screenshots catch every effect from the player's own view
 	if OS.get_environment("OTUKEN_CAST") != "" and state == State.PLAYING and match_node.player.alive and match_node.time > 3.0:

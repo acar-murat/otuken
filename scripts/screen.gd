@@ -840,6 +840,7 @@ func _draw_hud() -> void:
 			draw_rect(Rect2(vw - w, 0, w, vh), Color(RED, a))
 
 	_draw_hit_dirs(u, cam, now)
+	_draw_takedowns(u)
 
 	_mark("Health bars over heroes ")
 	# Health bars over heroes you can see (enemies only in line of sight).
@@ -1081,6 +1082,15 @@ func _draw_hud() -> void:
 		draw_rect(dr, Color(0.040, 0.092, 0.100, 0.85))
 		text(Rect2(dr.position + Vector2(0, 8), Vector2(dr.size.x, 36)), Loc.t("fallen"), 32, BONE, HORIZONTAL_ALIGNMENT_CENTER, true)
 		text(Rect2(dr.position + Vector2(0, 46), Vector2(dr.size.x, 20)), Loc.t("respawn") % ceili(u.respawn), 14, ASH, HORIZONTAL_ALIGNMENT_CENTER)
+		if not main.killed_by.is_empty():   # who took you down, with their portrait
+			var kb: Dictionary = main.killed_by
+			var kk := _key_of(String(kb.hero))
+			var line := Loc.t("killed_by") % ("%s (%s)" % [kb.name, kb.hero] if String(kb.name) != String(kb.hero) else String(kb.name))
+			var lw := bold.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 34.0
+			var lx := (vw - lw) / 2.0
+			if kk != "":
+				token(kk, Vector2(lx + 11, dr.position.y - 16), 11, RED, 1.5)
+			stext(Rect2(lx + 28, dr.position.y - 26, lw, 20), line, 14, RED.lightened(0.3), HORIZONTAL_ALIGNMENT_LEFT, true)
 		if not main.net.active() and not main.match_node.demo:
 			# change hero while waiting: the pick is used at the respawn
 			var heroes := GameData.side(main.side)
@@ -1099,6 +1109,37 @@ func _draw_hud() -> void:
 				token(h.key, r.get_center() + Vector2(0, -6), tw * 0.32, h.color)
 				text(Rect2(r.position + Vector2(0, tw - 18), Vector2(tw, 14)), String(h.name).get_slice(" ", 0), 10, BONE, HORIZONTAL_ALIGNMENT_CENTER)
 				hit(r, "dead_hero:" + String(h.key))
+
+
+## Your takedowns under the crosshair (#22): the victim's portrait and name, a streak title for
+## quick multi-kills, assists in a softer colour, and the match's takedown count. Each fades after 2.4 s.
+func _draw_takedowns(u: Unit) -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	var y := vh * 0.6
+	var shown := 0
+	for t in main.takedowns:
+		var age := now - float(t.born)
+		if age > 2.4:
+			continue
+		var a := clampf(minf(age / 0.12, (2.4 - age) / 0.5), 0.0, 1.0)
+		var pop := 1.0 + 0.25 * maxf(0.0, 1.0 - age / 0.18)
+		var col := (Color(0.75, 0.9, 0.88) if t.assist else Color(1.0, 0.42, 0.34))
+		var title := Loc.t("tk_assist") if t.assist else Loc.t("tk_you")
+		var multi: PackedStringArray = Loc.t("tk_multi").split("|")
+		if not t.assist and int(t.streak) >= 2:
+			title = multi[mini(int(t.streak) - 2, multi.size() - 1)] + " " + title
+		var size := int((20 if shown == 0 else 14) * pop)
+		var line := "%s  %s" % [title, String(t.name)]
+		var w := bold.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 30.0
+		var x := (vw - w) / 2.0
+		var hk := _key_of(String(t.hero))
+		if hk != "":
+			token(hk, Vector2(x + 10, y + size * 0.55), 10.0 * pop, Color(col, a), 1.5)
+		stext(Rect2(x + 26, y, w, size + 6), line, size, Color(col, a), HORIZONTAL_ALIGNMENT_LEFT, true)
+		y += size + 10.0
+		shown += 1
+	if shown > 0 and u.kills > 0:
+		stext(Rect2(0, y, vw, 18), Loc.t("tk_count") % u.kills, 13, Color(BONE, 0.85), HORIZONTAL_ALIGNMENT_CENTER, true)
 
 
 var _vig: Texture2D

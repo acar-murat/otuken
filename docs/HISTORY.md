@@ -102,6 +102,21 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: takedown notices, assists and "taken down by" (#22)
+
+![Triple takedown and an assist under the crosshair](history/takedowns.png)
+
+- **Under the crosshair** (`screen._draw_takedowns`): for each of your takedowns, the victim's portrait and
+  "TAKEDOWN <name>" in red, popping in and fading after 2.4 s; takedowns within 4 s of each other make
+  a streak title (DOUBLE / TRIPLE / QUADRA / PENTA / LEGENDARY, Turkish ÇİFTE / ÜÇLÜ / DÖRTLÜ / BEŞLİ /
+  DESTANSI); assists in pale turquoise ("ASSIST <name>"); under them "N takedowns this match".
+  The newest line is 20 px, older ones 14 px. The existing kill sound plays.
+- **Assists:** `Match.damage()` stamps `player_hit_t` on a foe the player hurts; when an ally takes that
+  foe down within 8 s, `Match.assist` fires.
+- **Death screen:** "Taken down by <name> (<hero>)" with the killer's portrait (`main.killed_by`).
+- **Test:** `OTUKEN_TAKEDOWN=1` stages a triple takedown, an assist and the player's death; the log
+  shows "takedown: … streak 1/2/3" and "assist: …".
+
 ### 2026-12-11: change hero in your base, without pausing
 
 - **Owner feedback:** "I don't want to pause the game to change hero, I want to change at base."
