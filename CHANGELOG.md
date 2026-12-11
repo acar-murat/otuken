@@ -10,7 +10,7 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 - The PLAY button on the home screen is smaller.
 - New logo: the wolf on a rock inside a turquoise crescent, in a gold rounded-square frame, on the app icon, the splash screen, the top bar and the wolf banners of the dais.
 - Turquoise instead of blue: your team, shields, ally names and the menus now use the logo's turquoise and dark teal.
-- Health bars sit on a dark plate again, so they read clearly over sky, snow and grass.
+- Health bars look like Overwatch's: slanted blocks of 25 points (white health, yellow armour, turquoise shields) floating over the game with no plate behind, and the big number above.
 
 ## 0.5.0 (2026-12-11)
 

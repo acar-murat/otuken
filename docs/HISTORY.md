@@ -102,6 +102,22 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: health bars exactly like Overwatch / Marvel Rivals, no plate (#32 redone)
+
+![PC](history/ow_health_pc.png) ![Phone](history/ow_health_phone.png)
+
+- **Owner feedback:** the dark plate added for #32 was a misunderstanding: no dark background at all;
+  the bar should look exactly like Overwatch's (reference: slanted 25-point blocks, white health,
+  yellow armour, blue shields, a big "400 / 400" above).
+- **`health_bar()` rewritten:** slanted blocks (`_block()`, a parallelogram leaning right) of 25 points
+  (50 on the small bars over heads) with gaps; each pool fills its blocks in its colour (health white
+  or team colour, armour yellow, shields turquoise, overhealth green past the end); missing points
+  are dim white blocks; a faint 1–2 px drop shadow per block, no plate. The PC panel's "points just
+  lost" flash is now drawn inside the blocks (`ghost` argument).
+- **Panels:** the phone panel's felt plate and the PC panel's dark backing are gone; the number and
+  name are drawn with `stext()` (text with a 1.5 px shadow). The phone panel shows the big number
+  over the blocks like the PC one.
+
 ### 2026-12-11: hero change and story live on the HEROES page
 
 ![Home](history/home_no_buttons.png) ![Heroes page with the story button](history/heroes_story.png)

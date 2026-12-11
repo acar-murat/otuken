@@ -200,37 +200,60 @@ const SHIELD_COL := Color(0.5, 0.93, 0.95)
 const OVER_COL := Color(0.45, 1.0, 0.72)
 
 
-## One bar, as Overwatch draws it: health, then armour (orange), then shields (blue), then
-## overhealth (green) running past the end; a notch every 25 points.
-func health_bar(r: Rect2, u: Unit, health_col: Color, big: bool) -> void:
+## One bar, as Overwatch and Marvel Rivals draw it: no backing plate, just slanted blocks of 25
+## points (50 on the small bars over heads) floating over the game. Health first (white, or the
+## team colour over heads), then armour (yellow), then shields (turquoise), then overhealth (green)
+## past the end. Missing points show as dim blocks; `ghost` (the PC panel) lights the points just
+## lost for a moment. Small bars get a faint 1 px shadow so they stay readable over the sky.
+func health_bar(r: Rect2, u: Unit, health_col: Color, big: bool, ghost := -1.0) -> void:
 	var full := u.total_max()
-	var span := full + u.over
-	var k := r.size.x / maxf(span, 1.0)
-	# a solid dark plate with a thin rim, and the empty part as a dark slot (Overwatch style), so
-	# the bar reads the same over bright sky, snow and grass
-	var pad := 2.0 if big else 1.5
-	draw_rect(r.grow(pad), Color(0.016, 0.035, 0.04, 0.88))
-	draw_rect(r.grow(pad), Color(1, 1, 1, 0.12), false, 1.0)
-	draw_rect(Rect2(r.position, Vector2(full * k, r.size.y)), Color(0.13, 0.17, 0.18, 0.95))
-	var x := r.position.x
-	# the missing part of each pool shows as a dim slot, so you see what armour or shield is gone
-	for part in [[u.hp, u.max_hp, health_col], [u.armor, u.armor_max, ARMOR_COL], [u.shield, u.shield_max, SHIELD_COL]]:
-		var have: float = part[0]
-		var cap: float = part[1]
-		if cap <= 0.0:
-			continue
-		var c: Color = part[2]
-		draw_rect(Rect2(x, r.position.y, have * k, r.size.y), c)
-		x += cap * k
-	if u.over > 0.0:
-		draw_rect(Rect2(r.position.x + full * k, r.position.y, u.over * k, r.size.y), OVER_COL)
-	# 25-point notches (every 50 on small bars, so they stay readable)
+	var span := maxf(full + u.over, 1.0)
 	var step := 25.0 if big else 50.0
-	var n := step
-	while n < span - 1.0:
-		var nx := r.position.x + n * k
-		draw_line(Vector2(nx, r.position.y), Vector2(nx, r.end.y), Color(0, 0, 0, 0.55), 1.0 if not big else 1.5)
-		n += step
+	var n := maxi(1, ceili(span / step - 0.001))
+	var gap := 3.0 if big else 1.0
+	var skew := r.size.y * (0.45 if big else 0.3)
+	var bw := (r.size.x - skew - gap * (n - 1)) / n
+	# where each pool's points sit along the bar, and how many it has now
+	var pools := []
+	var at := 0.0
+	for part in [[u.hp, u.max_hp, health_col], [u.armor, u.armor_max, ARMOR_COL], [u.shield, u.shield_max, SHIELD_COL]]:
+		if part[1] > 0.0:
+			pools.append([at, at + float(part[0]), part[2]])
+			at += float(part[1])
+	if u.over > 0.0:
+		pools.append([full, full + u.over, OVER_COL])
+	var tot := u.hp + u.armor + u.shield
+	for i in n:
+		var a := i * step
+		var b := minf(span, a + step)
+		var x0 := r.position.x + i * (bw + gap)
+		var w := bw * (b - a) / step
+		if not big:
+			_block(Rect2(x0 + 1.0, r.position.y + 1.0, w, r.size.y), skew, Color(0, 0, 0, 0.45))
+		_block(Rect2(x0, r.position.y, w, r.size.y), skew, Color(1, 1, 1, 0.2 if big else 0.28))   # empty
+		if ghost > tot and ghost > a and tot < b:
+			var g0 := maxf(a, tot)
+			var g1 := minf(b, ghost)
+			_block(Rect2(x0 + w * (g0 - a) / (b - a), r.position.y, w * (g1 - g0) / (b - a), r.size.y), skew, Color(1, 0.55, 0.45, 0.75))
+		for p in pools:
+			var f0 := maxf(a, p[0])
+			var f1 := minf(b, p[1])
+			if f1 > f0:
+				_block(Rect2(x0 + w * (f0 - a) / (b - a), r.position.y, w * (f1 - f0) / (b - a), r.size.y), skew, p[2])
+
+
+## A parallelogram leaning right (top edge shifted by `skew`): one block of a health bar.
+func _block(r: Rect2, skew: float, c: Color) -> void:
+	if r.size.x <= 0.2:
+		return
+	draw_colored_polygon(PackedVector2Array([Vector2(r.position.x + skew, r.position.y), Vector2(r.end.x + skew, r.position.y),
+		r.end, Vector2(r.position.x, r.end.y)]), c)
+
+
+## Text with a soft 1 px shadow, for HUD text drawn straight over the game (no panel behind it).
+func stext(r: Rect2, s: String, size: int, c: Color, halign := HORIZONTAL_ALIGNMENT_LEFT, is_bold := false) -> void:
+	text(Rect2(r.position + Vector2(1.5, 1.5), r.size), s, size, Color(0, 0, 0, 0.55 * c.a), halign, is_bold)
+	text(r, s, size, c, halign, is_bold)
 
 
 var _hit_dirs: Array[Dictionary] = []   ## recent hits on the player: from (x, z), frac, t
@@ -951,13 +974,15 @@ func _draw_hud() -> void:
 	if touch_mode:
 		# Phones: bottom left, in the corner under the move stick's area (the stick floats wherever
 		# the thumb lands, so the panel never blocks it); the portrait sticks out left, so inset it.
+		# no plate behind it: portrait, the number and the slanted blocks straight over the game
 		var mr := Rect2(Vector2(safe.position.x + 36.0, safe.end.y - 72.0), Vector2(230, 60))
-		draw_rect(mr, FELT)
-		token(u.hero.key, mr.position + Vector2(-2, 30), 20, u.hero.color, 2.0, true)
-		text(Rect2(mr.position + Vector2(26, 6), Vector2(196, 20)), Loc.upper(String(u.hero.name)), 17, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
-		health_bar(Rect2(mr.position + Vector2(26, 29), Vector2(194, 11)), u, BONE, true)
+		token(u.hero.key, mr.position + Vector2(-2, 32), 20, u.hero.color, 2.0, true)
 		var tot := u.hp + u.armor + u.shield
-		text(Rect2(mr.position + Vector2(26, 42), Vector2(194, 16)), ("%d / %d" % [ceili(tot), int(u.total_max())]) + ("  +%d" % ceili(u.over) if u.over >= 1.0 else ""), 11, ASH)
+		var num := str(ceili(tot))
+		stext(Rect2(mr.position + Vector2(26, 2), Vector2(120, 30)), num, 24, RED if u.hp_frac() < 0.3 else BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+		var nw := bold.get_string_size(num, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+		stext(Rect2(mr.position + Vector2(30 + nw, 12), Vector2(120, 16)), "/ %d" % int(u.total_max()) + ("  +%d" % ceili(u.over) if u.over >= 1.0 else ""), 12, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+		health_bar(Rect2(mr.position + Vector2(26, 34), Vector2(200, 12)), u, BONE, true)
 	else:
 		_pc_health(u, now)
 
@@ -1396,27 +1421,20 @@ func _pc_health(u: Unit, now: float) -> void:
 		_ghost_hp = tot
 		_ghost_t = 0.0
 	var base := Vector2(safe.position.x + 24.0 * k, safe.end.y - 26.0 * k)
-	# a soft dark backing, so the numbers read over bright grass and sky
-	var back := Rect2(base.x - 12.0 * k, base.y - 100.0 * k, 360.0 * k, 112.0 * k)
-	for i in 4:
-		draw_rect(back.grow(-i * 5.0), Color(0.020, 0.055, 0.060, 0.18 + i * 0.1))
+	# no backing plate (Overwatch style): shadowed text and blocks straight over the game
 	token(u.hero.key, base + Vector2(28, -44) * k, 28.0 * k, u.hero.color, 2.5, true)
 	var x := base.x + 66.0 * k
-	text(Rect2(x, base.y - 92.0 * k, 260 * k, 20 * k), Loc.upper(String(u.hero.name)), int(14 * k), BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+	stext(Rect2(x, base.y - 92.0 * k, 260 * k, 20 * k), Loc.upper(String(u.hero.name)), int(14 * k), BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
 	var big := str(ceili(tot))
 	var low := u.hp_frac() < 0.3 and u.alive
 	var bc := RED if low else BONE
 	if low:
 		bc = bc.lerp(BONE, 0.5 + 0.5 * sin(now * 8.0))
-	text(Rect2(x, base.y - 76.0 * k, 160 * k, 44 * k), big, int(40 * k), bc, HORIZONTAL_ALIGNMENT_LEFT, true)
+	stext(Rect2(x, base.y - 76.0 * k, 160 * k, 44 * k), big, int(40 * k), bc, HORIZONTAL_ALIGNMENT_LEFT, true)
 	var bw := bold.get_string_size(big, HORIZONTAL_ALIGNMENT_LEFT, -1, int(40 * k)).x
-	text(Rect2(x + bw + 6.0 * k, base.y - 58.0 * k, 120 * k, 20 * k), "/ %d" % int(u.total_max()) + ("  +%d" % ceili(u.over) if u.over >= 1.0 else ""), int(15 * k), ASH, HORIZONTAL_ALIGNMENT_LEFT, true)
+	stext(Rect2(x + bw + 6.0 * k, base.y - 58.0 * k, 120 * k, 20 * k), "/ %d" % int(u.total_max()) + ("  +%d" % ceili(u.over) if u.over >= 1.0 else ""), int(15 * k), BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
 	var bar := Rect2(x, base.y - 26.0 * k, 260.0 * k, 14.0 * k)
-	var span := u.total_max() + u.over
-	if _ghost_hp > tot:
-		var gk := bar.size.x / maxf(span, 1.0)
-		draw_rect(Rect2(bar.position.x + tot * gk, bar.position.y, (_ghost_hp - tot) * gk, bar.size.y), Color(1, 0.85, 0.75, 0.55))
-	health_bar(bar, u, BONE, true)
+	health_bar(bar, u, BONE, true, _ghost_hp)
 
 
 ## "4 v 5": how many of each side are up, above the kill feed (your side first, in its colour).
