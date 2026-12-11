@@ -846,6 +846,7 @@ func _draw_hud() -> void:
 	_draw_hit_dirs(u, cam, now)
 	_draw_takedowns(u)
 	_draw_voice_note()
+	_draw_captions()
 
 	_mark("Health bars over heroes ")
 	# Health bars over heroes you can see (enemies only in line of sight).
@@ -2147,6 +2148,28 @@ func _head_mic(v: Unit, at: Vector2) -> void:
 		_mic_icon(at + Vector2(0, 1), Color(BONE, 0.45), 0.42)
 
 
+## Hero voice lines as captions, low in the middle like film subtitles: "Name: words". Ultimate lines
+## are larger and gold-edged (#40).
+func _draw_captions() -> void:
+	var caps: Array[Dictionary] = main.lines.captions
+	var y := vh * 0.74
+	for i in range(caps.size() - 1, -1, -1):
+		var c: Dictionary = caps[i]
+		var a := clampf(float(c.t) / 0.4, 0.0, 1.0)
+		var size := 17 if c.ult else 14
+		var who := String(c.name) + ": "
+		var ww := font.get_string_size(who, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		var tw := font.get_string_size(String(c.text), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		var w := ww + tw + 24.0
+		var r := Rect2((vw - w) / 2.0, y, w, size + 12.0)
+		draw_rect(r, Color(0, 0, 0, 0.45 * a))
+		if c.ult:
+			frame(r, Color(GOLD, 0.6 * a))
+		text(Rect2(r.position.x + 12, r.position.y, ww, r.size.y), who, size, Color(c.col, a), HORIZONTAL_ALIGNMENT_LEFT, true, true)
+		text(Rect2(r.position.x + 12 + ww, r.position.y, tw + 4, r.size.y), String(c.text), size, Color(BONE, a), HORIZONTAL_ALIGNMENT_LEFT, false, true)
+		y -= r.size.y + 4.0
+
+
 ## The first few online matches: a note under the score that voice chat is by distance, how to talk and
 ## how to change it (#38). Fades out after a few seconds.
 func _draw_voice_note() -> void:
@@ -2453,6 +2476,8 @@ func _draw_settings() -> void:
 			_step_row(p, y, Loc.t("set_amb"), Loc.pct(roundi(Settings.ambience_volume * 100.0)), "set:avol")
 			y += step
 			_choice_row(p, y, Loc.t("set_bgmute"), [Loc.t("off"), Loc.t("on")], ["set:bgm:0", "set:bgm:1"], 1 if Settings.bg_mute else 0)
+			y += step
+			_choice_row(p, y, Loc.t("set_subs"), [Loc.t("off"), Loc.t("on")], ["set:subs:0", "set:subs:1"], 1 if Settings.subtitles else 0)
 		"voice":
 			_choice_row(p, y, Loc.t("set_voice"), [Loc.t("off"), Loc.t("voice_ptt"), Loc.t("voice_open")], ["set:voice:off", "set:voice:ptt", "set:voice:open"], ["off", "ptt", "open"].find(Settings.voice_mode))
 			y += step
@@ -2631,6 +2656,7 @@ func on_panel_button(id: String) -> void:
 					Settings.apply_audio()
 					main.sfx.refresh_music()
 				"bgm": Settings.bg_mute = parts[2] == "1"
+				"subs": Settings.subtitles = parts[2] == "1"
 				"tab":
 					_set_tab = parts[2]
 					return

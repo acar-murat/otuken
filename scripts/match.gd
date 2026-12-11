@@ -12,6 +12,7 @@ signal kill_feed(killer: String, killer_team: int, victim: String, victim_team: 
 signal banner(title: String, sub: String)
 signal ended(winner: int)
 signal sound(clip: String)
+signal line(u: Unit, event: String)   ## a hero voice line: skill, skill2, ult, kill, death, spawn (#40)
 signal footstep(kind: String, at: Vector3, unit: Unit)
 signal shake(amount: float)
 signal hit_confirm(headshot: bool, killed: bool)   ## the player's own hits, for hit markers
@@ -578,6 +579,7 @@ func _kill(t: Unit, src: Unit) -> void:
 		vfx.smoke(t.chest(), Color(0.3, 0.28, 0.26, 0.7), 1.0, 10, 1.2)
 	vfx.shockwave(t.global_position, 2.0, GameData.TEAM_COLOR[t.team], 0.5)
 	t.set_alive(false)
+	line.emit(t, "death")
 	if t.is_player:
 		sound.emit("death")
 	if _dmg_log:   # tests: time from the first hit to the death (balance)
@@ -593,6 +595,7 @@ func _kill(t: Unit, src: Unit) -> void:
 	if not src.is_player and player != null and t.team != player.team and time - float(t.get_meta("player_hit_t", -99.0)) < 8.0:
 		assist.emit(t.hero.name, t.display_name())
 	t.remove_meta("player_hit_t")
+	line.emit(src, "kill")
 	if src.is_player:
 		sound.emit("kill")
 		Settings.buzz(45, 0.8)
@@ -839,6 +842,7 @@ func _try_slot(u: Unit, slot: String) -> void:
 	u.set(timer, AbilityData.cooldown(u.hero.key, slot))
 	u.play_attack()
 	_count(u, slot)
+	line.emit(u, slot)
 	if u.is_player:
 		sound.emit("skill")
 
@@ -856,6 +860,7 @@ func _try_ult(u: Unit) -> void:
 	u.play_attack()
 	Abilities.ult(self, u)
 	_count(u, "ult")
+	line.emit(u, "ult")
 
 
 func _count(u: Unit, slot: String) -> void:
@@ -1116,6 +1121,7 @@ func _respawn(u: Unit, slot: int) -> void:
 	u.saved_used = false
 	u.respawn = 0.0
 	_place_at_spawn(u, slot)
+	line.emit(u, "spawn")
 	if u.is_player:
 		sound.emit("respawn")
 	if u.ai != null:

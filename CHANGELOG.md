@@ -4,6 +4,7 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 
 ## Unreleased
 
+- Heroes speak: lines for skills, ultimates (enemies hear a different, threatening one), takedowns, falling and spawning, in Turkish and English, shown as subtitles until recordings are added.
 - Settings → Sound has separate sliders for master, music, sound effects, hero voice lines and ambience, plus mute in background; voice chat settings moved to their own VOICE CHAT tab.
 - Voice chat noise suppression (Off / Normal / Strong), mic sensitivity, and a mic test with a live level meter in Settings → Audio. In online matches the pause menu lists voices with mute buttons.
 - Online matches show a mic over each player: green and pulsing while they talk, crossed out when their voice is off or muted. The first few online matches explain that voice chat works by distance and how to talk.

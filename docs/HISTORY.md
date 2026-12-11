@@ -102,6 +102,31 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: hero voice lines: words, rules and subtitles (#40, part 2)
+
+- **Words:** each of the 8 heroes has a Turkish and an English line for skill, skill 2, ultimate, the enemy
+  version of the ultimate, a takedown, falling, and spawning. They follow the myths: Alp's lament, Asena's
+  Ergenekon, Tepegöz's sheep tribute, Albastı on the sleeper's chest, Erlik's halls.
+- **Code:** `scripts/voice_lines.gd`. `Match.line(u, event)` is emitted from the real cast, ultimate,
+  takedown, death and respawn code.
+- **Rules:**
+  - An ultimate is heard by everyone, loud and without distance; enemies hear the `ult_enemy` version.
+  - Other lines are heard within 22 m, from the hero.
+  - Each hero waits 4 s between lines, and only some casts get one (55% for skills, 60% for takedowns,
+    35% for respawns).
+- **Hero voices:** each hero gets a pitch (Tepegöz 0.78, Albastı 1.1 and so on). Erlik's lines go through a
+  `LinesEcho` bus with a two-tap delay. Everything ends on the Lines bus, under the Hero voice lines slider.
+- **Subtitles** (Settings → Sound, on by default): "Name: words" low in the middle, up to three lines.
+  Ultimates are larger with a gold edge.
+- **Recordings:** they go in `assets/lines/<hero>/<event>_<lang>_<n>.ogg` and are picked at random when
+  present. The script for voice actors is in `docs/voice_lines.md`, generated from the code.
+- **Not decided yet:** where the voices come from. The open Turkish Piper TTS voices have unclear or
+  non-commercial licences.
+- **Problem:** the `OTUKEN_CAST` test calls abilities directly and bypassed the new signal. **Fix:** it now
+  emits the line itself. A new `class_name` also needs `--import` before `--check-only` can see it.
+
+![line captions](history/line_captions.png)
+
 ### 2026-12-11: a proper Sound page with one slider per group (#40, part 1)
 
 - **Buses:** every sound now goes through its own bus under Master: Music, SFX, Lines, Voice and Ambience.

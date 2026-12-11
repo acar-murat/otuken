@@ -66,6 +66,7 @@ var _pit_t := -1.0
 var _cast_i := -1
 var _picked_once := false
 var _vnote_once := false
+var lines: VoiceLines
 var _tk_step := -1
 var _auto_dug := false
 var _auto_nav_seen := 0
@@ -131,6 +132,9 @@ func _ready() -> void:
 		notes = notes.filter(func(n: Dictionary) -> bool: return not (n.kind == kind and n.from == from_id))
 		notes.append({ kind = kind, from = from_id, name = from_name })
 		sfx.play("tap"))
+	lines = VoiceLines.new()
+	lines.name = "Lines"
+	add_child(lines)
 	voice = Voice.new()
 	voice.name = "Voice"
 	voice.net = net
@@ -236,6 +240,9 @@ func _start_pending() -> void:
 	match_node.banner.connect(_on_banner)
 	match_node.ended.connect(_on_ended)
 	match_node.sound.connect(func(c: String) -> void: if not match_node.demo: sfx.play(c))
+	match_node.line.connect(func(lu: Unit, ev: String) -> void:
+		if not match_node.demo and match_node.player != null:
+			lines.say(lu, ev, match_node.player, match_node.time))
 	match_node.footstep.connect(func(kind: String, at: Vector3, u: Unit) -> void:
 		if not match_node.demo:
 			sfx.step(kind, at, 0 if u == match_node.player else (1 if u.team == match_node.player.team else 2)))
@@ -1251,6 +1258,8 @@ func _auto_tick(dt: float) -> void:
 				Abilities.ult(match_node, match_node.player)
 			else:
 				Abilities.use(match_node, match_node.player, slot)
+			if slot != "alt":
+				match_node.line.emit(match_node.player, slot)
 			Log.i("autotest", "cast %s at %.1f s" % [slot, match_node.time])
 	if _pit_t > 0.0 and match_node.time - _pit_t > 0.5:
 		var pp: Vector2 = match_node.player.pos2()

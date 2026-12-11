@@ -14,6 +14,7 @@ static var music_volume := 0.6    ## home music, 0 .. 1
 static var sfx_volume := 1.0      ## weapons, abilities, footsteps, 0 .. 1
 static var lines_volume := 1.0    ## hero voice lines, 0 .. 1
 static var ambience_volume := 0.6 ## wind, fire, birds, 0 .. 1
+static var subtitles := true      ## captions for hero voice lines
 static var bg_mute := true        ## silence the game while it is in the background
 static var quality: int = Quality.HIGH
 static var show_fps := false
@@ -142,6 +143,7 @@ static func load_all() -> void:
 	lines_volume = clampf(cfg.get_value("game", "lines_volume", lines_volume), 0.0, 1.0)
 	ambience_volume = clampf(cfg.get_value("game", "ambience_volume", music_volume), 0.0, 1.0)   # the wind used to follow music
 	bg_mute = cfg.get_value("game", "bg_mute", bg_mute)
+	subtitles = cfg.get_value("game", "subtitles", subtitles)
 	set_preset(clampi(cfg.get_value("game", "quality", quality), Quality.LOW, Quality.CUSTOM))
 	render_scale = clampf(cfg.get_value("game", "render_scale", render_scale), 0.5, 1.0)
 	shadows = clampi(cfg.get_value("game", "shadows", shadows), 0, 2)
@@ -193,6 +195,7 @@ static func save() -> void:
 	cfg.set_value("game", "lines_volume", lines_volume)
 	cfg.set_value("game", "ambience_volume", ambience_volume)
 	cfg.set_value("game", "bg_mute", bg_mute)
+	cfg.set_value("game", "subtitles", subtitles)
 	cfg.set_value("game", "quality", quality)
 	cfg.set_value("game", "render_scale", render_scale)
 	cfg.set_value("game", "shadows", shadows)
