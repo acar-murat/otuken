@@ -102,6 +102,29 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: email sign-up and sign-in
+
+![Login with the email option](history/2026-12-11-login-email.png)
+![Confirm your email](history/2026-12-11-email-confirm.png)
+
+- **Login card:** under Google and Apple, an "or" divider and CONTINUE WITH EMAIL.
+- **Email pages** (`Screen._gate_mode`): "email" with SIGN IN / SIGN UP tabs (email, password,
+  password again; 8 characters at least); "check" (we sent an email: click the link and press
+  I CONFIRMED, SIGN IN, or type the 6-digit code; send again after 60 s); "forgot" and "reset"
+  (a code by email, then a new password). Text boxes come from `_field()`, are hidden after any
+  frame that did not draw them, and use the email, password and number keyboards on phones.
+- **Accounts:** `_auth()` posts to Supabase Auth and signs in on any reply with a session;
+  `email_sign_up` (`/signup` with `redirect_to`), `email_sign_in` (password grant),
+  `confirmed_sign_in` (the password is kept in memory only until then), `email_verify`
+  (`/verify`, type email or recovery, then `PUT /user` for the new password), `email_resend`,
+  `email_forgot`; Supabase `error_code`s map to messages.
+- **Supabase:** the site URL (was `http://localhost:3000`) and a redirect entry are now
+  `docs/EMAIL_CONFIRMED.md`, where the confirmation link lands.
+- **Still needed:** Supabase's built-in mailer only reaches the project's team and sends a few
+  emails an hour, and its templates cannot be edited. A custom SMTP provider fixes both; then the
+  Confirm sign-up and Reset password templates get `{{ .Token }}` so the in-game code works
+  (password reset needs the code).
+
 ### 2026-12-11: login and sign-up pages; account buttons fixed
 
 ![Login page](history/2026-12-11-login.png)

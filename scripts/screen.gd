@@ -420,6 +420,7 @@ func _draw_all() -> void:
 	_layout()
 	_hits.clear()
 	_signup_drawn = false
+	_fields_drawn.clear()
 	if main == null:
 		return
 	match main.state:
@@ -441,6 +442,9 @@ func _draw_all() -> void:
 		_mark("")
 	if _signup_box != null and not _signup_drawn:
 		_signup_box.visible = false
+	for k in _fields:
+		if not _fields_drawn.has(k):
+			_fields[k].visible = false
 	if panel != "" and main.state != main.State.PLAYING and main.state != main.State.LOADING \
 			and (main.state != main.State.MENU or login_gate() == "" or panel == "avatar"):
 		_draw_panel()
@@ -529,6 +533,9 @@ func login_gate() -> String:
 	if main._autotest or OS.get_environment("OTUKEN_SHOTS") != "" or OS.get_environment("OTUKEN_NET") != "":
 		return ""
 	var a := Accounts.inst
+	if not _acc_hooked:
+		_acc_hooked = true
+		a.changed.connect(_on_account_changed)
 	if not Accounts.signed_in() or not a.profile_ready:
 		return "login"
 	return "signup" if a.new_player else ""
@@ -536,13 +543,25 @@ func login_gate() -> String:
 
 func _draw_gate(page: String) -> void:
 	_gate_backdrop()
-	var ts := _ts()
+	if not _gate_forced:   # tests: OTUKEN_GATE_MODE=email|check|forgot|reset, OTUKEN_EMAIL_TAB=up
+		_gate_forced = true
+		_gate_mode = OS.get_environment("OTUKEN_GATE_MODE")
+		_email_tab = "up" if OS.get_environment("OTUKEN_EMAIL_TAB") == "up" else "in"
+		if _gate_mode in ["check", "reset"]:
+			Accounts.inst.pending_email = "rider@example.com"
+	if page == "signup":
+		_gate_mode = ""
+	var ts := 1.12 if touch_mode else 1.0
 	var cw := minf(470.0 * ts, safe.size.x * 0.5)
 	var x0 := safe.position.x + maxf(40.0, safe.size.x * 0.06)
-	# the name of the game, carved
+	# the name of the game, carved; smaller, without the line under it, when the card is tall
+	var card_h := _gate_card_h(page) * ts
 	var big := 78 if vh > 600 and not touch_mode else 56
-	var logo_h := float(big) + 70.0
-	var card_h := (330.0 if page == "login" else 400.0) * ts
+	var tag := true
+	if big + 70.0 + card_h > safe.size.y - 70.0:
+		big = 44
+		tag = false
+	var logo_h := float(big) + (70.0 if tag else 26.0)
 	var y := maxf(safe.position.y + 40.0, (vh - logo_h - card_h - 24.0) * 0.5)
 	if _emblem == null:
 		_emblem = load("res://assets/app_icon/logo_256.png")
@@ -550,8 +569,11 @@ func _draw_gate(page: String) -> void:
 	text(Rect2(x0 + big + 12, y, cw, big), "ÖTÜKEN", big, BONE, HORIZONTAL_ALIGNMENT_LEFT, true, true)
 	y += big + 14.0
 	_rule(Vector2(x0, y), cw)
-	text_wrap(Rect2(x0, y + 12, cw, 40), Loc.t("login_tag"), 15, Color(BONE, 0.85))
-	y += 56.0
+	if tag:
+		text_wrap(Rect2(x0, y + 12, cw, 40), Loc.t("login_tag"), 15, Color(BONE, 0.85))
+		y += 56.0
+	else:
+		y += 12.0
 	var card := Rect2(x0, y, cw, card_h)
 	draw_rect(card, Color(0.05, 0.11, 0.12, 0.88))
 	frame(card, LINE)
@@ -560,7 +582,12 @@ func _draw_gate(page: String) -> void:
 	if page == "signup":
 		_draw_signup(card, ts)
 	else:
-		_draw_login(card, ts)
+		match _gate_mode:
+			"email": _draw_email(card, ts)
+			"check": _draw_check(card, ts)
+			"forgot": _draw_forgot(card, ts)
+			"reset": _draw_reset(card, ts)
+			_: _draw_login(card, ts)
 	# language and (PC) quit, top right under the frieze
 	var fs := 16 if touch_mode else 14
 	var bh := 44.0 if touch_mode else 36.0
@@ -641,7 +668,22 @@ func _draw_login(card: Rect2, ts: float) -> void:
 		_provider_button(Rect2(x, y, w, bh), "google", Loc.t("login_google"), true)
 		y += bh + 12.0
 		_provider_button(Rect2(x, y, w, bh), "apple", Loc.t("login_apple"), false)
-		y += bh + 14.0
+		y += bh + 8.0
+		var ow := font.get_string_size(Loc.t("login_or"), HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 20.0
+		draw_line(Vector2(x, y + 10), Vector2(x + (w - ow) * 0.5, y + 10), LINE)
+		draw_line(Vector2(x + (w + ow) * 0.5, y + 10), Vector2(x + w, y + 10), LINE)
+		text(Rect2(x, y, w, 20), Loc.t("login_or"), 12, ASH, HORIZONTAL_ALIGNMENT_CENTER, false, true)
+		y += 28.0
+		var er := Rect2(x, y, w, 46 * ts)
+		draw_rect(er, Color(BONE, 0.1 if _hover(er) else 0.04))
+		frame(er, Color(BONE, 0.35))
+		var ec := er.position + Vector2(er.size.y * 0.5 + 8, er.size.y * 0.5)
+		var env := Rect2(ec - Vector2(11, 8), Vector2(22, 16))
+		frame(env, BONE, 1.6)
+		draw_polyline(PackedVector2Array([env.position, ec + Vector2(0, 2), Vector2(env.end.x, env.position.y)]), BONE, 1.6)
+		text(Rect2(er.position.x + er.size.y + 14, er.position.y, w, er.size.y), Loc.t("login_email"), 15, BONE, HORIZONTAL_ALIGNMENT_LEFT, true, true)
+		hit(er, "gate:email")
+		y += 46 * ts + 14.0
 	if a.status != "" and not waiting:
 		var col := RED if a.status != Loc.t("acc_offline_now") else GOLD
 		y += text_wrap(Rect2(x, y, w, 40), a.status, 13, col) + 6.0
@@ -799,6 +841,244 @@ func _suggest_name() -> String:
 		if out.length() >= 3:
 			return out
 	return ""
+
+
+# ------------------------------------------------------------------ email sign-in and sign-up
+# Pages inside the login gate (_gate_mode): "email" (sign in / sign up tabs), "check" (confirm the
+# email: the link, or the code once the template has one), "forgot" and "reset" (a code by email,
+# then a new password).
+
+var _gate_mode := ""
+var _email_tab := "in"
+var _resend_at := 0.0
+var _fields := {}
+var _fields_drawn := {}
+var _acc_hooked := false
+var _gate_forced := false
+
+
+func _gate_card_h(page: String) -> float:
+	if page == "signup":
+		return 400.0
+	match _gate_mode:
+		"email": return 470.0 if _email_tab == "up" else 420.0
+		"check": return 420.0
+		"forgot": return 340.0
+		"reset": return 450.0
+	return 420.0
+
+
+## Moves between the email pages when an answer comes back.
+func _on_account_changed() -> void:
+	var a := Accounts.inst
+	if _gate_mode == "email" and a.pending_email != "" and (a.notice != "" or a.status == Loc.t("em_not_confirmed")):
+		_gate_mode = "check"
+		_resend_at = _now() + 60.0
+		_clear_field("code")
+	elif _gate_mode == "forgot" and a.notice != "":
+		_gate_mode = "reset"
+		_clear_field("code")
+	if Accounts.signed_in():
+		_gate_mode = ""
+		for k in _fields:
+			if k != "email":
+				_clear_field(k)
+
+
+func _clear_field(key: String) -> void:
+	if _fields.has(key):
+		_fields[key].text = ""
+
+
+func _field_text(key: String) -> String:
+	return _fields[key].text.strip_edges() if _fields.has(key) else ""
+
+
+func _box_style(border: int) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.02, 0.06, 0.07, 0.9)
+	sb.border_color = Color(GOLD, 0.7 if border == 1 else 1.0)
+	sb.set_border_width_all(border)
+	sb.content_margin_left = 14
+	sb.content_margin_right = 14
+	return sb
+
+
+## A text box drawn this frame (boxes not drawn are hidden after the frame).
+func _field(key: String, r: Rect2, secret := false, kind := LineEdit.KEYBOARD_TYPE_DEFAULT) -> LineEdit:
+	var e: LineEdit = _fields.get(key)
+	if e == null:
+		e = LineEdit.new()
+		e.secret = secret
+		e.virtual_keyboard_type = kind
+		e.add_theme_font_override("font", font)
+		e.add_theme_font_size_override("font_size", 18)
+		e.add_theme_stylebox_override("normal", _box_style(1))
+		e.add_theme_stylebox_override("focus", _box_style(2))
+		e.text_submitted.connect(func(_t: String) -> void: _gate_submit())
+		add_child(e)
+		_fields[key] = e
+	e.visible = panel == ""
+	e.position = r.position
+	e.size = r.size
+	_fields_drawn[key] = true
+	return e
+
+
+## A gold label over a text box; returns the y under the box.
+func _labeled(key: String, label: String, x: float, y: float, w: float, g: float, secret := false, kind := LineEdit.KEYBOARD_TYPE_DEFAULT) -> float:
+	text(Rect2(x, y, w, 16), label, 12, GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
+	_field(key, Rect2(x, y + 19, w, 42 * g), secret, kind)
+	return y + 19 + 42 * g + 10
+
+
+## The status (red) or good news (gold) under the boxes; returns the new y.
+func _gate_message(x: float, y: float, w: float) -> float:
+	var a := Accounts.inst
+	if a.status != "":
+		return y + text_wrap(Rect2(x, y, w, 40), a.status, 12, RED) + 6.0
+	if a.notice != "":
+		return y + text_wrap(Rect2(x, y, w, 40), a.notice, 12, GOLD) + 6.0
+	return y
+
+
+## The big button at the bottom of a card, a spinner in it while waiting.
+func _gate_go(r: Rect2, label: String, id: String) -> void:
+	if Accounts.inst.busy:
+		draw_rect(r, Color(GOLD, 0.5))
+		_spinner(r.position + Vector2(28, r.size.y * 0.5), 11.0)
+		text(r, Loc.t("login_wait"), 17, INK, HORIZONTAL_ALIGNMENT_CENTER, true, true)
+	else:
+		button(r, label, id, true, 18)
+
+
+func _gate_head(card: Rect2, title_s: String, back := true) -> float:
+	var x := card.position.x + 28.0
+	text(Rect2(x, card.position.y + 22, card.size.x - 150, 34), title_s, 26, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+	if back:
+		var bw := bold.get_string_size(Loc.t("em_back"), HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 20.0
+		var br := Rect2(card.end.x - 20 - bw, card.position.y + 20, bw, 32)
+		if _hover(br):
+			draw_rect(br, Color(BONE, 0.06))
+		text(br, Loc.t("em_back"), 13, ASH, HORIZONTAL_ALIGNMENT_CENTER, true, true)
+		hit(br, "gate:back")
+	return card.position.y + 70.0
+
+
+func _draw_email(card: Rect2, g: float) -> void:
+	var x := card.position.x + 28.0
+	var w := card.size.x - 56.0
+	var up := _email_tab == "up"
+	var y := _gate_head(card, Loc.t("em_title_up" if up else "em_title_in"))
+	var tw := (w - 8.0) / 2.0
+	button(Rect2(x, y, tw, 38 * g), Loc.t("em_tab_in"), "gate:tab:in", false, 14, not up)
+	button(Rect2(x + tw + 8, y, tw, 38 * g), Loc.t("em_tab_up"), "gate:tab:up", false, 14, up)
+	y += 38 * g + 16
+	y = _labeled("email", Loc.t("em_email"), x, y, w, g, false, LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS)
+	y = _labeled("pw", Loc.t("em_pw"), x, y, w, g, true, LineEdit.KEYBOARD_TYPE_PASSWORD)
+	if up:
+		y = _labeled("pw2", Loc.t("em_pw2"), x, y, w, g, true, LineEdit.KEYBOARD_TYPE_PASSWORD)
+	_gate_message(x, y, w)
+	var bh := 52.0 * g
+	var by := card.end.y - 22.0 - bh - (0.0 if up else 30.0)
+	_gate_go(Rect2(x, by, w, bh), Loc.t("em_go_up" if up else "em_go_in"), "gate:submit")
+	if not up:
+		var fr := Rect2(x, by + bh + 6, w, 22)
+		text(fr, Loc.t("em_forgot"), 13, GOLD, HORIZONTAL_ALIGNMENT_CENTER, false, true)
+		hit(fr, "gate:forgot")
+
+
+func _draw_check(card: Rect2, g: float) -> void:
+	var a := Accounts.inst
+	var x := card.position.x + 28.0
+	var w := card.size.x - 56.0
+	var y := _gate_head(card, Loc.t("em_check_title"))
+	y += text_wrap(Rect2(x, y, w, 40), Loc.t("em_sent") % a.pending_email, 14, BONE) + 6.0
+	y += text_wrap(Rect2(x, y, w, 60), Loc.t("em_check_how"), 12, ASH) + 12.0
+	text(Rect2(x, y, w, 16), Loc.t("em_code"), 12, GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
+	_field("code", Rect2(x, y + 19, w - 138, 42 * g), false, LineEdit.KEYBOARD_TYPE_NUMBER)
+	button(Rect2(x + w - 130, y + 19, 130, 42 * g), Loc.t("em_verify"), "gate:verify", false, 14)
+	y += 19 + 42 * g + 10
+	if a.notice == "" or a.status != "":
+		_gate_message(x, y, w)
+	var bh := 52.0 * g
+	var by := card.end.y - 22.0 - bh - 30.0
+	_gate_go(Rect2(x, by, w, bh), Loc.t("em_confirmed"), "gate:confirmed")
+	var left := ceili(_resend_at - _now())
+	var rr := Rect2(x, by + bh + 6, w, 22)
+	if left > 0:
+		text(rr, Loc.t("em_resend_wait") % left, 13, ASH, HORIZONTAL_ALIGNMENT_CENTER, false, true)
+	else:
+		text(rr, Loc.t("em_resend"), 13, GOLD, HORIZONTAL_ALIGNMENT_CENTER, false, true)
+		hit(rr, "gate:resend")
+
+
+func _draw_forgot(card: Rect2, g: float) -> void:
+	var x := card.position.x + 28.0
+	var w := card.size.x - 56.0
+	var y := _gate_head(card, Loc.t("em_reset_title"))
+	y += text_wrap(Rect2(x, y, w, 40), Loc.t("em_reset_how"), 13, ASH) + 12.0
+	y = _labeled("email", Loc.t("em_email"), x, y, w, g, false, LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS)
+	_gate_message(x, y, w)
+	var bh := 52.0 * g
+	_gate_go(Rect2(x, card.end.y - 22.0 - bh, w, bh), Loc.t("em_send_code"), "gate:sendreset")
+
+
+func _draw_reset(card: Rect2, g: float) -> void:
+	var a := Accounts.inst
+	var x := card.position.x + 28.0
+	var w := card.size.x - 56.0
+	var y := _gate_head(card, Loc.t("em_reset_title"))
+	y += text_wrap(Rect2(x, y, w, 40), Loc.t("em_reset_sent") % a.pending_email, 14, BONE) + 12.0
+	y = _labeled("code", Loc.t("em_code"), x, y, w, g, false, LineEdit.KEYBOARD_TYPE_NUMBER)
+	y = _labeled("newpw", Loc.t("em_new_pw"), x, y, w, g, true, LineEdit.KEYBOARD_TYPE_PASSWORD)
+	if a.status != "":
+		_gate_message(x, y, w)
+	var bh := 52.0 * g
+	_gate_go(Rect2(x, card.end.y - 22.0 - bh, w, bh), Loc.t("em_set_pw"), "gate:reset")
+
+
+## Enter in a box, or the big button: does what the page is for. Simple checks first, here.
+func _gate_submit() -> void:
+	var a := Accounts.inst
+	if a == null or a.busy:
+		return
+	var em := _field_text("email")
+	match _gate_mode:
+		"email":
+			var pw: String = _fields["pw"].text if _fields.has("pw") else ""
+			if not em.contains("@") or not em.contains("."):
+				a.status = Loc.t("em_invalid")
+			elif _email_tab == "up":
+				var pw2: String = _fields["pw2"].text if _fields.has("pw2") else ""
+				if pw.length() < 8:
+					a.status = Loc.t("em_pw_short")
+				elif pw != pw2:
+					a.status = Loc.t("em_pw_differ")
+				else:
+					a.email_sign_up(em, pw)
+			elif pw == "":
+				a.status = Loc.t("em_bad_login")
+			else:
+				a.email_sign_in(em, pw)
+		"check":
+			if _field_text("code") != "":
+				a.email_verify(_field_text("code"))
+			else:
+				a.confirmed_sign_in()
+		"forgot":
+			if not em.contains("@"):
+				a.status = Loc.t("em_invalid")
+			else:
+				a.email_forgot(em)
+		"reset":
+			var npw: String = _fields["newpw"].text if _fields.has("newpw") else ""
+			if npw.length() < 8:
+				a.status = Loc.t("em_pw_short")
+			elif _field_text("code") == "":
+				a.status = Loc.t("em_code_bad")
+			else:
+				a.email_verify(_field_text("code"), "recovery", npw)
 
 
 ## Your statistics (#21): career tiles on the left, each hero's record and each mode's on the right.
@@ -3333,6 +3613,35 @@ func on_panel_button(id: String) -> void:
 				"terms": OS.shell_open("https://github.com/acar-murat/otuken/blob/godot/docs/TERMS.md")
 				"privacy": OS.shell_open("https://github.com/acar-murat/otuken/blob/godot/docs/PRIVACY.md")
 				"quit": get_tree().quit()
+		"gate":
+			var a := Accounts.inst
+			if a == null:
+				return
+			match parts[1]:
+				"email":
+					_gate_mode = "email"
+					a.status = ""
+					a.notice = ""
+				"tab":
+					_email_tab = parts[2]
+					a.status = ""
+				"back":
+					_gate_mode = "email" if _gate_mode in ["forgot", "reset", "check"] else ""
+					a.status = ""
+					a.notice = ""
+				"forgot":
+					_gate_mode = "forgot"
+					a.status = ""
+					a.notice = ""
+				"resend":
+					_resend_at = _now() + 60.0
+					a.email_resend()
+				"submit", "confirmed", "sendreset", "reset": _gate_submit()
+				"verify":
+					if _field_text("code") == "":
+						a.status = Loc.t("em_code_bad")
+					else:
+						_gate_submit()
 		"signup":
 			match parts[1]:
 				"out":

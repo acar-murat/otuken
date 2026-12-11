@@ -4,6 +4,7 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 
 ## Unreleased
 
+- Sign up and sign in with email and password too. After signing up you confirm your email (click the link, or type the code once emails carry one), then press I CONFIRMED, SIGN IN. Forgot your password? A code by email sets a new one.
 - You sign in to play: a new login page over the night steppe, with Google (Apple coming soon), runes drifting along the edges and embers rising. Your first sign-in makes your account; a sign-up page then asks for the name other riders see and your avatar.
 - Fixed: the Google, Apple and Sign out buttons, and picking an avatar, did nothing when pressed.
 - Picking an avatar no longer fails with "name taken" when your device name is not a valid account name.

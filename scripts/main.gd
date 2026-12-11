@@ -531,7 +531,7 @@ func on_button(id: String) -> void:
 	elif id == "sound":
 		sfx.muted = not sfx.muted
 	elif id.begins_with("set:") or id.begins_with("panel:") or id.begins_with("fb:") or id.begins_with("acc:") \
-			or id.begins_with("avatar:") or id.begins_with("login:") or id.begins_with("signup:"):
+			or id.begins_with("avatar:") or id.begins_with("login:") or id.begins_with("signup:") or id.begins_with("gate:"):
 		screen.on_panel_button(id)
 
 
