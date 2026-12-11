@@ -102,6 +102,21 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: painted login backdrop, subtitles off, 3D capped at 1080 rows
+
+![Login over the painted night](history/2026-12-11-login-night.png)
+
+- **Login backdrop:** the gate no longer shows the 3D scene (its far edge made a horizon line at
+  some aspect ratios, and a left strip had a hard edge). `_gate_backdrop()` paints an opaque
+  night: sky gradient to a teal horizon, twinkling stars, two ridges of hills, the emblem with a
+  soft halo, embers and the rune friezes. Checked at 1280×720, 1560×720 (phone) and 1024×768.
+  (Tried `Viewport.disable_3d` behind it: the game stopped updating, so the 3D still renders.)
+- **Subtitles:** voice-line captions default to off, saved under `game/subtitles_v2` so older
+  saves switch off too.
+- **3D resolution cap:** the dev laptop (Intel UHD, 3000×2000 at 192 dpi) drew the 3D at full
+  size once the game opened full screen. `Settings._fit_3d()` sets `scaling_3d_scale` to the
+  chosen scale × min(1, 1080 / window height), again on every resize.
+
 ### 2026-12-11: exports carry backend.cfg; first performance steps (#50–#58)
 
 - **Why the phone build let you play without signing in:** exports only pack resources plus the

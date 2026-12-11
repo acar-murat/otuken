@@ -16,7 +16,7 @@ static var lines_volume := 1.0    ## hero voice lines, 0 .. 1
 static var ambience_volume := 0.6 ## wind, fire, birds, 0 .. 1
 static var tutorial_done := false  ## finished or skipped the practice round (#37)
 static var modes_seen: Array = []  ## modes whose how-to-win note was shown
-static var subtitles := true      ## captions for hero voice lines
+static var subtitles := false     ## captions for hero voice lines (off: the voices speak for themselves)
 static var bg_mute := true        ## silence the game while it is in the background
 static var quality: int = Quality.HIGH
 static var show_fps := false
@@ -98,7 +98,7 @@ static func load_all() -> void:
 	lines_volume = clampf(cfg.get_value("game", "lines_volume", lines_volume), 0.0, 1.0)
 	ambience_volume = clampf(cfg.get_value("game", "ambience_volume", music_volume), 0.0, 1.0)   # the wind used to follow music
 	bg_mute = cfg.get_value("game", "bg_mute", bg_mute)
-	subtitles = cfg.get_value("game", "subtitles", subtitles)
+	subtitles = cfg.get_value("game", "subtitles_v2", subtitles)   # new key: old saves had them on by default
 	tutorial_done = cfg.get_value("game", "tutorial_done", tutorial_done)
 	modes_seen = cfg.get_value("game", "modes_seen", [])
 	set_preset(clampi(cfg.get_value("game", "quality", quality), Quality.LOW, Quality.CUSTOM))
@@ -156,7 +156,7 @@ static func save() -> void:
 	cfg.set_value("game", "lines_volume", lines_volume)
 	cfg.set_value("game", "ambience_volume", ambience_volume)
 	cfg.set_value("game", "bg_mute", bg_mute)
-	cfg.set_value("game", "subtitles", subtitles)
+	cfg.set_value("game", "subtitles_v2", subtitles)
 	cfg.set_value("game", "tutorial_done", tutorial_done)
 	cfg.set_value("game", "modes_seen", modes_seen)
 	cfg.set_value("game", "quality", quality)
@@ -231,7 +231,10 @@ static func apply_audio() -> void:
 ## Volume, render resolution, shadows and grass. The view mode is applied by Main.
 static func apply(viewport: Viewport, sun: DirectionalLight3D, scenery: Scenery) -> void:
 	apply_audio()
-	viewport.scaling_3d_scale = render_scale
+	_vp = viewport
+	if not viewport.size_changed.is_connected(_fit_3d):
+		viewport.size_changed.connect(_fit_3d)
+	_fit_3d()
 	viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR   # the only one the Compatibility renderer has
 	Engine.max_fps = fps_cap
 	if sun != null:
@@ -244,6 +247,24 @@ static func apply(viewport: Viewport, sun: DirectionalLight3D, scenery: Scenery)
 		scenery.set_grass_density(0.0 if OS.get_environment("OTUKEN_NO_GRASS") == "1" else GRASS[grass])
 	if not OS.has_feature("mobile") and not OS.has_feature("web"):
 		_apply_window()
+
+
+static var _vp: Viewport
+
+## 3D resolution: the chosen scale, but never more than 1080 rows of pixels. A full-screen laptop
+## at 3000 x 2000 would otherwise draw the 3D at nearly 4x the pixels of 1080p, which integrated
+## graphics cannot keep up with; the HUD stays sharp at the full size.
+static func _fit_3d() -> void:
+	if _vp == null or not is_instance_valid(_vp):
+		return
+	var rows := float(_vp.get_visible_rect().size.y)
+	if _vp is Window:
+		rows = float((_vp as Window).size.y)
+	var cap := minf(1.0, MAX_3D_ROWS / maxf(rows, 1.0))
+	_vp.scaling_3d_scale = clampf(render_scale * cap, 0.25, 1.0)
+
+
+const MAX_3D_ROWS := 1080.0
 
 
 ## PC window: mode, size and VSync. The command line --resolution wins (tests).

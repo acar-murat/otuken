@@ -4,6 +4,9 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 
 ## Unreleased
 
+- The login pages have their own painted night steppe that fills every screen: no horizon line or dark strip showing through.
+- Voice lines are no longer shown as subtitles (they can be turned back on in Settings).
+- Big full-screen displays draw the 3D at most 1080 pixels tall, so laptops with built-in graphics run much faster; the HUD stays sharp.
 - Fixed: installed builds (phone and PC) did not include the online settings, so they skipped sign-in and could not send feedback.
 - Smoother play: the menu's background match is 2 v 2 instead of 5 v 5, bots decide 20 times a second instead of every frame, and a slow frame can no longer pile up more than 4 physics steps.
 - Sign up and sign in with email and password too. After signing up you confirm your email (click the link, or type the code once emails carry one), then press I CONFIRMED, SIGN IN. Forgot your password? A code by email sets a new one.

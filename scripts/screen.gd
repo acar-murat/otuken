@@ -606,15 +606,45 @@ func _draw_gate(page: String) -> void:
 		rx -= 10.0
 
 
-## The steppe with the hero lit on the right, darkened on the left for the card, a slow frieze of
-## Orkhon runes along the top and bottom, and embers rising from the fire.
+## A painted night over the steppe that fills the whole screen on any shape: sky, stars,
+## two ridges of hills, the emblem on the right, embers rising, and Orkhon runes along the edges.
+## It is opaque, so no horizon or seams of the 3D scene show through.
 func _gate_backdrop() -> void:
-	main.menu_hero_vx = 0.72
 	var now := _now()
-	_grad(Rect2(0, 0, vw * 0.72, vh), Color(NIGHT, 0.95), Color(NIGHT, 0.0), false)
-	draw_rect(Rect2(0, 0, vw * 0.06, vh), Color(NIGHT, 0.4))
-	_grad(Rect2(0, 0, vw, vh * 0.22), Color(NIGHT, 0.75), Color(NIGHT, 0.0))
-	_grad(Rect2(0, vh * 0.72, vw, vh * 0.28), Color(NIGHT, 0.0), Color(NIGHT, 0.9))
+	# sky: deep night at the top, a teal glow at the horizon
+	var hz := vh * 0.68
+	_grad(Rect2(0, 0, vw, hz), Color(0.015, 0.035, 0.055), Color(0.07, 0.17, 0.2))
+	draw_rect(Rect2(0, hz, vw, vh - hz), Color(0.02, 0.05, 0.06))
+	# stars
+	for i in 140:
+		var h1 := fposmod(sin(i * 91.17) * 43758.5453, 1.0)
+		var h2 := fposmod(sin(i * 37.71) * 24634.6345, 1.0)
+		var tw := 0.5 + 0.5 * sin(now * (0.8 + h2 * 2.0) + i)
+		draw_circle(Vector2(h1 * vw, h2 * h2 * hz * 0.9), 0.6 + h2 * 1.3, Color(0.9, 0.93, 1.0, 0.15 + 0.55 * tw * (1.0 - h2 * 0.6)))
+	# hills: a far pale ridge and a near dark one
+	for layer in 2:
+		var pts := PackedVector2Array()
+		var base := hz - (vh * 0.06 if layer == 0 else -vh * 0.03)
+		var amp := vh * (0.09 if layer == 0 else 0.07)
+		var n := 48
+		for i in n + 1:
+			var x := vw * i / float(n)
+			var u := x / maxf(vw, 1.0)
+			var y := base - amp * (0.55 * sin(u * 7.0 + layer * 2.1) + 0.3 * sin(u * 17.0 + 1.3 + layer) + 0.15 * sin(u * 41.0))
+			pts.append(Vector2(x, y))
+		pts.append(Vector2(vw, vh))
+		pts.append(Vector2(0, vh))
+		draw_colored_polygon(pts, Color(0.05, 0.12, 0.14) if layer == 0 else Color(0.02, 0.055, 0.065))
+	# the emblem, large and quiet, on the right
+	if _emblem == null:
+		_emblem = load("res://assets/app_icon/logo_256.png")
+	var es := minf(vh * 0.42, vw * 0.28)
+	var ec := Vector2(vw * 0.74, vh * 0.52)
+	for g in 14:   # a soft halo: many faint rings read as one glow
+		draw_circle(ec, es * (0.5 + g * 0.045), Color(0.45, 0.75, 0.8, 0.012))
+	draw_texture_rect(_emblem, Rect2(ec - Vector2(es, es) * 0.5, Vector2(es, es)), false, Color(1, 1, 1, 0.92))
+	# shade under the card so its text reads (a smooth gradient, no edges)
+	_grad(Rect2(0, 0, vw * 0.62, vh), Color(0.0, 0.02, 0.03, 0.55), Color(0.0, 0.02, 0.03, 0.0), false)
 	# embers
 	for i in 46:
 		var h1 := fposmod(sin(i * 12.9898) * 43758.5453, 1.0)
