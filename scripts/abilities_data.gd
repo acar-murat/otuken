@@ -10,7 +10,7 @@ const M := GameData.M
 
 ## Per-hero changes to the kit they share (GameData.KITS): health, weapon and healing aura.
 const WEAPON := {
-	"tepegoz": { hp = 560.0, damage = 48.0, fire_cd = 0.65, range = 0.8 * M, arc = 1.9 },
+	"tepegoz": { hp = 700.0, damage = 48.0, fire_cd = 0.65, range = 0.8 * M, arc = 1.9 },
 	"albasti": { damage = 24.0, fire_cd = 0.26 },
 	"erlik": { aura = 0.0, proj_speed = 8.0 * M },
 }

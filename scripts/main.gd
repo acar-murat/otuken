@@ -243,6 +243,7 @@ func _start_pending() -> void:
 		match_node.hit_confirm.connect(screen.show_hit)
 		match_node.dealt.connect(screen.show_damage)
 		match_node.shake.connect(func(_a: float) -> void: screen.show_hurt())
+		match_node.hurt_from.connect(screen.add_hit_dir)
 		state = State.PLAYING
 		capture_mouse()
 	_pending = ""
@@ -1011,6 +1012,10 @@ func _auto_tick(dt: float) -> void:
 			on_button("map:" + Maps.get_map(OS.get_environment("OTUKEN_SWITCH_MAP")).key)
 		_reset_and_start("match")
 		Log.i("autotest", "starting a match as " + chosen.name)
+	if state == State.PLAYING and OS.get_environment("OTUKEN_FAKE_HIT") == "1" and match_node.player.alive:
+		var fp: Unit = match_node.player   # tests: hits from the left and from behind (damage arcs)
+		screen.add_hit_dir(fp.pos2() + Vector2(cos(fp.ang + PI * 0.5), sin(fp.ang + PI * 0.5)) * 6.0, 0.05)
+		screen.add_hit_dir(fp.pos2() - Vector2(cos(fp.ang), sin(fp.ang)) * 6.0, 0.25)
 	if state == State.PLAYING and OS.get_environment("OTUKEN_STUCK") == "1" and int(match_node.time) % 5 == 0 and int(match_node.time) != _stuck_last:
 		_stuck_last = int(match_node.time)   # tests: bots that have not left their camp
 		var near := []

@@ -4,6 +4,7 @@ extends Node3D
 ## Abilities and AbilityData), craters, spirit wolves and shades, the capture point and scoring.
 ## Main feeds it input every physics frame and draws the HUD from it.
 
+signal hurt_from(from: Vector2, frac: float)   ## the player was hit from `from` (x, z) for `frac` of their health
 signal feed(text: String, team: int)
 ## A kill, for the feed: each side is drawn in its own team colour so mirror picks stay clear.
 signal kill_feed(killer: String, killer_team: int, victim: String, victim_team: int, by_player: bool, of_player: bool)
@@ -18,7 +19,7 @@ signal net_hit(peer: int, target: int, amount: float, headshot: bool, killed: bo
 var _tick_t := -1.0   ## when the last hit-confirmation sound played
 
 const TEAM_SIZE := 5
-const HEADSHOT_MUL := 1.6
+const HEADSHOT_MUL := 1.5
 const EYE_MUL := 3.0          ## Tepegöz's one eye
 
 const M := GameData.M
@@ -67,6 +68,7 @@ var fx: Fx
 var vfx: Vfx
 var units: Array[Unit] = []
 var player: Unit
+var _dmg_log := OS.get_environment("OTUKEN_DMGLOG") == "1"
 var next_hero := {}            ## picked by the player while dead; used at their next respawn
 var hero_changed := false      ## set when the player respawned as another hero (main rebuilds the view)
 var demo := false
@@ -434,6 +436,10 @@ func damage(src: Unit, t: Unit, amt: float, from: Vector2, headshot := false, qu
 	if front and t.shield_t > 0.0:
 		amt *= 0.15
 		fx.ring(t.pos2() + t.dir2() * t.r * 1.9, 0.1, 0.5, 0.2, Color(0.94, 0.9, 0.82))
+	if _dmg_log and not t.has_meta("hit0"):
+		t.set_meta("hit0", time)
+	if _dmg_log and amt >= 80.0:   # tests: big single hits (balance)
+		Log.i("dmg", "%s -> %s %d%s (hp %d/%d)" % [src.hero.key, t.hero.key, roundi(amt), " HEAD" if headshot else "", roundi(t.hp), roundi(t.kit.hp)])
 	var hd := t.absorb(amt)   # what gets through overhealth, shields and armour
 	if t.hp - hd <= 0.0:
 		var g := _sole_survivor(t)
@@ -470,6 +476,7 @@ func damage(src: Unit, t: Unit, amt: float, from: Vector2, headshot := false, qu
 		if not quiet:
 			shake.emit(0.25)
 			sound.emit("hurt")
+			hurt_from.emit(src.pos2(), amt / maxf(1.0, float(t.kit.hp)))
 	if t.hp <= 0.0:
 		_kill(t, src)
 
@@ -506,6 +513,9 @@ func _kill(t: Unit, src: Unit) -> void:
 		vfx.smoke(t.chest(), Color(0.3, 0.28, 0.26, 0.7), 1.0, 10, 1.2)
 	vfx.shockwave(t.global_position, 2.0, GameData.TEAM_COLOR[t.team], 0.5)
 	t.set_alive(false)
+	if _dmg_log:   # tests: time from the first hit to the death (balance)
+		Log.i("ttk", "%s killed %s in %.2f s%s" % [src.hero.key, t.hero.key, time - float(t.get_meta("hit0", time)), " (player)" if src.is_player else ""])
+		t.remove_meta("hit0")
 	src.kills += 1
 	src.ult = minf(100.0, src.ult + 10.0)
 	src.guilty[t.team] = time + 12.0

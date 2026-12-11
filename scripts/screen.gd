@@ -204,6 +204,62 @@ func health_bar(r: Rect2, u: Unit, health_col: Color, big: bool) -> void:
 		n += step
 
 
+var _hit_dirs: Array[Dictionary] = []   ## recent hits on the player: from (x, z), frac, t
+
+
+## Remembers where a hit on the player came from, for the red arc around the crosshair.
+func add_hit_dir(from: Vector2, frac: float) -> void:
+	var now := _now()
+	for h in _hit_dirs:   # hits from the same spot refresh one arc instead of stacking
+		if h.from.distance_to(from) < 2.0:
+			h.t = now
+			h.frac = minf(1.0, h.frac + frac)
+			return
+	_hit_dirs.append({ from = from, frac = frac, t = now })
+	if _hit_dirs.size() > 6:
+		_hit_dirs.pop_front()
+
+
+## Red arcs around the crosshair pointing at whoever hit you (up = in front, down = behind),
+## thicker for bigger hits, fading over a second; and a dark red edge pulse when health is low.
+func _draw_hit_dirs(u: Unit, cam: Camera3D, now: float) -> void:
+	var fwd := Vector2(-cam.global_basis.z.x, -cam.global_basis.z.z).normalized()
+	var right := Vector2(cam.global_basis.x.x, cam.global_basis.x.z).normalized()
+	var c := Vector2(vw, vh) * 0.5
+	var rad := minf(vw, vh) * 0.24
+	for i in range(_hit_dirs.size() - 1, -1, -1):
+		var h: Dictionary = _hit_dirs[i]
+		var age: float = now - h.t
+		if age > 1.2:
+			_hit_dirs.remove_at(i)
+			continue
+		var d: Vector2 = h.from - u.pos2()
+		if d.length_squared() < 0.01:
+			continue
+		var a := atan2(d.dot(right), d.dot(fwd))   # 0 = straight ahead, + = to the right
+		var fade := clampf(1.0 - age / 1.2, 0.0, 1.0)
+		var w := 6.0 + 14.0 * clampf(h.frac * 4.0, 0.0, 1.0)
+		var span := deg_to_rad(16.0 + 14.0 * clampf(h.frac * 4.0, 0.0, 1.0))
+		var ang := a - PI / 2.0   # screen angle: up is -90 degrees
+		draw_arc(c, rad, ang - span, ang + span, 24, Color(0.0, 0.0, 0.0, 0.35 * fade), w + 4.0, true)
+		draw_arc(c, rad, ang - span, ang + span, 24, Color(RED, 0.9 * fade), w, true)
+		# a small arrow head on the outside of the arc
+		var tip := c + Vector2(cos(ang), sin(ang)) * (rad + w + 10.0)
+		var side := Vector2(-sin(ang), cos(ang)) * 9.0
+		var base := c + Vector2(cos(ang), sin(ang)) * (rad + w * 0.5)
+		draw_colored_polygon(PackedVector2Array([tip, base + side, base - side]), Color(RED, 0.9 * fade))
+	var low := 1.0 - clampf(u.hp_frac() / 0.3, 0.0, 1.0)
+	if low > 0.0 and u.alive:
+		var pulse := 0.6 + 0.4 * sin(now * 5.0)
+		for k in 5:
+			var ww := 20.0 + k * 22.0
+			var aa := 0.1 * low * pulse * (1.0 - k / 5.0)
+			draw_rect(Rect2(0, 0, vw, ww), Color(RED.darkened(0.3), aa))
+			draw_rect(Rect2(0, vh - ww, vw, ww), Color(RED.darkened(0.3), aa))
+			draw_rect(Rect2(0, 0, ww, vh), Color(RED.darkened(0.3), aa))
+			draw_rect(Rect2(vw - ww, 0, ww, vh), Color(RED.darkened(0.3), aa))
+
+
 func show_hurt() -> void:
 	_hurt_t = _now()
 
@@ -683,6 +739,8 @@ func _draw_hud() -> void:
 			draw_rect(Rect2(0, vh - w, vw, w), Color(RED, a))
 			draw_rect(Rect2(0, 0, w, vh), Color(RED, a))
 			draw_rect(Rect2(vw - w, 0, w, vh), Color(RED, a))
+
+	_draw_hit_dirs(u, cam, now)
 
 	_mark("Health bars over heroes ")
 	# Health bars over heroes you can see (enemies only in line of sight).
