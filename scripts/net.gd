@@ -26,7 +26,7 @@ const PORT := 27615
 const DISCOVERY_PORT := 27616
 const MAX_PLAYERS := 10
 const SNAP_RATE := 15.0
-const PROTOCOL := 4
+const PROTOCOL := 5
 const VOICE_RANGE := 30.0             ## metres a voice carries in a match
 
 enum Role { NONE, HOST, CLIENT }

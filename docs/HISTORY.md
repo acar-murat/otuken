@@ -102,6 +102,25 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: Erlik's shade is the fallen hero's ghost (#34)
+
+- **Owner:** "erlik shade should more like a human because they are dead human make more detailed".
+- **Before:** a dark capsule with two glowing eyes.
+- **Now:** `_build_shade(soul, team)` builds the fallen enemy's own hero model with `Unit.build_model`,
+  playing its run animation at 0.8× speed. Every mesh gets a ghost shader (`_shade_shader`, unshaded):
+  - a pale blue-white rim (fresnel) over a dark, smoky core;
+  - bands drifting up the body and a slight flicker;
+  - a trace of Erlik's ember red;
+  - no shadows; the ember trail is kept.
+- **Abilities:** the Judge of the Dead passes the nearest fallen enemy's hero. With nobody fallen, the
+  shade takes a random hero of the other side.
+- **Network:** clients learn the shade's hero through the shade field, which is now 2 + the hero's index
+  (0 = wolf). `PROTOCOL` goes 4 → 5.
+- Tested with `OTUKEN_AUTOTEST=1 OTUKEN_HERO=erlik OTUKEN_CAST=1`: ghosts of Şulmus and Albastı appeared,
+  with no script errors.
+
+![Erlik's shades](history/erlik_shade_human.png)
+
 ### 2026-12-11: zoom in and out on the menu hero (#48)
 
 - On the home screen and the HEROES page, you can zoom with:

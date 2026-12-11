@@ -62,6 +62,7 @@ class SpiritWolf:
 	var bite := 0.0
 	var team := 0
 	var shade := false
+	var soul := -1   ## a shade's hero, as an index into GameData.HEROES (sent to clients)
 	var owner_unit: Unit
 	var node: Node3D
 
@@ -880,7 +881,8 @@ func add_zone(kind: String, src: Unit, p: Vector2, r: float, life: float, node: 
 
 
 ## A spirit wolf (Asena) or a shade of the dead (Erlik) that hunts the nearest foe.
-func add_wolf(owner: Unit, p: Vector2, ang: float, life: float, shade: bool) -> void:
+## soul: for a shade, the fallen hero whose shape it takes.
+func add_wolf(owner: Unit, p: Vector2, ang: float, life: float, shade: bool, soul := {}) -> void:
 	var w := SpiritWolf.new()
 	w.team = owner.team
 	w.owner_unit = owner
@@ -888,9 +890,12 @@ func add_wolf(owner: Unit, p: Vector2, ang: float, life: float, shade: bool) -> 
 	w.ang = ang
 	w.life = life
 	w.shade = shade
+	w.soul = GameData.HEROES.find(soul) if shade else -1
 	if owner.is_player:
 		sound.emit("howl" if not shade else "strike")
-	w.node = _build_shade() if shade else _build_wolf(owner.hero.color)
+	w.node = _build_shade(soul, 1 - owner.team) if shade else _build_wolf(owner.hero.color)
+	if shade and w.soul < 0:   # a random shape was chosen: remember it for the clients
+		w.soul = GameData.HEROES.find(w.node.get_meta("soul", {}))
 	_proj_seq += 1
 	w.id = _proj_seq
 	_wolves.append(w)
@@ -915,34 +920,58 @@ func _build_wolf(c: Color) -> Node3D:
 	return t
 
 
-func _build_shade() -> Node3D:
+## Erlik's shade (#34): the fallen hero themself, risen as a ghost. It is their own model, running,
+## in a see-through dead-soul material: a pale glow at the edges, a dark smoky core, slow bands
+## drifting up through it, and a faint ember of Erlik's red. With no fallen hero to hand, a random
+## hero of the other side.
+func _build_shade(soul: Dictionary, team: int) -> Node3D:
 	var t := Node3D.new()
 	add_child(t)
-	var body := MeshInstance3D.new()
-	var cap := CapsuleMesh.new()
-	cap.radius = 0.28
-	cap.height = 1.7
-	body.mesh = cap
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.05, 0.02, 0.03, 0.78)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.rim_enabled = true
-	mat.rim = 1.0
-	mat.rim_tint = 0.2
-	body.material_override = mat
-	body.position.y = 0.95
-	body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	t.add_child(body)
-	for sx in [-0.08, 0.08]:
-		var eye := Node3D.new()
-		eye.position = Vector3(sx, 1.55, -0.24)
-		t.add_child(eye)
-		vfx.core(eye, Abilities.TAMU, 0.16)
+	if soul.is_empty():
+		var pool := GameData.HEROES.filter(func(h: Dictionary) -> bool: return int(h.side) == team)
+		soul = pool[randi() % pool.size()] if not pool.is_empty() else GameData.HEROES[0]
+	t.set_meta("soul", soul)
+	var holder := Unit.build_model(soul, team, 0.35, t)
+	var mat := ShaderMaterial.new()
+	mat.shader = _shade_shader()
+	for mi: MeshInstance3D in holder.find_children("*", "MeshInstance3D", true, false):
+		mi.material_override = mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if holder.has_meta("anim"):
+		var tree: AnimationTree = holder.get_meta("anim")
+		tree.set("parameters/move/blend_amount", 1.0)   # it runs at its prey
+		tree.set("parameters/pace/scale", 0.8)
 	var ember := Node3D.new()
-	ember.position.y = 0.6
+	ember.position.y = 0.9
 	t.add_child(ember)
-	vfx.trail(ember, Abilities.TAMU, 0.25, 24, 0.6)
+	vfx.trail(ember, Abilities.TAMU, 0.22, 24, 0.5)
 	return t
+
+
+static var _shade_sh: Shader
+
+static func _shade_shader() -> Shader:
+	if _shade_sh == null:
+		_shade_sh = Shader.new()
+		_shade_sh.code = """
+shader_type spatial;
+render_mode unshaded, cull_back, depth_draw_opaque, blend_mix;
+varying vec3 wpos;
+void vertex() {
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+void fragment() {
+	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.2);
+	float bands = 0.5 + 0.5 * sin(wpos.y * 10.0 - TIME * 2.6 + sin(wpos.x * 5.0 + TIME) * 1.7);
+	float flick = 0.92 + 0.08 * sin(TIME * 13.0 + wpos.x * 3.0);
+	vec3 core = vec3(0.07, 0.08, 0.10);
+	vec3 rim = vec3(0.72, 0.84, 0.92);
+	vec3 ember = vec3(0.85, 0.18, 0.12);
+	ALBEDO = (mix(core, rim, fres) + rim * bands * 0.10 + ember * (1.0 - fres) * 0.08) * flick;
+	ALPHA = clamp(0.30 + fres * 0.65 + bands * 0.08, 0.0, 0.92);
+}
+"""
+	return _shade_sh
 
 
 # ------------------------------------------------------------------------------ world
@@ -1274,7 +1303,7 @@ func snapshot() -> Dictionary:
 		ps.append_array([p.id, units.find(p.src), maxi(ki, 0), p.pos.x, p.pos.y, p.pos.z, p.vel.x, p.vel.y, p.vel.z])
 	var ws := PackedFloat32Array()
 	for w in _wolves:
-		ws.append_array([w.id, w.p.x, w.p.y, w.ang, 1.0 if w.shade else 0.0, units.find(w.owner_unit)])
+		ws.append_array([w.id, w.p.x, w.p.y, w.ang, (2.0 + w.soul) if w.shade else 0.0, units.find(w.owner_unit)])   # shade: 2 + its hero (1 = unknown)
 	var d := { t = time, u = us, p = ps, wo = ws, s = [score[0], score[1], owner_team, prog, on_point[0], on_point[1]], over = over, w = winner }
 	_snap_n += 1
 	if _snap_n % 8 == 1 or over:   # the slow part: about twice a second
@@ -1374,9 +1403,11 @@ func _apply_wolves(ws: PackedFloat32Array) -> void:
 			w = SpiritWolf.new()
 			w.id = id
 			w.shade = ws[j + 4] > 0.5
+			w.soul = int(round(ws[j + 4])) - 2 if w.shade else -1
 			w.owner_unit = units[oi]
 			w.team = w.owner_unit.team
-			w.node = _build_shade() if w.shade else _build_wolf(w.owner_unit.hero.color)
+			var sh: Dictionary = GameData.HEROES[w.soul] if w.soul >= 0 and w.soul < GameData.HEROES.size() else {}
+			w.node = _build_shade(sh, 1 - w.team) if w.shade else _build_wolf(w.owner_unit.hero.color)
 			_wolves.append(w)
 		w.p = Vector2(ws[j + 1], ws[j + 2])
 		w.ang = ws[j + 3]

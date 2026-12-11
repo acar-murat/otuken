@@ -186,15 +186,17 @@ static func _skill(m: Match, u: Unit) -> bool:
 		"erlik":   # Judge of the Dead: a fallen enemy's soul rises as his shade
 			var at := u.pos2() + u.dir2() * 1.2
 			var bd := 15.0
+			var soul := {}   # the shade wears the fallen hero's own shape (#34)
 			for e in m.units:
 				if not e.alive and e.team != u.team:
 					var d := Vector2(e.death_pos.x, e.death_pos.z).distance_to(u.pos2())
 					if d < bd:
 						bd = d
 						at = Vector2(e.death_pos.x, e.death_pos.z)
+						soul = e.hero
 			m.vfx.pillar(_ground(at), TAMU, 3.5, 0.4, 0.8)
 			m.vfx.smoke(_ground(at, 0.5), Color(0.08, 0.02, 0.02, 0.9), 1.0, 12, 1.4)
-			m.add_wolf(u, at, u.ang, 8.0, true)
+			m.add_wolf(u, at, u.ang, 8.0, true, soul)
 	return true
 
 
