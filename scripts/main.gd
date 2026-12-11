@@ -19,6 +19,8 @@ var chosen: Dictionary
 var difficulty := 1
 var _swallow_done := false
 var menu_hero_vx := 0.5
+var menu_zoom := 1.0   ## the player's zoom on the menu hero (#48): under 1 is closer; back to 1 on a new page
+var _zoom_tab := ""
 var menu_hero_dist := 8.5   ## how far the menu camera stands from the hero (closer on the home screen)
 var feed_items: Array[Dictionary] = []
 var banner_title := ""
@@ -1126,6 +1128,12 @@ func can_change_now() -> bool:
 	return p.alive and p.pos2().distance_to(p.home) < 10.0
 
 
+## Wheel or pinch on the menu hero (#48): factor under 1 moves closer. From a full-body view down to
+## the face, and out to a little wider than the page's own framing.
+func zoom_menu(factor: float) -> void:
+	menu_zoom = clampf(menu_zoom * factor, 0.35, 1.5)
+
+
 ## On the north bank, at the height of the ground actually there: the highest point under the dais,
 ## so no slope or bump of the current map pokes through its top (its lower tier hides the drop on
 ## the low side). Maps differ, so this is worked out again whenever the home screen loads.
@@ -1161,10 +1169,15 @@ func _place_menu_camera(snap: bool, dt := 0.016) -> void:
 		screen.visible = false
 		return
 	var k := clampf(_showcase_h / 1.8, 0.8, 2.2)   # giants need the camera further back and higher
-	var dist := menu_hero_dist * k
+	if screen.menu_tab != _zoom_tab:   # a new page starts at its own framing
+		_zoom_tab = screen.menu_tab
+		menu_zoom = 1.0
+		if OS.get_environment("OTUKEN_ZOOM") != "":   # tests: start the page at this zoom
+			menu_zoom = clampf(float(OS.get_environment("OTUKEN_ZOOM")), 0.35, 1.5)
+	var dist := menu_hero_dist * k * menu_zoom
 	var tan_h := tan(deg_to_rad(camera.fov) * 0.5) * get_viewport().get_visible_rect().size.aspect()
 	var shift := (2.0 * menu_hero_vx - 1.0) * tan_h * dist
-	var focus := (_showcase.global_position if _showcase != null else _showcase_pos()) + Vector3(-shift, 1.25 * minf(k, 1.6), 0)
+	var focus := (_showcase.global_position if _showcase != null else _showcase_pos()) + Vector3(-shift, lerpf(1.25 * minf(k, 1.6), _showcase_h * 0.86, clampf((1.0 - menu_zoom) / 0.65, 0.0, 1.0)), 0)   # zooming in aims up at the face
 	# close-ups (HEROES page) stay at the hero's eye level, seen from the front; the wide home view looks
 	# down a little more, so the scenery fills the screen up to the tabs
 	var tilt := lerpf(1.4, 2.4, clampf((dist - 4.0) / 4.0, 0.0, 1.0))

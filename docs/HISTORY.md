@@ -102,6 +102,21 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: zoom in and out on the menu hero (#48)
+
+- On the home screen and the HEROES page, you can zoom with:
+  - the mouse wheel;
+  - a trackpad pinch (`InputEventMagnifyGesture`);
+  - two fingers on a phone (`_pinch` tracks two touches in `screen.gd`; one-finger spin is paused
+    while pinching).
+- `main.menu_zoom` scales the page's camera distance between 0.35 and 1.5, and resets to 1 when the page
+  changes.
+- **Problem:** fully zoomed in, the head was cut off at the top.
+  **Fix:** while zooming in, the camera's aim rises from the chest to 86% of the model's height (the face).
+- New test switch: `OTUKEN_ZOOM=<0.35..1.5>` starts each page at that zoom.
+
+![Zoomed in on the HEROES page](history/hero_zoom.png)
+
 ### 2026-12-11: PLAY and the main buttons become carved Orkhon stone
 
 - **Owner request:** "for play button instead of yellow use rock kinda structure based on orkhun inscriptions

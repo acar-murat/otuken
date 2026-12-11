@@ -1963,9 +1963,42 @@ func _look(delta: Vector2, sens: float) -> void:
 	look_pitch = clampf(look_pitch - delta.y * sens * (-1.0 if Settings.invert_y else 1.0), -PITCH_LIMIT, PITCH_LIMIT)
 
 
+var _pinch := {}   ## touch index -> position, for two-finger zoom on the menu hero (#48)
+
+
+## Zoom on the hero in the menus (#48): the mouse wheel, a trackpad pinch, or two fingers.
+func _menu_zoom(event: InputEvent) -> void:
+	if _in_game() or panel != "" or not menu_tab in ["home", "heroes"]:
+		_pinch.clear()
+		return
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			main.zoom_menu(0.9)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			main.zoom_menu(1.0 / 0.9)
+	elif event is InputEventMagnifyGesture:
+		main.zoom_menu(1.0 / event.factor)
+	elif event is InputEventScreenTouch:
+		if event.pressed:
+			_pinch[event.index] = event.position
+		else:
+			_pinch.erase(event.index)
+	elif event is InputEventScreenDrag and _pinch.has(event.index):
+		if _pinch.size() == 2:
+			var ids := _pinch.keys()
+			var before: float = (_pinch[ids[0]] as Vector2).distance_to(_pinch[ids[1]])
+			_pinch[event.index] = event.position
+			var after: float = (_pinch[ids[0]] as Vector2).distance_to(_pinch[ids[1]])
+			if before > 10.0 and after > 10.0:
+				main.zoom_menu(before / after)
+		else:
+			_pinch[event.index] = event.position
+
+
 func _input(event: InputEvent) -> void:
 	if main == null:
 		return
+	_menu_zoom(event)
 	if event is InputEventScreenTouch:
 		touch_mode = true
 		_on_touch(event.index, event.position, event.pressed)
@@ -1982,7 +2015,7 @@ func _input(event: InputEvent) -> void:
 		elif event.index == _fire_id:
 			_look(event.position - _fire_last, TOUCH_LOOK)   # drag the fire button to aim while shooting
 			_fire_last = event.position
-		elif event.index == _spin_id:
+		elif event.index == _spin_id and _pinch.size() < 2:
 			main.spin_showcase(event.relative.x)
 	elif event is InputEventMouseMotion:
 		mouse_pos = event.position
