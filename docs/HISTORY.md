@@ -102,6 +102,27 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: faster menus on phones, bigger tabs, a calmer Albastı, the readout out of the way
+
+- **Owner report: "switching between tabs seems so slow" (Android).**
+  - Measured on the phone with the readout: the menu ran at **18 FPS** with 800+ draw calls and about 1M
+    triangles. The whole map and the demo match were drawn behind the dais.
+  - **Fix:** the menu camera's far plane is now 45 m (the game camera puts 700 m back).
+  - Tested on PC at 700 / 70 / 45 m: 34 / 39 / 51 FPS. The three views look nearly the same, and draw calls
+    fell to about 450.
+- **Owner report: "tab buttons so small" on Android.**
+  - **Fix:** on touch screens the tabs are 22 px (were 17) and take the whole bar height to tap. The right
+    buttons are 16 px and 44 px tall.
+- **Owner report: "Albastı seems glitchy" after picking her.**
+  - **Cause:** her shape-shift move blinked the model off and on, which read as a rendering bug.
+  - **Fix:** no blinking, just a slow uneasy sway. Her pick greeting is now a lean.
+- **Owner report: "the performance readout overlaps text"; make it off by default.**
+  - It was already off by default; it had been turned on on the phone only for the measurement.
+  - It now sits in its own dark box: under the pause and hero buttons in a match, and at the bottom middle
+    in the menus, where no page has text.
+
+![phone tabs and readout](history/phone_tabs.png)
+
 ### 2026-12-11: heroes page framing; hero no longer shrinks after a switch
 
 - **Owner report: "character so small in the HEROES tab".**

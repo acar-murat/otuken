@@ -18,7 +18,7 @@ const STYLE := {
 	erlik = [5.0, 2.4, 6.0, ["loom", "raise", "nod"]],
 }
 ## The move a hero greets you with when picked (#30): their signature, from the story.
-const INTRO := { alp = "flourish", asena = "howl", mergen = "draw", umay = "bless", tepegoz = "loom", albasti = "flicker", sulmus = "beckon", erlik = "raise" }
+const INTRO := { alp = "flourish", asena = "howl", mergen = "draw", umay = "bless", tepegoz = "loom", albasti = "lean", sulmus = "beckon", erlik = "raise" }
 const LEN := { howl = 2.6, draw = 2.2, loom = 2.8, bless = 2.6, flicker = 1.4, scan = 2.4 }
 
 signal move(name: String)   ## a move starts (the showcase adds its effect)
@@ -93,7 +93,9 @@ func _process_modification() -> void:
 		"lean":
 			roll_spine += 10.0 * e * _side
 			yaw_head -= 15.0 * e * _side
-		"flicker": roll_spine += 4.0 * sin(_t * 40.0) * e
+		"flicker":   # a shapeshifter's shiver: a slow uneasy sway, not a strobe
+			roll_spine += 3.0 * sin(_t * 7.0) * e
+			yaw_head += 12.0 * sin(_t * 3.1) * e
 		"shrug":
 			shrug += 14.0 * e * absf(sin(TAU * u * 2.0))
 			roll_spine += 5.0 * e * _side

@@ -607,23 +607,25 @@ func _top_bar() -> void:
 		draw_texture_rect(_emblem, Rect2(x, T + 9, 38, 38), false)
 		text(Rect2(x + 46, T + 12, 160, 34), "ÖTÜKEN", 30, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
 		x += 46.0 + bold.get_string_size("ÖTÜKEN", HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + 30.0
+	var tfs := 22 if touch_mode else 17   # phones: bigger tabs, and the whole bar height is tappable
 	for tab in ["home", "heroes", "stats"]:
 		var label := Loc.t("tab_" + tab)
-		var w := bold.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 28.0
-		var r := Rect2(x, T + 8, w, BAR_H - 16)
+		var w := bold.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, tfs).x + (40.0 if touch_mode else 28.0)
+		var r := Rect2(x, T + (2 if touch_mode else 8), w, BAR_H - (4 if touch_mode else 16))
 		var on: bool = menu_tab == tab
 		if _hover(r) and not on:
 			draw_rect(r, Color(BONE, 0.06))
-		text(r, label, 17, BONE if on else ASH, HORIZONTAL_ALIGNMENT_CENTER, true, true)
+		text(r, label, tfs, BONE if on else ASH, HORIZONTAL_ALIGNMENT_CENTER, true, true)
 		if on:
 			draw_rect(Rect2(r.position.x + 10, r.end.y - 3, r.size.x - 20, 3), GOLD)
 		hit(r, "tab:" + tab)
 		x += w + 6.0
 	var rx := safe.end.x - 24.0
 	for item in [["panel:settings", Loc.t("settings")], ["panel:feedback", Loc.t("feedback")], ["lang", Loc.t("lang_button")]]:
-		var w := bold.get_string_size(item[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 30.0
+		var fs := 16 if touch_mode else 13
+		var w := bold.get_string_size(item[1], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + (40.0 if touch_mode else 30.0)
 		rx -= w
-		_sbutton(Rect2(rx, T + 13, w, 30), item[1], item[0], false, 13)
+		_sbutton(Rect2(rx, T + (6 if touch_mode else 13), w, 44 if touch_mode else 30), item[1], item[0], false, fs)
 		rx -= 8.0
 
 
@@ -1252,8 +1254,16 @@ var _temp_txt := ""
 ## game's memory, video memory, draw calls and, on Android, battery / CPU temperature. Small, with a
 ## shadow, under the pause and hero buttons so it never covers them.
 func _draw_perf() -> void:
+	# In a match: under the pause and hero buttons. In the menus: bottom middle, under the dais, where
+	# no page puts text. A dark backing keeps it from blending into whatever is behind.
+	var lines_n := 1 if Settings.perf < 2 else (3 if _temp_txt == "" else 4)
+	var box := Vector2(250, 6.0 + 16.0 + (lines_n - 1) * 14.0)
 	var x := safe.position.x + 12.0
-	var y := safe.position.y + (72.0 if _in_game() else BAR_H + 4.0)
+	var y := safe.position.y + 72.0
+	if not _in_game():
+		x = (vw - box.x) / 2.0
+		y = safe.end.y - box.y - 6.0
+	draw_rect(Rect2(x - 6, y - 3, box.x, box.y), Color(0, 0, 0, 0.45))
 	var fps := Engine.get_frames_per_second()
 	var col := Color(0.55, 1.0, 0.6) if fps >= 50 else (GOLD if fps >= 30 else RED)
 	stext(Rect2(x, y, 220, 16), "%d FPS  %.1f ms" % [fps, 1000.0 / maxf(fps, 1.0)], 12, col, HORIZONTAL_ALIGNMENT_LEFT, true)

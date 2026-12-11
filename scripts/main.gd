@@ -68,6 +68,7 @@ var _picked_once := false
 var _vnote_once := false
 var _tut_once := false
 var _pick_once := false
+const MENU_FAR := 45.0
 var _showcase_h := 1.8      ## the home-screen hero's height (m), for framing
 var lines: VoiceLines
 var tutorial: Tutorial          ## the practice round, while it runs (#37)
@@ -980,6 +981,7 @@ func _place_game_camera(dt: float) -> void:
 	var p := match_node.player
 	camera.fov = 72.0
 	camera.near = 0.05
+	camera.far = 700.0
 	if p.ai != null:
 		screen.look_yaw = p.ang     # autopilot: the view follows the bot's aim
 		screen.look_pitch = p.pitch
@@ -1137,6 +1139,9 @@ func _showcase_pos() -> Vector3:
 func _place_menu_camera(snap: bool, dt := 0.016) -> void:
 	camera.fov = 40.0
 	camera.near = 0.1
+	# Behind the dais only the near grove shows; drawing the whole map there cost phones most of
+	# their frame rate (18 FPS, 800+ draw calls). The game camera puts the far plane back.
+	camera.far = float(OS.get_environment("OTUKEN_MENU_FAR")) if OS.get_environment("OTUKEN_MENU_FAR") != "" else MENU_FAR
 	if OS.get_environment("OTUKEN_OVERVIEW") != "":   # tests: the whole field from above
 		camera.fov = 62.0
 		camera.global_position = Vector3(0, 62.0, 18.0)
@@ -1238,8 +1243,8 @@ func _showcase_intro(h: Dictionary) -> void:
 
 ## A showcase move started: Albastı flickers out of sight for a moment, as if changing shape.
 func _on_showcase_move(name: String) -> void:
-	if name != "flicker" or _showcase_model == null:
-		return
+	if true or name != "flicker" or _showcase_model == null:
+		return   # the on/off blink read as a rendering glitch; the pose's shiver is enough
 	var tw := create_tween()
 	var m := _showcase_model
 	for i in 3:

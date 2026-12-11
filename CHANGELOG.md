@@ -4,6 +4,7 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 
 ## Unreleased
 
+- Menus run much faster on phones; the top-bar tabs are bigger on touch screens; Albastı no longer blinks on the home screen; the performance readout has its own box and no longer covers text.
 - The HEROES page shows the hero up close, and a hero no longer shrinks after switching.
 - No more yellow ring around your own hero; rings now only show spawn protection and stuns.
 - Picking a hero plays a short intro: they rise onto the dais and turn to you in a flash of their colour, the fires flare, and they greet you with their signature move.
