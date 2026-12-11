@@ -349,6 +349,8 @@ func _draw_menu() -> void:
 		return
 	if menu_tab == "heroes":
 		_draw_heroes_page()
+	elif menu_tab == "play":
+		_draw_play_page()
 	else:
 		_draw_home()
 	_top_bar()
@@ -365,6 +367,11 @@ func _grad(r: Rect2, a: Color, b: Color, vertical := true) -> void:
 func _slant(r: Rect2, col: Color, skew := 12.0) -> void:
 	draw_colored_polygon(PackedVector2Array([r.position + Vector2(skew, 0), Vector2(r.end.x, r.position.y),
 		r.end - Vector2(skew, 0), Vector2(r.position.x, r.end.y)]), col)
+
+
+## Menu buttons are this much bigger on a touch screen (easier to hit with a thumb).
+func _ts() -> float:
+	return 1.3 if touch_mode else 1.0
 
 
 func _hover(r: Rect2) -> bool:
@@ -389,11 +396,17 @@ func _top_bar() -> void:
 	var T := safe.position.y
 	_grad(Rect2(0, 0, vw, T + BAR_H + 24), Color(NIGHT, 0.92), Color(NIGHT, 0.0))
 	var x := safe.position.x + 24.0
-	if _emblem == null:
-		_emblem = load("res://icon.svg")
-	draw_texture_rect(_emblem, Rect2(x, T + 9, 38, 38), false)
-	text(Rect2(x + 46, T + 12, 160, 34), "ÖTÜKEN", 30, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
-	x += 46.0 + bold.get_string_size("ÖTÜKEN", HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + 30.0
+	if menu_tab != "home":
+		# a back button where the logo sits (mobile has no Escape key)
+		var bw := bold.get_string_size("‹  " + Loc.t("back"), HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 36.0
+		_sbutton(Rect2(x, T + 6, bw, BAR_H - 12), "‹  " + Loc.t("back"), "tab:home", false, 17)
+		x += bw + 24.0
+	else:
+		if _emblem == null:
+			_emblem = load("res://icon.svg")
+		draw_texture_rect(_emblem, Rect2(x, T + 9, 38, 38), false)
+		text(Rect2(x + 46, T + 12, 160, 34), "ÖTÜKEN", 30, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+		x += 46.0 + bold.get_string_size("ÖTÜKEN", HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + 30.0
 	for tab in ["home", "heroes"]:
 		var label := Loc.t("tab_" + tab)
 		var w := bold.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 28.0
@@ -443,11 +456,11 @@ func _draw_home() -> void:
 	var big := 64 if vw >= 1100 else 52
 	while big > 36 and bold.get_string_size(name_s, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x > vw * 0.42:
 		big -= 4
-	var y := B - 214.0
+	var y := B - 44.0 * _ts() - 16.0 - 40.0 - (big + 66.0) - 6.0   # stacked up from the buttons, no overlaps
 	text(Rect2(L + ox, y, 400, 18), Loc.t("health") % [Loc.upper(GameData.txt(k, "role")), int(k.hp)], 13, Color(GOLD, a), HORIZONTAL_ALIGNMENT_LEFT, true)
 	text(Rect2(L + ox - 3, y + 14, vw * 0.5, big + 10), name_s, big, Color(BONE, a), HORIZONTAL_ALIGNMENT_LEFT, true)
-	text(Rect2(L + ox, y + big + 22, vw * 0.45, 22), GameData.txt(hero, "title"), 16, Color(ASH, a))
-	var iy := y + big + 54.0
+	text(Rect2(L + ox, y + big + 30, vw * 0.45, 22), GameData.txt(hero, "title"), 16, Color(ASH, a))
+	var iy := y + big + 66.0
 	var ix := L
 	for slot in AbilityData.SLOTS:
 		var r := Rect2(ix, iy, 40, 40)
@@ -455,45 +468,23 @@ func _draw_home() -> void:
 		frame(r, Color(GOLD, 0.45))
 		_draw_icon(icon(hero.key, slot), r.get_center(), 26, Color(GOLD, 0.95))
 		ix += 46.0
-	var by := B - 44.0
-	_sbutton(Rect2(L, by, 210, 44), Loc.t("change_hero"), "tab:heroes", false, 15)
-	_sbutton(Rect2(L + 220, by, 130, 44), Loc.t("story"), "panel:story", false, 14)
+	var ts := _ts()
+	var by := B - 44.0 * ts
+	var chw := maxf(210.0, bold.get_string_size(Loc.t("change_hero"), HORIZONTAL_ALIGNMENT_LEFT, -1, int(15 * ts)).x + 40.0) * (1.0 if ts == 1.0 else 1.1)
+	_sbutton(Rect2(L, by, chw, 44 * ts), Loc.t("change_hero"), "tab:heroes", false, int(15 * ts))
+	var stw := maxf(130.0, bold.get_string_size(Loc.t("story"), HORIZONTAL_ALIGNMENT_LEFT, -1, int(14 * ts)).x + 40.0)
+	_sbutton(Rect2(L + chw + 10, by, stw, 44 * ts), Loc.t("story"), "panel:story", false, int(14 * ts))
 
-	# the play column, bottom right
-	var cw := clampf(vw * 0.3, 300.0, 400.0)
+	# one big PLAY button, bottom right; it opens the play page (mode, rival, bots or players)
+	var cw := clampf(vw * 0.3, 300.0, 400.0) * (1.1 if touch_mode else 1.0)
 	var cx := safe.end.x - 32.0 - cw
-	var py := B - 78.0
-	var pr := Rect2(cx, py, cw, 78)
-	var pulse := 0.5 + 0.5 * sin(now * 2.4)
-	_slant(pr.grow(3.0 + pulse * 2.0), Color(GOLD, 0.18 + pulse * 0.1), 16.0)
-	_sbutton(pr, "", "ride", true)
-	_slant(pr, GOLD.lightened(0.08) if _hover(pr) else GOLD, 16.0)
-	var sx := pr.position.x + fmod(now * 260.0, pr.size.x + 400.0) - 200.0   # a shine sweeping across
-	if sx > pr.position.x + 16.0 and sx < pr.end.x - 40.0:
-		_slant(Rect2(sx, pr.position.y, 26, pr.size.y), Color(1, 1, 1, 0.18), 16.0)
-	text(Rect2(pr.position + Vector2(0, 10), Vector2(cw, 40)), Loc.t("vs_bots"), 30, INK, HORIZONTAL_ALIGNMENT_CENTER, true)
-	var mp := Maps.get_map()
-	text(Rect2(pr.position + Vector2(0, 48), Vector2(cw, 20)), "%s  ·  %s" % [Maps.txt(mp, "mode_name"), Maps.txt(mp, "name")], 13, Color(INK, 0.75), HORIZONTAL_ALIGNMENT_CENTER, true)
+	var ph := 84.0 * ts
+	var pr := Rect2(cx, B - ph, cw, ph)
+	_play_button(pr, Loc.t("play_big"), "tab:play", now)
+	var mp := Maps.get_map(main.chosen_map)
+	text(Rect2(pr.position + Vector2(0, ph * 0.62), Vector2(cw, 20)), "%s  ·  %s" % [Maps.txt(mp, "mode_name"), Maps.txt(mp, "name")], int(13 * ts), Color(INK, 0.75), HORIZONTAL_ALIGNMENT_CENTER, true)
 	if not touch_mode:
 		text(Rect2(pr.end.x - 70, pr.position.y + 6, 60, 14), Loc.t("play_hint"), 10, Color(INK, 0.55), HORIZONTAL_ALIGNMENT_RIGHT, true)
-	_sbutton(Rect2(cx, py - 52, cw, 44), Loc.t("vs_players"), "vs_players", false, 16)
-	var dy := py - 96.0
-	var dw := (cw - 12.0) / 3.0
-	for d in 3:
-		_sbutton(Rect2(cx + d * (dw + 6.0), dy, dw, 36), GameData.difficulty_name(d), "diff:%d" % d, false, 13, main.difficulty == d)
-	_label(Vector2(cx, dy - 8), Loc.t("rival"))
-	var my := dy - 30.0
-	for i in range(Maps.LIST.size() - 1, -1, -1):
-		var m: Dictionary = Maps.LIST[i]
-		var r := Rect2(cx, my - 52, cw, 48)
-		var on: bool = main.chosen_map == m.key
-		draw_rect(r, Color(0.16, 0.2, 0.3, 0.92) if on else (Color(0.1, 0.13, 0.2, 0.86) if _hover(r) else Color(0.06, 0.09, 0.14, 0.78)))
-		draw_rect(Rect2(r.position, Vector2(4, r.size.y)), GOLD if on else Color(ASH, 0.4))
-		text(Rect2(r.position + Vector2(16, 6), Vector2(cw - 24, 20)), Loc.upper(Maps.txt(m, "mode_name")), 16, BONE if on else ASH, HORIZONTAL_ALIGNMENT_LEFT, true)
-		text(Rect2(r.position + Vector2(16, 27), Vector2(cw - 24, 16)), Maps.txt(m, "name"), 12, GOLD if on else Color(ASH, 0.8), HORIZONTAL_ALIGNMENT_LEFT, true)
-		hit(r, "map:" + m.key)
-		my -= 54.0
-	_label(Vector2(cx, my - 6), Loc.t("game_mode"))
 
 	# footer: version and the hide hint
 	var foot := "v%s · %s" % [ProjectSettings.get_setting("application/config/version"), main.tech_line]
@@ -503,6 +494,61 @@ func _draw_home() -> void:
 	# the hero stands between the kit and the play column, a little left of centre
 	main.menu_hero_vx = clampf(((L + vw * 0.3) + cx) * 0.5 / vw, 0.4, 0.6)
 	main.menu_hero_dist = 6.6
+
+
+## The big gold slanted button with a soft pulse and a shine; the label sits in its top part.
+func _play_button(pr: Rect2, label: String, id: String, now: float) -> void:
+	var pulse := 0.5 + 0.5 * sin(now * 2.4)
+	_slant(pr.grow(3.0 + pulse * 2.0), Color(GOLD, 0.18 + pulse * 0.1), 16.0)
+	_sbutton(pr, "", id, true)
+	_slant(pr, GOLD.lightened(0.08) if _hover(pr) else GOLD, 16.0)
+	var sx := pr.position.x + fmod(now * 260.0, pr.size.x + 400.0) - 200.0   # a shine sweeping across
+	if sx > pr.position.x + 16.0 and sx < pr.end.x - 40.0:
+		_slant(Rect2(sx, pr.position.y, 26, pr.size.y), Color(1, 1, 1, 0.18), 16.0)
+	text(Rect2(pr.position + Vector2(0, pr.size.y * 0.1), Vector2(pr.size.x, pr.size.y * 0.5)), label, int(pr.size.y * 0.38), INK, HORIZONTAL_ALIGNMENT_CENTER, true)
+
+
+## After PLAY: pick the game mode and how to play: against bots (with their strength) or
+## against real players (the lobby).
+func _draw_play_page() -> void:
+	var ts := _ts()
+	var now := _now()
+	draw_rect(Rect2(0, 0, vw, vh), Color(NIGHT, 0.82))
+	var T := safe.position.y + BAR_H + 20.0
+	var L := safe.position.x + 32.0
+	var W := safe.size.x - 64.0
+	text(Rect2(L, T, W, 30), Loc.t("how_play"), int(22 * ts), BONE, HORIZONTAL_ALIGNMENT_CENTER, true)
+	var top := T + 46.0 * ts
+	var gap := 24.0
+	var colw := minf((W - gap) / 2.0, 520.0)
+	var lx := L + (W - (colw * 2.0 + gap)) / 2.0
+	var rx := lx + colw + gap
+	# left: the game modes
+	_label(Vector2(lx, top + 14), Loc.t("game_mode"))
+	var my := top + 24.0
+	var rh := 56.0 * ts
+	for m: Dictionary in Maps.LIST:
+		var r := Rect2(lx, my, colw, rh)
+		var on: bool = main.chosen_map == m.key
+		draw_rect(r, Color(0.16, 0.2, 0.3, 0.95) if on else (Color(0.1, 0.13, 0.2, 0.9) if _hover(r) else Color(0.06, 0.09, 0.14, 0.85)))
+		draw_rect(Rect2(r.position, Vector2(5, r.size.y)), GOLD if on else Color(ASH, 0.4))
+		text(Rect2(r.position + Vector2(18, rh * 0.12), Vector2(colw - 28, rh * 0.42)), Loc.upper(Maps.txt(m, "mode_name")), int(17 * ts), BONE if on else ASH, HORIZONTAL_ALIGNMENT_LEFT, true)
+		text(Rect2(r.position + Vector2(18, rh * 0.56), Vector2(colw - 28, rh * 0.34)), Maps.txt(m, "name"), int(12 * ts), GOLD if on else Color(ASH, 0.8), HORIZONTAL_ALIGNMENT_LEFT, true)
+		hit(r, "map:" + m.key)
+		my += rh + 8.0
+	# right: vs bots (rival strength + the big button), then vs players
+	_label(Vector2(rx, top + 14), Loc.t("rival"))
+	var dy := top + 24.0
+	var dw := (colw - 12.0) / 3.0
+	for d in 3:
+		_sbutton(Rect2(rx + d * (dw + 6.0), dy, dw, 40 * ts), GameData.difficulty_name(d), "diff:%d" % d, false, int(14 * ts), main.difficulty == d)
+	var br := Rect2(rx, dy + 40 * ts + 14, colw, 84 * ts)
+	_play_button(br, Loc.t("vs_bots"), "ride", now)
+	if not touch_mode:
+		text(Rect2(br.end.x - 70, br.position.y + 6, 60, 14), Loc.t("play_hint"), 10, Color(INK, 0.55), HORIZONTAL_ALIGNMENT_RIGHT, true)
+	_sbutton(Rect2(rx, br.end.y + 16, colw, 60 * ts), Loc.t("vs_players"), "vs_players", false, int(18 * ts))
+	main.menu_hero_vx = 0.5
+	main.menu_hero_dist = 8.5
 
 
 ## A small section label that stays readable over the bright scene (dark outline).
@@ -1419,7 +1465,7 @@ func _input(event: InputEvent) -> void:
 		if main.state == main.State.MENU:
 			match event.keycode:
 				KEY_H: ui_hidden = not ui_hidden
-				KEY_ENTER, KEY_KP_ENTER: main.on_button("ride")
+				KEY_ENTER, KEY_KP_ENTER: main.on_button("ride" if menu_tab == "play" else "tab:play")
 				KEY_ESCAPE:
 					if ui_hidden:
 						ui_hidden = false

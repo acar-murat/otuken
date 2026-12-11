@@ -147,6 +147,8 @@ func _ready() -> void:
 	_pending = "demo"
 	state = State.LOADING
 	_place_menu_camera(true)
+	if OS.get_environment("OTUKEN_MENU_TAB") != "":   # tests and screenshots: open a menu page
+		screen.menu_tab = OS.get_environment("OTUKEN_MENU_TAB")
 
 
 func _log_selftest() -> void:
@@ -447,6 +449,16 @@ func _notification(what: int) -> void:
 			Log.flush()
 		NOTIFICATION_APPLICATION_RESUMED:
 			Log.i("app", "back in front")
+		NOTIFICATION_WM_GO_BACK_REQUEST:   # Android back button: close, go back a page, or pause
+			if screen.panel != "":
+				screen.close_panel()
+			elif state == State.MENU:
+				if screen.ui_hidden:
+					screen.ui_hidden = false
+				elif screen.menu_tab != "home":
+					screen.menu_tab = "home"
+			elif state == State.PLAYING or state == State.PAUSED:
+				on_button("pause_toggle")
 		NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_CRASH, NOTIFICATION_PREDELETE:
 			Log.flush()
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
