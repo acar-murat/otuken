@@ -4,6 +4,10 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 
 ## Unreleased
 
+## 0.5.0 (2026-12-11)
+
+- iPhone builds are named by semantic version: releases as Otuken-X.Y.Z, test builds as Otuken-X.Y.Z-dev.N+commit.
+
 - The hero now stands on the Sun Dais: a round stepped stone dais with a turquoise-and-gold sun and Orkhon runes inlaid in the top, six braziers with real flickering fire that lights the hero, banners of the wolf and the eight-pointed star moving in the wind, and a stone wall behind. The home screen is at dusk; matches stay in daylight.
 - Drag on the home screen to turn the hero round; they turn back to face you after a few seconds.
 - Gyro aiming no longer turns the view the wrong way on the iPhone.

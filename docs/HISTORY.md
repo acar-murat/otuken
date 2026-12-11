@@ -15,7 +15,7 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
     `Maps._static_init`; `Maps.LIST` is a `static var`.
 - **Platforms:** Android (main), Windows and iOS (unsigned .ipa). You can play against bots, or with real players
   over LAN (`scripts/net.gd`).
-- **Version:** the `VERSION` file holds it (0.4.0 now). `tools/version.sh sync` stamps it into the export presets.
+- **Version:** the `VERSION` file holds it (0.5.0 now). `tools/version.sh sync` stamps it into the export presets.
   The changelog is `CHANGELOG.md`; add to "## Unreleased" for every player-facing change.
 
 ## 2. Stack and tools
@@ -101,6 +101,19 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 - **`scripts/brain.gd`**: bot AI. `_nav_dir` follows navigation; an unstick step kicks in when a bot hasn't moved.
 
 ## 5. History (newest first)
+
+### 2026-12-11: version 0.5.0, semantic version names for iPhone builds
+
+- **Why:** the owner asked for semantic versioning in the iOS packages too. Every iPhone build since
+  0.4.0 was called `Otuken-0.4.0-ios-unsigned.ipa`, so builds could not be told apart, and a lot
+  had shipped since 0.4.0 (free-for-all, usernames, mobile controls, gyro, living heroes, Sun Dais).
+- **`tools/version.sh bump minor`:** 0.4.0 → 0.5.0 (Android version code 500). CHANGELOG
+  "Unreleased" became "0.5.0 (2026-12-11)".
+- **`.github/workflows/ios.yml` Version step:** a `v*` tag build must match `VERSION` (it fails
+  otherwise) and is named `Otuken-X.Y.Z-ios-unsigned.ipa`; any other run is a SemVer pre-release,
+  `Otuken-X.Y.Z-dev.<run number>+<commit>-ios-unsigned.ipa`. Inside the app iOS only allows
+  numbers, so `CFBundleShortVersionString`/`CFBundleVersion` stay `X.Y.Z`.
+- **Not done yet:** tag `v0.5.0` and run `tools/release.sh` (waits for the owner).
 
 ### 2026-12-11: the Sun Dais, dusk home screen, drag to turn the hero, gyro fix
 
