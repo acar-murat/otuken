@@ -65,6 +65,7 @@ var _auto_next := 0.0
 var _pit_t := -1.0
 var _cast_i := -1
 var _picked_once := false
+var _vnote_once := false
 var _tk_step := -1
 var _auto_dug := false
 var _auto_nav_seen := 0
@@ -703,6 +704,14 @@ func _peer_unit(id: int) -> Unit:
 	return null
 
 
+## The player (peer id) seated in a unit in a network match, or 0 for bots and outside network matches.
+func unit_peer(v: Unit) -> int:
+	if match_node == null or match_node.demo or not net.in_match:
+		return 0
+	var i := match_node.units.find(v)
+	return int(_net_roster[i].peer) if i >= 0 and i < _net_roster.size() else 0
+
+
 ## Where a voice is heard from: the speaker's hero, or beside you for your group and the lobby.
 func _voice_place(id: int) -> Variant:
 	if id in net.group_mates(net.my_id()):
@@ -824,6 +833,10 @@ func _auto_net(how: String) -> void:
 func _on_net_start(roster: Array, map_key: String, diff: int) -> void:
 	_net_roster = roster
 	_net_diff = diff
+	if Settings.voice_tips < 3:   # the first few online matches: explain proximity voice (#38)
+		Settings.voice_tips += 1
+		Settings.save()
+		screen.voice_note_t = 9.0
 	Maps.current = map_key
 	screen.close_panel()
 	_reset_and_start("net")
@@ -1193,6 +1206,10 @@ func _auto_tick(dt: float) -> void:
 	if _picked_once and screen.hero_pick and match_node.time > 3.0:
 		on_button("dead_hero:" + OS.get_environment("OTUKEN_HEROPICK"))
 		Log.i("autotest", "picked in the base: now %s, match time %.1f, state %s" % [match_node.player.hero.key, match_node.time, State.keys()[state]])
+	# OTUKEN_VOICENOTE=1 (tests, #38): show the proximity-voice note once the match is on
+	if OS.get_environment("OTUKEN_VOICENOTE") != "" and state == State.PLAYING and not match_node.demo and not _vnote_once:
+		_vnote_once = true
+		screen.voice_note_t = 9.0
 	# OTUKEN_TAKEDOWN=1 (tests, #22): the player takes down three foes in a row (a triple), then
 	# helps an ally take one (an assist), then is taken down, for screenshots of every notice
 	if OS.get_environment("OTUKEN_TAKEDOWN") != "" and state == State.PLAYING and not match_node.demo:

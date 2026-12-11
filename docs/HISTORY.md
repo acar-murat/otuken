@@ -102,6 +102,34 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: proximity voice note and mic icons over heads (#38)
+
+- **The note:** in the first three online matches, a card under the score says that voice chat goes by
+  distance, how to talk (hold V, tap the mic on phones, or open mic) and where to change it. It counts down
+  only while the match is on screen.
+- **Over each player's head** in an online match:
+  - a green mic that pulses and grows with their voice while they talk;
+  - a crossed-out mic when their voice chat is off or you muted them;
+  - a faint mic when it is on but they are quiet.
+  - Bots show nothing.
+- **Your own mic button** gets a green ring that grows with your voice.
+- **How it works:**
+  - Each player's mic state ("off", "ptt" or "open") goes to the host (`Net.set_mic`) and is shared with the
+    room list. The network protocol is now 4.
+  - Voice levels are measured from the received packets (`Voice.level`).
+  - `Main.unit_peer()` finds the player sitting in a hero.
+- **Test:** two instances on one PC. The host sends a test tone as voice, and the joiner saw the green mic
+  over the host (`heard=163` packets). Test switch: `OTUKEN_VOICENOTE=1` shows the note offline.
+- **Problems:**
+  - The first note never appeared: its 9 s ran out during the loading screen. **Fix:** count down only while
+    playing.
+  - Later two-instance runs failed to connect because a Godot left over from an earlier run kept the host
+    stuck. **Fix:** kill stale Godot processes before a network test.
+- Not yet done: muting a player during a match. Muting is still only in the room list.
+
+![voice note](history/voice_note.png)
+![mic over a head](history/head_mic.png)
+
 ### 2026-12-11: performance readout (#23)
 
 - Settings → Game → **Performance readout**: Off / FPS / Full. It replaces the old "Show FPS" switch, and the

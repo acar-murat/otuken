@@ -26,7 +26,7 @@ const PORT := 27615
 const DISCOVERY_PORT := 27616
 const MAX_PLAYERS := 10
 const SNAP_RATE := 15.0
-const PROTOCOL := 3
+const PROTOCOL := 4
 const VOICE_RANGE := 30.0             ## metres a voice carries in a match
 
 enum Role { NONE, HOST, CLIENT }
@@ -277,6 +277,26 @@ func _apply_me(id: int, hero_key: String, team: int, ready: bool) -> void:
 	players[id].team = clampi(team, 0, 1)
 	players[id].ready = ready
 	_broadcast_lobby()
+
+
+## A player's microphone state, shown as the mic icon over their head: "off", "ptt" or "open".
+func set_mic(mode: String) -> void:
+	if is_host():
+		_apply_mic(1, mode)
+	elif active():
+		_set_mic.rpc_id(1, mode)
+
+
+@rpc("any_peer", "reliable")
+func _set_mic(mode: String) -> void:
+	if is_host():
+		_apply_mic(multiplayer.get_remote_sender_id(), mode)
+
+
+func _apply_mic(id: int, mode: String) -> void:
+	if players.has(id) and players[id].get("mic", "") != mode and mode in ["off", "ptt", "open"]:
+		players[id].mic = mode
+		_broadcast_lobby()
 
 
 func set_room(new_map: String, diff: int) -> void:

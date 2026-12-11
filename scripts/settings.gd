@@ -25,6 +25,7 @@ static var player_id := ""
 static var friends := {}             ## player id -> the name they had when added
 static var group_leader := ""        ## player id of your group's leader ("" = no group)
 static var voice_mode := "ptt"       ## voice chat: "off", "ptt" (push to talk) or "open" (open mic)
+static var voice_tips := 0          ## times the proximity-voice note was shown (it shows 3 times)
 static var voice_volume := 1.0       ## other players' voices, 0 .. 1.5
 ## Graphics. A quality preset fills these in; changing one by hand makes the preset "custom".
 static var render_scale := 1.0       ## 3D resolution, 0.5 .. 1.0 (the HUD always stays sharp)
@@ -163,6 +164,7 @@ static func load_all() -> void:
 	group_leader = cfg.get_value("game", "group_leader", group_leader)
 	voice_mode = cfg.get_value("game", "voice_mode", voice_mode)
 	voice_volume = clampf(cfg.get_value("game", "voice_volume", voice_volume), 0.0, 1.5)
+	voice_tips = int(cfg.get_value("game", "voice_tips", voice_tips))
 
 
 static func save() -> void:
@@ -200,6 +202,7 @@ static func save() -> void:
 	cfg.set_value("game", "group_leader", group_leader)
 	cfg.set_value("game", "voice_mode", voice_mode)
 	cfg.set_value("game", "voice_volume", voice_volume)
+	cfg.set_value("game", "voice_tips", voice_tips)
 	cfg.save(FILE)
 	Log.d("settings", describe())
 

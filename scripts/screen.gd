@@ -102,6 +102,8 @@ func _ready() -> void:
 
 
 func _process(dt: float) -> void:
+	if _in_game() and main.state == main.State.PLAYING:   # count only while the match is on screen
+		voice_note_t = maxf(voice_note_t - dt, 0.0)
 	if OS.get_environment("OTUKEN_NO_HUD") != "1":
 		queue_redraw()
 	if Settings.gyro and touch_mode and _in_game() and panel == "":
@@ -843,6 +845,7 @@ func _draw_hud() -> void:
 
 	_draw_hit_dirs(u, cam, now)
 	_draw_takedowns(u)
+	_draw_voice_note()
 
 	_mark("Health bars over heroes ")
 	# Health bars over heroes you can see (enemies only in line of sight).
@@ -873,6 +876,7 @@ func _draw_hud() -> void:
 			var shown := GameData.bot_name(v.get_instance_id() % 41, 5) if v.status("disguise") and foe else v.display_name()
 			text(Rect2(g.x - 89, g.y - 21, 180, 15), shown, 11, Color(0, 0, 0, 0.75), HORIZONTAL_ALIGNMENT_CENTER, true)   # shadow: readable on sky and grass
 			text(Rect2(g.x - 90, g.y - 22, 180, 15), shown, 11, Color(GameData.TEAM_COLOR[team_shown].lightened(0.35), 0.95), HORIZONTAL_ALIGNMENT_CENTER, true)
+		_head_mic(v, g + Vector2(0, -34))
 		if seen_through:
 			var dg := g + Vector2(0, -14)
 			draw_colored_polygon(PackedVector2Array([dg + Vector2(0, -7), dg + Vector2(6, 0), dg + Vector2(0, 7), dg + Vector2(-6, 0)]),
@@ -973,6 +977,8 @@ func _draw_hud() -> void:
 		var vr := mic_rect()
 		var on: bool = main.voice.talking
 		draw_rect(vr, Color(0.25, 0.6, 0.3, 0.95) if on else FELT)
+		if on:   # a ring that grows with your voice
+			draw_arc(vr.get_center(), 30.0 + 10.0 * main.voice.my_level, 0, TAU, 32, Color(0.45, 0.95, 0.5, 0.35 + 0.5 * main.voice.my_level), 2.5)
 		frame(vr, GOLD if main.voice.ptt_down else LINE, 2.0 if main.voice.ptt_down else 1.0)
 		_mic_icon(vr.get_center() + Vector2(0, -2), RED if main.voice.mic_failed else (BONE if on or Settings.voice_mode == "open" else ASH))
 		if not touch_mode and Settings.voice_mode == "ptt":
@@ -1142,6 +1148,7 @@ func _draw_takedowns(u: Unit) -> void:
 		stext(Rect2(0, y, vw, 18), Loc.t("tk_count") % u.kills, 13, Color(BONE, 0.85), HORIZONTAL_ALIGNMENT_CENTER, true)
 
 
+var voice_note_t := 0.0   ## seconds left on the proximity-voice note
 var _temp_t := -10.0
 var _temp_txt := ""
 
@@ -2076,13 +2083,58 @@ func _mic_shown() -> bool:
 
 
 ## A small microphone drawn with shapes (the font has no icon for it).
-func _mic_icon(c: Vector2, col: Color) -> void:
-	draw_rect(Rect2(c + Vector2(-5, -13), Vector2(10, 16)), col)
-	draw_circle(c + Vector2(0, -13), 5.0, col)
-	draw_circle(c + Vector2(0, 3), 5.0, col)
-	draw_arc(c + Vector2(0, 1), 9.0, 0.15, PI - 0.15, 12, col, 2.0)
-	draw_line(c + Vector2(0, 10), c + Vector2(0, 15), col, 2.0)
-	draw_line(c + Vector2(-5, 15), c + Vector2(5, 15), col, 2.0)
+func _mic_icon(c: Vector2, col: Color, k := 1.0, crossed := false) -> void:
+	var lw := maxf(2.0 * k, 1.2)
+	draw_rect(Rect2(c + Vector2(-5, -13) * k, Vector2(10, 16) * k), col)
+	draw_circle(c + Vector2(0, -13) * k, 5.0 * k, col)
+	draw_circle(c + Vector2(0, 3) * k, 5.0 * k, col)
+	draw_arc(c + Vector2(0, 1) * k, 9.0 * k, 0.15, PI - 0.15, 12, col, lw)
+	draw_line(c + Vector2(0, 10) * k, c + Vector2(0, 15) * k, col, lw)
+	draw_line(c + Vector2(-5, 15) * k, c + Vector2(5, 15) * k, col, lw)
+	if crossed:   # a slash, with a dark edge so it reads over the icon
+		draw_line(c + Vector2(-11, -19) * k, c + Vector2(11, 17) * k, Color(0, 0, 0, 0.7), lw + 2.0)
+		draw_line(c + Vector2(-11, -19) * k, c + Vector2(11, 17) * k, RED, lw)
+
+
+## Over a player's head in an online match (#38): green and pulsing with their voice while they talk,
+## a crossed-out mic when their voice chat is off or you muted them, a faint mic when it's on but quiet.
+## Bots and offline matches show nothing.
+func _head_mic(v: Unit, at: Vector2) -> void:
+	var id: int = main.unit_peer(v)
+	if id == 0 or id == main.net.my_id():
+		return
+	var pl: Dictionary = main.net.players.get(id, {})
+	if pl.is_empty():
+		return
+	var lv: float = main.voice.level.get(id, 0.0)
+	if main.voice.muted.get(id, false) or String(pl.get("mic", "")) == "off":
+		draw_circle(at, 11.0, Color(0, 0, 0, 0.45))
+		_mic_icon(at + Vector2(0, 1), Color(ASH, 0.85), 0.5, true)
+	elif main.voice.speaking.has(id):
+		var green := Color(0.45, 0.95, 0.5)
+		draw_circle(at, 11.0 + 4.0 * lv, Color(green, 0.22 + 0.3 * lv))
+		draw_arc(at, 13.0 + 7.0 * lv, 0, TAU, 24, Color(green, 0.5 + 0.4 * lv), 2.0)
+		_mic_icon(at + Vector2(0, 1), green, 0.5 + 0.12 * lv)
+	elif String(pl.get("mic", "")) != "":
+		_mic_icon(at + Vector2(0, 1), Color(BONE, 0.45), 0.42)
+
+
+## The first few online matches: a note under the score that voice chat is by distance, how to talk and
+## how to change it (#38). Fades out after a few seconds.
+func _draw_voice_note() -> void:
+	if voice_note_t <= 0.0:
+		return
+	var a := clampf(voice_note_t, 0.0, 1.0)
+	var w := minf(560.0, vw - 40.0)
+	var r := Rect2((vw - w) / 2.0, safe.position.y + 96.0, w, 66)
+	draw_rect(r, Color(0.040, 0.092, 0.100, 0.82 * a))
+	frame(r, Color(0.45, 0.95, 0.5, 0.7 * a), 1.5)
+	_mic_icon(r.position + Vector2(32, 34), Color(0.45, 0.95, 0.5, a))
+	var how := Loc.t("vnote_ptt_touch" if touch_mode else "vnote_ptt") if Settings.voice_mode == "ptt" else \
+		(Loc.t("vnote_open") if Settings.voice_mode == "open" else Loc.t("vnote_off"))
+	stext(Rect2(r.position + Vector2(60, 8), Vector2(w - 70, 22)), Loc.t("vnote_title"), 15, Color(BONE, a), HORIZONTAL_ALIGNMENT_LEFT, true)
+	stext(Rect2(r.position + Vector2(60, 30), Vector2(w - 70, 16)), how, 12, Color(BONE, 0.9 * a))
+	stext(Rect2(r.position + Vector2(60, 46), Vector2(w - 70, 16)), Loc.t("vnote_change"), 11, Color(ASH, a))
 
 
 ## Player matches: rooms on the local network, or a room by address; then the room itself.

@@ -18,6 +18,8 @@ var talking := false               ## this device is sending now
 var ptt_down := false              ## push to talk held (or toggled on, on phones)
 var speaking := {}                 ## peer id -> seconds since their last packet
 var muted := {}                    ## peer id -> true: their voice is not played
+var level := {}                    ## peer id -> how loud they are now, 0 .. 1 (drives the pulsing mic icon)
+var my_level := 0.0                ## the same for you
 ## Where a peer's voice comes from in the match, or null to hear it beside you.
 var place_of: Callable
 var listener_pos := Vector3.ZERO
@@ -36,6 +38,7 @@ var _mic_wait := 0.0
 var _mic_frames := 0
 ## The microphone gave no sound (missing, refused, or a kind the engine cannot read).
 var mic_failed := false
+var _told := ""                   ## the mic state last sent to the host
 var sent := 0                      ## packets sent (for the test log)
 var heard := 0                     ## packets received
 
@@ -82,6 +85,17 @@ func _process(dt: float) -> void:
 		speaking[id] += dt
 		if speaking[id] > 0.4:
 			speaking.erase(id)
+	for id in level.keys():
+		level[id] = move_toward(level[id], 0.0, dt * 2.5)
+		if level[id] <= 0.0 and not speaking.has(id):
+			level.erase(id)
+	my_level = move_toward(my_level, 0.0, dt * 2.5)
+	var state := mic_state()
+	if net.active() and state != _told and net.players.has(net.my_id()):
+		_told = state
+		net.set_mic(state)
+	elif not net.active():
+		_told = ""
 	for id in _players.keys():
 		var pl: AudioStreamPlayer3D = _players[id]
 		if not net.players.has(id):
@@ -129,6 +143,7 @@ func _process(dt: float) -> void:
 	if not talking:
 		_out.clear()
 		return
+	my_level = maxf(my_level, clampf(loud * 4.0, 0.0, 1.0))
 	# down to RATE with a box filter: average the input samples that fall in each output sample
 	var step := AudioServer.get_mix_rate() / RATE
 	for f in frames:
@@ -153,6 +168,10 @@ func _process(dt: float) -> void:
 func _on_voice(from_id: int, data: PackedByteArray) -> void:
 	speaking[from_id] = 0.0
 	heard += 1
+	var peak := 0.0
+	for i in range(0, data.size(), 6):
+		peak = maxf(peak, absf(_unmulaw(data[i])))
+	level[from_id] = maxf(level.get(from_id, 0.0), clampf(peak * 3.0, 0.0, 1.0))
 	if muted.get(from_id, false):
 		return
 	var pl: AudioStreamPlayer3D = _players.get(from_id)
@@ -188,6 +207,11 @@ func set_muted(id: int, on: bool) -> void:
 	if on and _players.has(id):
 		_players[id].queue_free()
 		_players.erase(id)
+
+
+## Your microphone as others see it: "off" (voice off or no sound from the mic), "ptt" or "open".
+func mic_state() -> String:
+	return "off" if Settings.voice_mode == "off" or mic_failed else Settings.voice_mode
 
 
 func is_speaking(id: int) -> bool:
