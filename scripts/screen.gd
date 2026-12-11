@@ -386,10 +386,6 @@ func hit(r: Rect2, id: String) -> void:
 
 
 func button(r: Rect2, label: String, id: String, primary := false, size := 20, selected := false) -> void:
-	if primary:
-		_stone(r, label, size, _hover(r), _pressed_id == id)
-		hit(r, id)
-		return
 	var bg := GOLD if primary else (FELT2 if selected else Color(0.120, 0.241, 0.260, 0.85))
 	if _pressed_id == id:
 		bg = bg.lightened(0.12)
@@ -397,64 +393,6 @@ func button(r: Rect2, label: String, id: String, primary := false, size := 20, s
 	frame(r, GOLD if (primary or selected) else LINE, 2.0 if selected else 1.0)
 	text(r, label, size, INK if primary else BONE, HORIZONTAL_ALIGNMENT_CENTER, true, true)
 	hit(r, id)
-
-
-
-# ------------------------------------------------------------------------------ carved stone
-
-var _rune_font: Font
-
-## A primary button as a piece of carved stone, like the Orkhon steles: chipped grey granite with
-## speckles, a chiselled edge (light above, shadow below), a band of runes along its top and bottom
-## when it is tall enough, and the label cut into the face.
-func _stone(r: Rect2, label: String, size: int, hot := false, pressed := false, runes := true) -> void:
-	var h := absi(hash(int(r.position.x) * 7919 + int(r.position.y)))   # the same chips every frame
-	var chip := func(i: int) -> float: return 3.0 + float((h >> (i * 3)) % 7)
-	var p := r.position
-	var e := r.end
-	var pts := PackedVector2Array([
-		p + Vector2(chip.call(0), 0), Vector2(e.x - chip.call(1) * 1.6, p.y), Vector2(e.x, p.y + chip.call(2)),
-		Vector2(e.x, e.y - chip.call(3) * 1.4), Vector2(e.x - chip.call(4), e.y), Vector2(p.x + chip.call(5) * 1.8, e.y),
-		Vector2(p.x, e.y - chip.call(6)), p + Vector2(0, chip.call(7) * 1.3)])
-	if hot:   # a turquoise glow round the stone
-		var g := PackedVector2Array()
-		var c := r.get_center()
-		for q in pts:
-			g.append(q + (q - c).normalized() * 4.0)
-		draw_colored_polygon(g, Color(0.40, 0.85, 0.83, 0.35))
-	var top := Color(0.47, 0.49, 0.47) if not pressed else Color(0.38, 0.40, 0.39)
-	var bot := Color(0.28, 0.30, 0.30) if not pressed else Color(0.24, 0.26, 0.26)
-	var cols := PackedColorArray()
-	for q in pts:
-		cols.append(top.lerp(bot, (q.y - p.y) / maxf(r.size.y, 1.0)))
-	draw_polygon(pts, cols)
-	# speckles of the granite
-	var n := clampi(int(r.size.x * r.size.y / 260.0), 8, 70)
-	for i in n:
-		var k := absi(hash(h + i * 131))
-		var q := p + Vector2(6 + (k % 997) / 997.0 * (r.size.x - 12), 4 + ((k / 997) % 991) / 991.0 * (r.size.y - 8))
-		draw_rect(Rect2(q, Vector2(1.5, 1.5)), Color(1, 1, 1, 0.10) if i % 3 else Color(0, 0, 0, 0.22))
-	# chiselled edge: light along the top and left, shadow along the bottom and right
-	for i in pts.size():
-		var a := pts[i]
-		var b := pts[(i + 1) % pts.size()]
-		var lit := (b - a).x > 0.0 or (b - a).y < 0.0
-		draw_line(a, b, Color(1, 1, 1, 0.28) if lit else Color(0, 0, 0, 0.45), 2.0)
-	# rune bands, carved: a dark cut with a light lip under it
-	if runes and r.size.y >= 52.0:
-		if _rune_font == null:
-			_rune_font = load("res://assets/fonts/NotoSansOldTurkic-Regular.ttf")
-		var rs := int(clampf(r.size.y * 0.14, 9.0, 14.0))
-		var line := ""
-		for i in 40:
-			line += char(0x10C00 + (h / (i + 3) + i * 11) % 73) + " "
-		var bands := [p.y + rs + 3.0, e.y - 4.0] if label != "" else [p.y + rs + 3.0]   # PLAY writes its mode line at the bottom
-		for band in bands:
-			draw_string(_rune_font, Vector2(p.x + 14, band + 1), line, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 28, rs, Color(1, 1, 1, 0.14))
-			draw_string(_rune_font, Vector2(p.x + 14, band), line, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 28, rs, Color(0.10, 0.11, 0.11, 0.55))
-	if label != "":
-		text(Rect2(r.position + Vector2(0, 1.5), r.size), label, size, Color(1, 1, 1, 0.22), HORIZONTAL_ALIGNMENT_CENTER, true, true)
-		text(r, label, size, Color(0.10, 0.11, 0.11, 0.92), HORIZONTAL_ALIGNMENT_CENTER, true, true)
 
 
 # ------------------------------------------------------------------------------ frame
@@ -664,10 +602,6 @@ func _hover(r: Rect2) -> bool:
 
 ## A slanted button: gold when primary, felt otherwise; lifts a little under the mouse.
 func _sbutton(r: Rect2, label: String, id: String, primary := false, size := 16, selected := false) -> void:
-	if primary:
-		_stone(r, label, size, _hover(r), _pressed_id == id)
-		hit(r, id)
-		return
 	var col := GOLD if primary else (Color(0.160, 0.281, 0.300, 0.92) if selected else Color(0.080, 0.158, 0.170, 0.82))
 	if _hover(r):
 		col = col.lightened(0.1)
@@ -776,9 +710,9 @@ func _draw_home() -> void:
 	var pr := Rect2(cx, B - ph, cw, ph)
 	_play_button(pr, Loc.t("play_big"), "tab:play", now)
 	var mp := Maps.get_map(main.chosen_map)
-	text(Rect2(pr.position + Vector2(0, ph * 0.72), Vector2(cw, ph * 0.22)), "%s  ·  %s" % [Maps.txt(mp, "mode_name"), Maps.txt(mp, "name")], int(12 * ts), Color(0.86, 0.88, 0.84, 0.85), HORIZONTAL_ALIGNMENT_CENTER, true)
+	text(Rect2(pr.position + Vector2(0, ph * 0.72), Vector2(cw, ph * 0.22)), "%s  ·  %s" % [Maps.txt(mp, "mode_name"), Maps.txt(mp, "name")], int(12 * ts), Color(INK, 0.75), HORIZONTAL_ALIGNMENT_CENTER, true)
 	if not touch_mode:
-		text(Rect2(pr.end.x - 70, pr.position.y + 6, 60, 14), Loc.t("play_hint"), 10, Color(0.86, 0.88, 0.84, 0.6), HORIZONTAL_ALIGNMENT_RIGHT, true)
+		text(Rect2(pr.end.x - 70, pr.position.y + 6, 60, 14), Loc.t("play_hint"), 10, Color(INK, 0.55), HORIZONTAL_ALIGNMENT_RIGHT, true)
 
 	# footer: version and the hide hint
 	var foot := "v%s · %s" % [ProjectSettings.get_setting("application/config/version"), main.tech_line]
@@ -793,17 +727,18 @@ func _draw_home() -> void:
 ## The big gold slanted button with a soft pulse and a shine; the label sits in its top part.
 func _play_button(pr: Rect2, label: String, id: String, now: float) -> void:
 	var pulse := 0.5 + 0.5 * sin(now * 2.4)
-	_stone(pr.grow(2.0 + pulse * 2.0), "", 1, true, false, false)   # a soft turquoise breath round the stone
-	_stone(pr, "", 1, _hover(pr), _pressed_id == id)
-	hit(pr, id)
+	_slant(pr.grow(3.0 + pulse * 2.0), Color(GOLD, 0.18 + pulse * 0.1), 16.0)
+	_sbutton(pr, "", id, true)
+	_slant(pr, GOLD.lightened(0.08) if _hover(pr) else GOLD, 16.0)
+	var sx := pr.position.x + fmod(now * 260.0, pr.size.x + 400.0) - 200.0   # a shine sweeping across
+	if sx > pr.position.x + 16.0 and sx < pr.end.x - 40.0:
+		_slant(Rect2(sx, pr.position.y, 26, pr.size.y), Color(1, 1, 1, 0.18), 16.0)
 	# the label nearly fills the top of the button: as tall as fits, but never wider than it
 	var fs := pr.size.y * 0.62
 	var lw := title.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, int(fs * TITLE_SCALE)).x
 	if lw > pr.size.x - 48.0:
 		fs *= (pr.size.x - 48.0) / lw
-	var lr := Rect2(pr.position + Vector2(0, pr.size.y * 0.06), Vector2(pr.size.x, pr.size.y * 0.66))
-	text(Rect2(lr.position + Vector2(0, 2), lr.size), label, int(fs), Color(1, 1, 1, 0.22), HORIZONTAL_ALIGNMENT_CENTER, true, true)
-	text(lr, label, int(fs), Color(0.10, 0.11, 0.11, 0.92), HORIZONTAL_ALIGNMENT_CENTER, true, true)
+	text(Rect2(pr.position + Vector2(0, pr.size.y * 0.02), Vector2(pr.size.x, pr.size.y * 0.7)), label, int(fs), INK, HORIZONTAL_ALIGNMENT_CENTER, true)
 
 
 ## After PLAY: pick the game mode and how to play: against bots (with their strength) or
@@ -855,7 +790,7 @@ func _draw_play_page() -> void:
 	var br := Rect2(rx, dy + 40 * ts + 14, colw, 84 * ts)
 	_play_button(br, Loc.t("vs_bots"), "ride", now)
 	if not touch_mode:
-		text(Rect2(br.end.x - 70, br.position.y + 6, 60, 14), Loc.t("play_hint"), 10, Color(0.86, 0.88, 0.84, 0.6), HORIZONTAL_ALIGNMENT_RIGHT, true)
+		text(Rect2(br.end.x - 70, br.position.y + 6, 60, 14), Loc.t("play_hint"), 10, Color(INK, 0.55), HORIZONTAL_ALIGNMENT_RIGHT, true)
 	if Maps.get_map(main.chosen_map).mode != "ffa":   # Free-for-all is bots only for now
 		_sbutton(Rect2(rx, br.end.y + 16, colw, 60 * ts), Loc.t("vs_players"), "vs_players", false, int(18 * ts))
 	main.menu_hero_vx = 0.5

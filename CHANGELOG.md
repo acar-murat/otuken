@@ -6,7 +6,6 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 
 - Erlik's shade is now the fallen hero themself, risen as a see-through ghost, in place of a dark capsule.
 - Zoom on the hero on the home screen and HEROES page: mouse wheel on PC, pinch with two fingers on phones.
-- PLAY and the other main buttons are carved stone like the Orkhon steles, with runes along the edge, in place of flat gold.
 - New fonts: carved Cinzel capitals for titles and hero names, angular Rajdhani for buttons and tabs, Inter with even-width numbers for text and stats.
 - Bigger PLAY label that nearly fills the button.
 - Feedback now reaches us: it goes to the online backend, or, until that is switched on, opens a filled-in GitHub issue in your browser.

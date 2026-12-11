@@ -102,6 +102,12 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: stone buttons rolled back
+
+- Owner: "didnt like the new play button rollback". Commit fd72a2d is reverted (`git revert`). PLAY and
+  the primary buttons are gold slanted buttons again, with the big label from #46. The entry below is
+  kept as a record.
+
 ### 2026-12-11: Erlik's shade is the fallen hero's ghost (#34)
 
 - **Owner:** "erlik shade should more like a human because they are dead human make more detailed".
