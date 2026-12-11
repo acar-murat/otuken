@@ -79,7 +79,7 @@ var score: Array[float] = [0.0, 0.0]
 var on_point: Array[int] = [0, 0]
 var zones: Array[Dictionary] = []   ## lasting ground effects: kind, src, p, r, life, tick, node
 var uses := {}                      ## "hero:slot" -> times used, for the self-test log
-var mode := "control"               ## Maps mode: control, ctf or escort
+var mode := "control"               ## Maps mode: control, ctf, escort or deathmatch
 var rules: RefCounted               ## ModeCtf or ModeEscort; null for control (the Kut Tree)
 var kits: HealthKits
 var replica := false                ## a network client: shows the host's match, simulates nothing
@@ -119,6 +119,7 @@ func setup(w: World, effects: Fx, is_demo: bool, player_hero: Dictionary, diffic
 	match mode:
 		"ctf": rules = ModeCtf.new()
 		"escort": rules = ModeEscort.new()
+		"deathmatch": rules = ModeDeathmatch.new()
 	if rules != null:
 		rules.setup(self)
 	_add_kits()
@@ -1137,6 +1138,7 @@ func setup_roster(w: World, effects: Fx, roster: Array, my_peer: int, is_replica
 	match mode:
 		"ctf": rules = ModeCtf.new()
 		"escort": rules = ModeEscort.new()
+		"deathmatch": rules = ModeDeathmatch.new()
 	if rules != null:
 		rules.setup(self)
 	_add_kits()

@@ -6,7 +6,7 @@ extends RefCounted
 
 enum Ob { BALBAL, ROCK, TREE, LARCH, BIRCH, YURT, TENT }   # same values as Steppe.Ob
 
-const LIST := [
+static var LIST := [
 	{
 		key = "otuken", mode = "control",
 		name = { tr = "Ötüken", en = "Ötüken" },
@@ -179,6 +179,18 @@ const LIST := [
 ]
 
 static var current := "otuken"
+
+
+## Ölüm Maçı (Team Deathmatch) is fought on the Ötüken plain without its Kut Tree.
+static func _static_init() -> void:
+	LIST.append((LIST[0] as Dictionary).merged({
+		key = "olum", mode = "deathmatch",
+		mode_name = { tr = "Ölüm Maçı", en = "Team Deathmatch" },
+		desc = {
+			tr = "Hedef yok: her düşürdüğün düşman tarafına bir sayı. 30'a ilk ulaşan ya da süre bitince önde olan kazanır.",
+			en = "No objective: every enemy you take down scores one for your side. First to 30, or ahead when time runs out, wins.",
+		},
+	}, true))
 
 
 static func get_map(key: String = "") -> Dictionary:

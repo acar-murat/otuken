@@ -233,6 +233,7 @@ func _start_pending() -> void:
 		_shake = 0.0
 		match Maps.mode():
 			"ctf": _on_banner(Loc.t("start_ctf"), Maps.txt(Maps.get_map(), "desc"))
+			"deathmatch": _on_banner(Loc.t("start_dm"), Maps.txt(Maps.get_map(), "desc"))
 			"escort": _on_banner(Loc.t("start_escort_a") if p.team == ModeEscort.ATTACK else Loc.t("start_escort_d"), Loc.t("start_escort_sub"))
 			_: _on_banner(Loc.t("start_title"), Loc.t("start_sub"))
 		_showcase.visible = false
