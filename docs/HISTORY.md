@@ -102,6 +102,28 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: Supabase project live
+
+- The owner created the Supabase account and set the database password.
+- **Done in the dashboard:**
+  - organization "Otuken" on the Free plan;
+  - project `otuken` in Europe (eu-west-1, Ireland), at `https://ysfktqkoybcusjkjbbmh.supabase.co`;
+  - `backend/supabase/schema.sql` run in the SQL editor, with "Success";
+  - redirect URL `http://127.0.0.1:53682/cb` added.
+- **Schema changes:** explicit `grant`s are added, because the project was created without automatic API
+  access to new tables. Players may read profiles, update only their own `username` and `avatar`, and
+  insert feedback; reading feedback is left to row-level security (staff only). The two
+  `security definer` functions now pin `search_path = public`.
+- `backend.cfg` holds the URL and the **publishable** key (`sb_publishable_…`), which is safe in the
+  client. The secret key is never used in the game.
+- **Fix:** `Backend.headers()` sent the key as `Authorization: Bearer`, but publishable keys are not JWTs.
+  Authorization is now sent only with a signed-in player's token.
+- **Checked with curl:**
+  - feedback insert → 201;
+  - reading feedback as anon → permission denied (correct);
+  - profiles readable;
+  - the enabled providers are email only, so Google is next.
+
 ### 2026-12-11: the home screen sees the hero from the front too
 
 - **Owner:** "why am i seeing hero from top it should show in front of it".

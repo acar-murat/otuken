@@ -33,12 +33,10 @@ static func configured() -> bool:
 ## Headers for the REST API; with an access token the request acts as that signed-in user.
 static func headers(token := "") -> PackedStringArray:
 	_load()
-	return PackedStringArray([
-		"apikey: " + anon_key,
-		"Authorization: Bearer " + (token if token != "" else anon_key),
-		"Content-Type: application/json",
-		"Prefer: return=minimal",
-	])
+	var h := PackedStringArray(["apikey: " + anon_key, "Content-Type: application/json", "Prefer: return=minimal"])
+	if token != "":   # publishable keys are not JWTs: only a signed-in player's token goes in Authorization
+		h.append("Authorization: Bearer " + token)
+	return h
 
 
 static func rest(table: String) -> String:

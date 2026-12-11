@@ -20,7 +20,7 @@ create policy "own profile is editable" on public.profiles for update
   using (auth.uid() = id) with check (auth.uid() = id);
 
 -- players may not raise their own role: only an admin's change to role goes through
-create function public.guard_role() returns trigger language plpgsql security definer as $$
+create function public.guard_role() returns trigger language plpgsql security definer set search_path = public as $$
 begin
   if new.role <> old.role and not exists (
       select 1 from public.profiles where id = auth.uid() and role = 'admin') then
@@ -38,7 +38,7 @@ create trigger guard_role before update on public.profiles
   for each row execute function public.guard_role();
 
 -- a profile for every new account
-create function public.new_profile() returns trigger language plpgsql security definer as $$
+create function public.new_profile() returns trigger language plpgsql security definer set search_path = public as $$
 begin
   insert into public.profiles (id) values (new.id);
   return new;
@@ -59,3 +59,11 @@ alter table public.feedback enable row level security;
 create policy "anyone can send feedback" on public.feedback for insert with check (true);
 create policy "staff read feedback" on public.feedback for select using (
   exists (select 1 from public.profiles where id = auth.uid() and role in ('maintainer', 'admin')));
+
+-- The project does not expose new tables to the API automatically, so grant exactly what the game
+-- needs; row-level security above still decides which rows each player may touch.
+grant usage on schema public to anon, authenticated;
+grant select on public.profiles to anon, authenticated;
+grant update (username, avatar) on public.profiles to authenticated;
+grant insert (kind, rating, text, info) on public.feedback to anon, authenticated;
+grant select on public.feedback to authenticated;
