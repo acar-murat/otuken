@@ -78,7 +78,10 @@ func _build_ground() -> void:
 	add_child(ground)
 	ground.setup(mat)
 
-	uses_terrain3d = ClassDB.class_exists("Terrain3D") and not OS.has_feature("no_terrain3d") and OS.get_environment("OTUKEN_NO_T3D") != "1"
+	# not on Android: its shader is too big for Mali GPUs ("Max uniform block size exceeded"), and a
+	# material whose shader failed to link crashed the game during matches (Huawei P30, Mali-G76)
+	uses_terrain3d = ClassDB.class_exists("Terrain3D") and not OS.has_feature("no_terrain3d") and not OS.has_feature("android") \
+		and OS.get_environment("OTUKEN_NO_T3D") != "1"
 	var backdrop: Node3D = (load("res://scripts/ground/backdrop_terrain3d.gd") if uses_terrain3d else load("res://scripts/ground/backdrop_simple.gd")).new()
 	backdrop.name = "Backdrop"
 	add_child(backdrop)

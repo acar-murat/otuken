@@ -4,6 +4,7 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 
 ## Unreleased
 
+- Fixed: crashes on phones with Mali graphics (such as the Huawei P30) during matches; the far mountains use a lighter backdrop on Android.
 - New mode: Ölüm Maçı (Team Deathmatch) on the Ötüken plain, first side to 30 takedowns.
 - One big PLAY button on the home screen opens a page to pick the mode, the rival strength, and whether to play against bots or players. Back buttons on every page, the Android back key works, and buttons are bigger on phones.
 - Picking a mode no longer restarts the game, and a loading screen with a progress bar covers the map being built.

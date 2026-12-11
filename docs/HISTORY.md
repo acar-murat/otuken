@@ -67,6 +67,7 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 | `OTUKEN_STUCK=1` | Logs bots still near their spawn every 5 s |
 | `OTUKEN_DMGLOG=1` | Logs hits of 80 damage or more, and time-to-kill per kill |
 | `OTUKEN_FAKE_HIT=1` | Fakes hits from two directions (damage arcs) |
+| `OTUKEN_PANEL=settings\|story\|feedback\|lobby`, `OTUKEN_SET_TAB=game\|video\|audio\|controls`, `OTUKEN_LANG=tr\|en` | Open a panel, a settings tab, a language |
 | `OTUKEN_NO_VOXELS=1` and `OTUKEN_NO_T3D=1` | Plain ground or backdrop |
 
 **Parse check:** `godot --headless --path . --check-only -s scripts/X.gd`.
@@ -100,6 +101,23 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 - **`scripts/brain.gd`**: bot AI. `_nav_dir` follows navigation; an unstick step kicks in when a bot hasn't moved.
 
 ## 5. History (newest first)
+
+### 2026-12-11: Android crash (#13) found and fixed
+
+- **Cause:** the game's own logs on the phone (`adb exec-out run-as com.otuken.arena cat files/logs/<file>`)
+  showed `SceneShaderGLES3: Program linking failed: L0005 Max uniform block size exceeded` 3 to 7 times per run
+  on the Huawei P30 (Mali-G76, GLES 3.2). Every crashed session's log ended abruptly mid-match.
+  - The system crash buffer was empty: Godot's file log is the place to look.
+- **What it was not:** lowering `rendering/limits/opengl/max_renderable_lights` and `max_lights_per_object`
+  for Android changed nothing, so that was reverted.
+- **What it was:** Terrain3D's shader (the far backdrop) is too big for Mali. With Terrain3D off on Android
+  (`world.gd`: not `OS.has_feature("android")`, which falls back to `backdrop_simple.gd`), the error count is 0.
+  A 1000-event adb monkey stress test then ran with the game still alive and no errors.
+- **How to read phone logs:** list them with `adb exec-out run-as com.otuken.arena ls -t files/logs`. The output
+  is on one line, so split it before use.
+- **#12:** screenshots of settings (all tabs), story, feedback and the lobby, in Turkish and English, showed no
+  overlaps. New test switches: `OTUKEN_PANEL`, `OTUKEN_SET_TAB` (game, video, audio, controls), and
+  `OTUKEN_LANG`.
 
 ### 2026-12-11: bug-fix round (issues #5 to #18), deathmatch, logo, home flow
 
@@ -136,8 +154,7 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 - **Simpler logo:** a white crescent and star over one dark ridge on turquoise.
   - Change `assets/app_icon/fg.svg`, then run `godot --headless -s tools/render_icon.gd`.
   - `icon_256.png` (the Windows exe icon) is made separately from `icon_1024.png`.
-- **Still open:** #6 home music and #9 sound effects (both need research first), #12 checking every screen,
-  #13 Android crash (needs logcat from the phone), and future items #1 to #4 and #19.
+- **Still open:** #6 home music and #9 sound effects, and future items #1 to #4 and #19.
 
 ![home](history/home.png)
 ![play page](history/play_page.png)

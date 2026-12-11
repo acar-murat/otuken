@@ -150,6 +150,13 @@ func _ready() -> void:
 	_place_menu_camera(true)
 	if OS.get_environment("OTUKEN_MENU_TAB") != "":   # tests and screenshots: open a menu page
 		screen.menu_tab = OS.get_environment("OTUKEN_MENU_TAB")
+	if OS.get_environment("OTUKEN_PANEL") != "":   # tests and screenshots: open a panel (settings, story, feedback)
+		(func() -> void:
+			screen.open_panel(OS.get_environment("OTUKEN_PANEL"))
+			if OS.get_environment("OTUKEN_SET_TAB") != "":
+				screen._set_tab = OS.get_environment("OTUKEN_SET_TAB")).call_deferred()
+	if OS.get_environment("OTUKEN_LANG") != "":
+		Loc.set_lang(OS.get_environment("OTUKEN_LANG"))
 
 
 func _log_selftest() -> void:
