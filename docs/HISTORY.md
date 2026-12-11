@@ -102,6 +102,12 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: the gameplay video recorder is in the repo
+
+- `tools/video/record.sh` records gameplay takes (free-for-all, team deathmatch, Kut Tree, corral, camp)
+  with Godot's Movie Maker at a fixed 30 fps. It writes them to `Builds/video/takes/` for the trailer cuts.
+  Each take is an autotest run set up with the `OTUKEN_*` switches.
+
 ### 2026-12-11: the HEROES page sees the hero from the front again
 
 - **Owner report: "character view changed in podium ... we should see from in front, not top of chars".**
