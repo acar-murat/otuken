@@ -102,6 +102,18 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: hero change and story live on the HEROES page
+
+![Home](history/home_no_buttons.png) ![Heroes page with the story button](history/heroes_story.png)
+
+- **Owner feedback:** choosing heroes belongs with the other tabs at the top, and the story inside the
+  hero page, so you pick a hero and then read about them.
+- **Home (`_draw_home`):** the CHANGE HERO and STORY buttons under the hero's name are gone (KAHRAMANLAR
+  in the top bar opens the hero page). The name, title and kit icons sit lower, stacked up from the
+  bottom edge.
+- **Heroes page (`_draw_heroes_page`):** the small STORY button in the panel's corner became a full button
+  next to SELECT at the bottom (42% / 58% of the width).
+
 ### 2026-12-11: craters no longer become death pits (#35)
 
 - **Research:** maister `reports/Destructible terrain pit traps.md` (Battlefield 3's painted crater

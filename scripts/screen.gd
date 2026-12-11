@@ -533,7 +533,8 @@ func _draw_home() -> void:
 	text(Rect2(nr.position + Vector2(74, 10), Vector2(nr.size.x - 84, 22)), Loc.t("news_title"), 15, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
 	text_wrap(Rect2(nr.position + Vector2(14, 38), Vector2(nr.size.x - 26, 50)), Loc.t("news_body"), 12, ASH)
 
-	# the hero: name sliding in when it changes, title, kit icons, change hero / story
+	# the hero: name sliding in when it changes, title, kit icons (changing hero and the story are on
+	# the HEROES page, from the top bar)
 	var e := clampf((now - _hero_t) / 0.35, 0.0, 1.0)
 	e = 1.0 - pow(1.0 - e, 3.0)
 	var ox := -40.0 * (1.0 - e)
@@ -542,7 +543,7 @@ func _draw_home() -> void:
 	var big := 64 if vw >= 1100 else 52
 	while big > 36 and bold.get_string_size(name_s, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x > vw * 0.42:
 		big -= 4
-	var y := B - 44.0 * _ts() - 16.0 - 40.0 - (big + 66.0) - 6.0   # stacked up from the buttons, no overlaps
+	var y := B - 40.0 - (big + 66.0) - 6.0   # stacked up from the bottom edge, no overlaps
 	text(Rect2(L + ox, y, 400, 18), Loc.t("health") % [Loc.upper(GameData.txt(k, "role")), int(k.hp)], 13, Color(GOLD, a), HORIZONTAL_ALIGNMENT_LEFT, true)
 	text(Rect2(L + ox - 3, y + 14, vw * 0.5, big + 10), name_s, big, Color(BONE, a), HORIZONTAL_ALIGNMENT_LEFT, true)
 	text(Rect2(L + ox, y + big + 30, vw * 0.45, 22), GameData.txt(hero, "title"), 16, Color(ASH, a))
@@ -555,11 +556,6 @@ func _draw_home() -> void:
 		_draw_icon(icon(hero.key, slot), r.get_center(), 26, Color(GOLD, 0.95))
 		ix += 46.0
 	var ts := _ts()
-	var by := B - 44.0 * ts
-	var chw := maxf(210.0, bold.get_string_size(Loc.t("change_hero"), HORIZONTAL_ALIGNMENT_LEFT, -1, int(15 * ts)).x + 40.0) * (1.0 if ts == 1.0 else 1.1)
-	_sbutton(Rect2(L, by, chw, 44 * ts), Loc.t("change_hero"), "tab:heroes", false, int(15 * ts))
-	var stw := maxf(130.0, bold.get_string_size(Loc.t("story"), HORIZONTAL_ALIGNMENT_LEFT, -1, int(14 * ts)).x + 40.0)
-	_sbutton(Rect2(L + chw + 10, by, stw, 44 * ts), Loc.t("story"), "panel:story", false, int(14 * ts))
 
 	# the PLAY button, bottom right; it opens the play page (mode, rival, bots or players)
 	var cw := clampf(vw * 0.21, 230.0, 290.0) * (1.08 if touch_mode else 1.0)
@@ -685,14 +681,16 @@ func _draw_heroes_page() -> void:
 	yy += 20.0
 	token(hero.key, Vector2(x + 26, yy + 26), 25, hero.color, 2.5)
 	text(Rect2(x + 60, yy, w - 60, 48), Loc.upper(String(hero.name)), 36 if bold.get_string_size(Loc.upper(String(hero.name)), HORIZONTAL_ALIGNMENT_LEFT, -1, 36).x < w - 64 else 28, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
-	button(Rect2(px + pw - 20.0 - 104.0, py + 14.0, 104, 28), Loc.t("story"), "panel:story", false, 12)
 	yy += 58.0
 	text(Rect2(x, yy, w, 20), GameData.txt(hero, "title"), 14, ASH)
 	yy += 26.0
 	yy += text_wrap(Rect2(x, yy, w, 200), GameData.txt(hero, "lore"), 13, BONE) + 10.0
 	for slot in AbilityData.SLOTS:
 		yy = _ability(x, yy, w, Loc.t("slot_" + slot), AbilityData.name_of(hero.key, slot), AbilityData.text_of(hero.key, slot), icon(hero.key, slot))
-	_sbutton(Rect2(x, py + ph - 20.0 - 56.0, w, 56), Loc.t("select_hero"), "tab:home", true, 22)
+	# the hero's story next to SELECT: pick a hero on the left, read about them here
+	var sw := w * 0.42
+	_sbutton(Rect2(x, py + ph - 20.0 - 56.0, sw, 56), Loc.t("story"), "panel:story", false, 18)
+	_sbutton(Rect2(x + sw + 10.0, py + ph - 20.0 - 56.0, w - sw - 10.0, 56), Loc.t("select_hero"), "tab:home", true, 22)
 	main.menu_hero_vx = ((L + lw + 28.0) + px) * 0.5 / vw
 	main.menu_hero_dist = 8.5
 

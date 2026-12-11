@@ -4,6 +4,7 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 
 ## Unreleased
 
+- Changing hero and reading their story moved to the HEROES page (top bar): pick a hero, then press STORY next to SELECT. The home screen keeps only the hero and PLAY.
 - Craters can't become death pits any more: blasting the same spot again widens the hole instead of digging deeper (at most 1.2 m), and anyone stuck in a hole hops out by moving toward the edge.
 - The dais banners are richer: ram's horns, a rhombus border, Orkhon runes, a pointed hem with tassels. The star emblem is replaced by the Kut tree (tree of life).
 - The PLAY button on the home screen is smaller.
