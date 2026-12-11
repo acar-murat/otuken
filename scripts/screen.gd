@@ -32,6 +32,7 @@ var main: Node
 var font: Font
 var _icons := {}
 var bold: FontVariation
+var title: FontVariation   ## Cinzel: titles and names, size 26 and up (_font_for)
 var safe := Rect2()
 var vw := 1280.0
 var vh := 720.0
@@ -87,17 +88,30 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	touch_mode = OS.get_environment("OTUKEN_TOUCH") == "1" or OS.has_feature("mobile")
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# Barlow for text, Barlow Condensed Bold for titles and buttons (SIL Open Font License,
-	# assets/fonts/OFL.txt). Both cover Turkish; symbols they lack (✓ …) come from the engine font.
-	var body: FontFile = load("res://assets/fonts/Barlow-Medium.ttf")
-	var head: FontFile = load("res://assets/fonts/BarlowCondensed-Bold.ttf")
-	for f: FontFile in [body, head]:
+	# Fonts (#42), all SIL Open Font License (assets/fonts/OFL-*.txt), all with Turkish letters:
+	#   Cinzel, carved serif capitals: big titles, the logo and hero names (size 26 and up)
+	#   Rajdhani Bold, angular and narrow: buttons, tabs, labels
+	#   Inter with tabular figures: body text and numbers that must not jitter
+	# Symbols they lack (✓ …) come from the engine font.
+	var body: FontFile = load("res://assets/fonts/Inter-Variable.ttf")
+	var head: FontFile = load("res://assets/fonts/Rajdhani-Bold.ttf")
+	var carved: FontFile = load("res://assets/fonts/Cinzel-Variable.ttf")
+	for f: FontFile in [body, head, carved]:
 		f.fallbacks = [ThemeDB.fallback_font]
 		f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_AUTO
-	font = body
+	var ts := TextServerManager.get_primary_interface()   # variation keys are OpenType tags
+	var inter := FontVariation.new()
+	inter.base_font = body
+	inter.variation_opentype = {ts.name_to_tag("wght"): 460}
+	inter.opentype_features = {ts.name_to_tag("tnum"): 1}   # same-width digits
+	font = inter
 	bold = FontVariation.new()
 	bold.base_font = head
-	bold.spacing_glyph = 1   # a little air between condensed capitals
+	bold.opentype_features = {ts.name_to_tag("tnum"): 1}
+	title = FontVariation.new()
+	title.base_font = carved
+	title.variation_opentype = {ts.name_to_tag("wght"): 700}
+	title.spacing_glyph = 1
 
 
 func _process(dt: float) -> void:
@@ -337,8 +351,17 @@ func _layout() -> void:
 
 # ------------------------------------------------------------------------------ drawing helpers
 
+const TITLE_SCALE := 0.82   ## Cinzel is wide and tall: titles draw at this share of the asked size
+
+## Bold text of 26 and up is a title, in the carved serif; smaller bold text is a label.
+func _font_for(is_bold: bool, size: int) -> Font:
+	return (title if size >= 26 else bold) if is_bold else font
+
+
 func text(r: Rect2, s: String, size: int, c: Color, halign := HORIZONTAL_ALIGNMENT_LEFT, is_bold := false, centre_v := false) -> void:
-	var f: Font = bold if is_bold else font
+	var f: Font = _font_for(is_bold, size)
+	if f == title:
+		size = int(size * TITLE_SCALE)
 	var y := r.position.y + f.get_ascent(size)
 	if centre_v:
 		y = r.position.y + (r.size.y + f.get_ascent(size) - f.get_descent(size)) * 0.5
@@ -605,7 +628,7 @@ func _top_bar() -> void:
 			_emblem = load("res://assets/app_icon/logo_256.png")
 		draw_texture_rect(_emblem, Rect2(x, T + 9, 38, 38), false)
 		text(Rect2(x + 46, T + 12, 160, 34), "ÖTÜKEN", 30, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
-		x += 46.0 + bold.get_string_size("ÖTÜKEN", HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + 30.0
+		x += 46.0 + title.get_string_size("ÖTÜKEN", HORIZONTAL_ALIGNMENT_LEFT, -1, int(30 * TITLE_SCALE)).x + 30.0
 	var tfs := 22 if touch_mode else 17   # phones: bigger tabs, and the whole bar height is tappable
 	for tab in ["home", "heroes", "stats"]:
 		var label := Loc.t("tab_" + tab)
@@ -712,7 +735,7 @@ func _play_button(pr: Rect2, label: String, id: String, now: float) -> void:
 		_slant(Rect2(sx, pr.position.y, 26, pr.size.y), Color(1, 1, 1, 0.18), 16.0)
 	# the label nearly fills the top of the button: as tall as fits, but never wider than it
 	var fs := pr.size.y * 0.62
-	var lw := bold.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, int(fs)).x
+	var lw := title.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, int(fs * TITLE_SCALE)).x
 	if lw > pr.size.x - 48.0:
 		fs *= (pr.size.x - 48.0) / lw
 	text(Rect2(pr.position + Vector2(0, pr.size.y * 0.02), Vector2(pr.size.x, pr.size.y * 0.7)), label, int(fs), INK, HORIZONTAL_ALIGNMENT_CENTER, true)

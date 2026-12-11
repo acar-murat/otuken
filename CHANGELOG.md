@@ -4,6 +4,7 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 
 ## Unreleased
 
+- New fonts: carved Cinzel capitals for titles and hero names, angular Rajdhani for buttons and tabs, Inter with even-width numbers for text and stats.
 - Bigger PLAY label that nearly fills the button.
 - Feedback now reaches us: it goes to the online backend, or, until that is switched on, opens a filled-in GitHub issue in your browser.
 - Photo upload is gone; pick one of 48 built-in avatars (8 hero portraits, 40 Orkhon rune emblems).

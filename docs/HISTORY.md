@@ -102,6 +102,21 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: new fonts from the owner's typography guide (#42)
+
+- The fonts in `screen.gd` are now:
+  - **titles, logo and hero names** (bold text of size 26 and up): **Cinzel** weight 700, drawn at 82% of
+    the asked size because it is wider than the old condensed face;
+  - **buttons, tabs and labels:** **Rajdhani Bold**. It is about as narrow as Barlow Condensed, so the
+    fixed-width buttons still fit. Chakra Petch was tried first but is much wider;
+  - **body text and numbers:** **Inter** variable at weight 460, with tabular figures (`tnum`).
+- All three are SIL OFL; the licences are in `assets/fonts/OFL-*.txt`. Every Turkish letter
+  (ÇĞİÖŞÜçğıöşü) was checked with fontTools.
+- **Problem:** the first try drew Cinzel thin. `variation_opentype` ignores string keys like `"wght"`.
+  **Fix:** the keys must be OpenType tags (`TextServer.name_to_tag("wght")`).
+
+![New fonts](history/fonts_cinzel_rajdhani_inter.png)
+
 ### 2026-12-11: PLAY label, feedback that arrives, 48 avatars, account tab with Supabase sign-in (#43–#47, #49)
 
 - **#46 PLAY label.**
