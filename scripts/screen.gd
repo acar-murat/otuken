@@ -928,8 +928,9 @@ func _draw_hud() -> void:
 
 	_mark("Player panel")
 	if touch_mode:
-		# Phones: top left (the bottom left belongs to the move stick).
-		var mr := Rect2(safe.position + Vector2(12, 74), Vector2(230, 60))
+		# Phones: bottom left, in the corner under the move stick's area (the stick floats wherever
+		# the thumb lands, so the panel never blocks it); the portrait sticks out left, so inset it.
+		var mr := Rect2(Vector2(safe.position.x + 36.0, safe.end.y - 72.0), Vector2(230, 60))
 		draw_rect(mr, FELT)
 		token(u.hero.key, mr.position + Vector2(-2, 30), 20, u.hero.color, 2.0, true)
 		text(Rect2(mr.position + Vector2(26, 6), Vector2(196, 20)), Loc.upper(String(u.hero.name)), 17, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)

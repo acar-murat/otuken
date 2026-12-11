@@ -123,6 +123,7 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
   - Drag with a finger or the mouse (index -2), tap to select, then − / + to change size (0.7-1.6).
   - Also: opacity, the LARGE preset (hud_scale 1.3), RESET, and DONE (back to Settings).
   - Buttons closer than 2 mm get a red ring. Settings are saved when the finger lifts.
+- **Phone health panel:** moved from the top left (its portrait was cut by the screen edge) to the bottom-left corner, inset 36 px so the portrait stays on screen. The move stick floats wherever the thumb lands, so the panel doesn't block it.
 - **Test:** `OTUKEN_TOUCH=1 OTUKEN_PANEL=layout` opens the editor on a PC; `OTUKEN_PANEL=settings OTUKEN_SET_TAB=controls` shows the new rows.
 
 ### 2026-12-11: Free-for-all deathmatch (#19)
