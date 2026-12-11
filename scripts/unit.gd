@@ -155,6 +155,27 @@ func setup(h: Dictionary, t: int, player: bool, skill: Vector3) -> void:
 	_build_rings()
 
 
+## Turns this unit into another hero: the player picked a new one while waiting to respawn.
+## The same node stays, so nothing that points at it (bots' targets, the scoreboard) goes stale.
+func change_hero(h: Dictionary) -> void:
+	for n: Node in [_shape, _holder, _ring, _true_holder]:
+		if n != null and is_instance_valid(n):
+			n.queue_free()
+	_shape = null
+	_holder = null
+	_ring = null
+	_shield = null
+	_true_holder = null
+	_true_anim = null
+	_flash_meshes.clear()
+	disguise_key = ""
+	ult = 0.0
+	var fp := _fp
+	setup(h, team, is_player, Vector3(dmg_mul, jitter, react))
+	if fp:
+		set_first_person(true)
+
+
 ## A short bright flash over the whole model when the player hits this unit.
 func flash(c: Color) -> void:
 	if _holder == null or not _holder.visible:

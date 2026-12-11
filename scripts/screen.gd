@@ -859,6 +859,24 @@ func _draw_hud() -> void:
 		draw_rect(dr, Color(0.04, 0.06, 0.1, 0.85))
 		text(Rect2(dr.position + Vector2(0, 8), Vector2(dr.size.x, 36)), Loc.t("fallen"), 32, BONE, HORIZONTAL_ALIGNMENT_CENTER, true)
 		text(Rect2(dr.position + Vector2(0, 46), Vector2(dr.size.x, 20)), Loc.t("respawn") % ceili(u.respawn), 14, ASH, HORIZONTAL_ALIGNMENT_CENTER)
+		if not main.net.active() and not main.match_node.demo:
+			# change hero while waiting: the pick is used at the respawn
+			var heroes := GameData.side(main.side)
+			var tw := 64.0 if touch_mode else 54.0
+			var gap := 8.0
+			var rw := heroes.size() * tw + (heroes.size() - 1) * gap
+			var ty := dr.end.y + 34.0
+			text(Rect2(0, ty - 24, vw, 18), Loc.t("change_hero"), 13, ASH, HORIZONTAL_ALIGNMENT_CENTER, true)
+			var nxt: Dictionary = main.match_node.next_hero if not main.match_node.next_hero.is_empty() else u.hero
+			for i in heroes.size():
+				var h: Dictionary = heroes[i]
+				var r := Rect2((vw - rw) * 0.5 + i * (tw + gap), ty, tw, tw)
+				var sel: bool = h.key == nxt.key
+				draw_rect(r, FELT2 if sel else (Color(0.1, 0.14, 0.22, 0.94) if _hover(r) else FELT))
+				frame(r, GOLD if sel else LINE, 2.0 if sel else 1.0)
+				token(h.key, r.get_center() + Vector2(0, -6), tw * 0.32, h.color)
+				text(Rect2(r.position + Vector2(0, tw - 18), Vector2(tw, 14)), String(h.name).get_slice(" ", 0), 10, BONE, HORIZONTAL_ALIGNMENT_CENTER)
+				hit(r, "dead_hero:" + String(h.key))
 
 
 var _vig: Texture2D

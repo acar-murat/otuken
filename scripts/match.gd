@@ -67,6 +67,8 @@ var fx: Fx
 var vfx: Vfx
 var units: Array[Unit] = []
 var player: Unit
+var next_hero := {}            ## picked by the player while dead; used at their next respawn
+var hero_changed := false      ## set when the player respawned as another hero (main rebuilds the view)
 var demo := false
 var over := false
 var winner := -1
@@ -235,6 +237,11 @@ func _update_unit(u: Unit, dt: float, pc: Dictionary) -> void:
 	if not u.alive:
 		u.respawn -= dt
 		if u.respawn <= 0.0:
+			if u == player and not next_hero.is_empty() and next_hero.key != u.hero.key:
+				u.change_hero(next_hero)
+				hero_changed = true
+				Log.i("match", "player respawns as " + String(next_hero.key))
+			next_hero = {}
 			_respawn(u, -1)
 		return
 	u.fire_t -= dt
@@ -573,7 +580,7 @@ func shoot(u: Unit, dir: Vector3, dmg: float, speed: float, max_range: float, ra
 		p.node.look_at(p.pos + dir, Vector3.UP)
 	_projs.append(p)
 	# A small flash at the thrower's hand in their colour: you can see who it came from.
-	if not kind in ["arrow", "tengri"]:
+	if not kind in ["arrow", "tengri"] and not kind in PHYSICAL:   # thrown things are not magic: no flash
 		vfx.glow(p.pos, p.col, 0.45, 0.14)
 
 
@@ -610,13 +617,11 @@ func _take_proj_node(u: Unit, kind: String, key: String) -> Node3D:
 			var blade := PrismMesh.new()
 			blade.size = Vector3(0.02, 0.18, 0.2)
 			_part(spin, blade, Color(0.72, 0.72, 0.75), Vector3(0, 0.2, 0.08), Vector3(PI / 2.0, 0, 0), 0.6)
-			vfx.trail(holder, Color(1, 0.9, 0.7, 0.5), 0.08, 14, 0.2)
 		"stone":
 			var s := SphereMesh.new()
 			s.radius = 0.05
 			s.height = 0.1
 			_part(holder, s, Color(0.5, 0.47, 0.42), Vector3.ZERO, Vector3.ZERO)
-			vfx.trail(holder, Color(0.8, 0.8, 0.8, 0.3), 0.05, 10, 0.15)
 		"snare":
 			var b := TorusMesh.new()
 			b.inner_radius = 0.08
@@ -932,7 +937,10 @@ func _update_projs(dt: float) -> void:
 					if p.kind == "tamu":
 						u.give("burn", 3.0, p.src)
 					hit_unit = u
-					vfx.sparks(hit.position, p.col, 6, 3.5, -p.vel.normalized(), 60.0, 0.06)
+					if p.kind in PHYSICAL:   # a dull chip, not coloured sparks
+						vfx.sparks(hit.position, Color(0.45, 0.38, 0.32), 4, 2.5, -p.vel.normalized(), 60.0, 0.05)
+					else:
+						vfx.sparks(hit.position, p.col, 6, 3.5, -p.vel.normalized(), 60.0, 0.06)
 					if p.pierce:
 						p.hit[u] = true
 						exclude.append(u.get_rid())
@@ -1146,6 +1154,8 @@ func seat_to_bot(peer_id: int) -> void:
 
 const SNAP_F := 18   ## floats per unit in every snapshot
 const STAT_F := 10   ## floats per unit in the slower stats part
+## Thrown objects: drawn solid, with no glow, flash or bright trail (they are not magic).
+const PHYSICAL := ["axe", "stone", "snare"]
 const PROJ_KINDS := ["orb", "arrow", "axe", "stone", "snare", "ember", "curse", "tamu", "light", "tengri", "astray"]
 var _snap_n := 0
 

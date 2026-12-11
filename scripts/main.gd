@@ -347,6 +347,11 @@ func on_button(id: String) -> void:
 		if chosen.side != side:
 			chosen = GameData.side(side)[0]
 		_set_showcase(chosen)
+	elif id.begins_with("dead_hero:"):   # pick the hero to come back as
+		for h in GameData.HEROES:
+			if h.key == id.get_slice(":", 1) and match_node != null:
+				match_node.next_hero = h
+				chosen = h
 	elif id.begins_with("hero:"):
 		for h in GameData.HEROES:
 			if h.key == id.get_slice(":", 1):
@@ -554,6 +559,12 @@ func _process(dt: float) -> void:
 
 func _process_main(dt: float) -> void:
 	var now := Time.get_ticks_msec() / 1000.0
+	if match_node != null and match_node.hero_changed:   # respawned as the hero picked while dead
+		match_node.hero_changed = false
+		if _viewmodel != null:
+			_viewmodel.queue_free()
+			_viewmodel = null
+		_apply_view()
 	for i in range(feed_items.size() - 1, -1, -1):
 		if now - feed_items[i].born > 6.0:
 			feed_items.remove_at(i)
@@ -982,6 +993,9 @@ func _auto_tick(dt: float) -> void:
 			on_button("map:" + Maps.get_map(OS.get_environment("OTUKEN_SWITCH_MAP")).key)
 		_reset_and_start("match")
 		Log.i("autotest", "starting a match as " + chosen.name)
+	if state == State.PLAYING and not match_node.player.alive and match_node.next_hero.is_empty() and OS.get_environment("OTUKEN_DEAD_HERO") != "":
+		on_button("dead_hero:" + OS.get_environment("OTUKEN_DEAD_HERO"))   # tests: change hero while dead
+		Log.i("autotest", "dead: picked %s for the respawn" % OS.get_environment("OTUKEN_DEAD_HERO"))
 	if state == State.PLAYING and match_node.player.ai == null:
 		match_node.player.ai = BotState.new()
 	if state == State.PLAYING and not _auto_dug and match_node.time > 4.0:
