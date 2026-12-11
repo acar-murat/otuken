@@ -171,7 +171,8 @@ func _ready() -> void:
 		(func() -> void:
 			screen.open_panel(OS.get_environment("OTUKEN_PANEL"))
 			if OS.get_environment("OTUKEN_SET_TAB") != "":
-				screen._set_tab = OS.get_environment("OTUKEN_SET_TAB")).call_deferred()
+				screen._set_tab = OS.get_environment("OTUKEN_SET_TAB")
+			voice.testing = OS.get_environment("OTUKEN_MICTEST") != "").call_deferred()   # tests: start the mic test
 	if OS.get_environment("OTUKEN_LANG") != "":
 		Loc.set_lang(OS.get_environment("OTUKEN_LANG"))
 

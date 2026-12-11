@@ -7,6 +7,9 @@ extends Node3D
 ## they stand; group mates and the lobby are heard as if beside you.
 ## Push to talk: hold V on a computer, tap the mic button on a phone. Open mic sends while you
 ## are louder than the room. Nothing is recorded or kept.
+## Noise suppression (#39): the Mic bus cuts rumble (high-pass) and hiss (low-pass), and a gate
+## that learns the room's noise floor silences what is quieter than speech: with push to talk it
+## turns the background down between words, with open mic it decides when you are talking.
 
 const RATE := 12000
 const PACKET := 720                ## samples per packet (60 ms)
@@ -38,6 +41,12 @@ var _mic_wait := 0.0
 var _mic_frames := 0
 ## The microphone gave no sound (missing, refused, or a kind the engine cannot read).
 var mic_failed := false
+var testing := false              ## the mic test in Settings: you hear yourself, through the same filters
+var mic_level := 0.0               ## your raw microphone level, for the meter
+var floor_level := 0.01            ## the room's noise as learned by the gate
+var _gain := 1.0
+var _loop: AudioStreamPlayer
+var _filters_for := -1
 var _told := ""                   ## the mic state last sent to the host
 var sent := 0                      ## packets sent (for the test log)
 var heard := 0                     ## packets received
@@ -49,8 +58,11 @@ func _ready() -> void:
 
 ## Starts or stops the microphone to match the setting. Phones ask for permission once.
 func refresh() -> void:
-	var want := Settings.voice_mode != "off" and net.active() and not mic_failed \
+	var want := (testing or (Settings.voice_mode != "off" and net.active())) and not mic_failed \
 		and OS.get_environment("OTUKEN_VOICE_TEST") == ""
+	if not testing and _loop != null:
+		_loop.queue_free()
+		_loop = null
 	if want and _mic == null:
 		if OS.has_feature("android") and not "android.permission.RECORD_AUDIO" in OS.get_granted_permissions():
 			if not _asked_permission:   # ask once; the mic starts on a later frame, once allowed
@@ -63,9 +75,13 @@ func refresh() -> void:
 			AudioServer.add_bus()
 			bus = AudioServer.bus_count - 1
 			AudioServer.set_bus_name(bus, "Mic")
+			AudioServer.add_bus_effect(bus, AudioEffectHighPassFilter.new())
+			AudioServer.add_bus_effect(bus, AudioEffectLowPassFilter.new())
 			AudioServer.add_bus_effect(bus, AudioEffectCapture.new())
 			AudioServer.set_bus_mute(bus, true)   # never play your own voice back
-		_capture = AudioServer.get_bus_effect(bus, 0) as AudioEffectCapture
+		for i in AudioServer.get_bus_effect_count(bus):
+			if AudioServer.get_bus_effect(bus, i) is AudioEffectCapture:
+				_capture = AudioServer.get_bus_effect(bus, i)
 		_mic = AudioStreamPlayer.new()
 		_mic.stream = AudioStreamMicrophone.new()
 		_mic.bus = "Mic"
@@ -73,7 +89,10 @@ func refresh() -> void:
 		_mic.play()
 		_mic_wait = 0.0
 		_mic_frames = 0
-	elif not want and _mic != null:
+	if want and _mic != null and _filters_for != Settings.noise_sup:
+		_filters_for = Settings.noise_sup
+		_apply_filters()
+	if not want and _mic != null:
 		_mic.queue_free()
 		_mic = null
 		_capture = null
@@ -130,13 +149,21 @@ func _process(dt: float) -> void:
 	if n <= 0:
 		return
 	var frames := _capture.get_buffer(n)
-	if not net.active() or Settings.voice_mode == "off":
-		return
 	var loud := 0.0
 	for f in frames:
 		loud = maxf(loud, absf(f.x + f.y) * 0.5)
+	mic_level = maxf(loud, move_toward(mic_level, 0.0, dt * 0.6))
+	# the noise floor: follows quiet moments quickly, loud ones only slowly (so speech barely moves it)
+	floor_level = clampf(lerpf(floor_level, loud, minf(1.0, dt * (4.0 if loud < floor_level else 0.05))), 0.002, 0.2)
+	_hang = HANG if loud > gate() else _hang - dt
+	var target := 1.0 if _hang > 0.0 or Settings.noise_sup == 0 else (0.25 if Settings.noise_sup == 1 else 0.0)
+	var g0 := _gain
+	_gain = move_toward(_gain, target, dt * 12.0)
+	if testing:
+		_loopback(frames, g0)
+	if not net.active() or Settings.voice_mode == "off":
+		return
 	if Settings.voice_mode == "open":
-		_hang = HANG if loud > OPEN_GATE else _hang - dt
 		talking = _hang > 0.0
 	else:
 		talking = ptt_down
@@ -144,10 +171,13 @@ func _process(dt: float) -> void:
 		_out.clear()
 		return
 	my_level = maxf(my_level, clampf(loud * 4.0, 0.0, 1.0))
+	var gi := 0
+	var gstep := (_gain - g0) / maxf(frames.size(), 1.0)
 	# down to RATE with a box filter: average the input samples that fall in each output sample
 	var step := AudioServer.get_mix_rate() / RATE
 	for f in frames:
-		_acc += (f.x + f.y) * 0.5
+		_acc += (f.x + f.y) * 0.5 * (g0 + gstep * gi)
+		gi += 1
 		_acc_n += 1.0
 		_phase += 1.0
 		if _phase >= step:
@@ -207,6 +237,52 @@ func set_muted(id: int, on: bool) -> void:
 	if on and _players.has(id):
 		_players[id].queue_free()
 		_players.erase(id)
+
+
+## The level the gate opens at: your sensitivity setting, and with noise suppression on, also
+## comfortably above the room's learned noise.
+func gate() -> float:
+	var base := OPEN_GATE / maxf(Settings.mic_sens, 0.1)
+	if Settings.noise_sup == 0:
+		return base
+	return maxf(base, floor_level * (2.0 if Settings.noise_sup == 1 else 3.2))
+
+
+## High-pass (rumble, wind, desk knocks) and low-pass (hiss) on the Mic bus; stronger when asked.
+func _apply_filters() -> void:
+	var bus := AudioServer.get_bus_index("Mic")
+	if bus < 0:
+		return
+	for i in AudioServer.get_bus_effect_count(bus):
+		var e := AudioServer.get_bus_effect(bus, i)
+		if e is AudioEffectHighPassFilter:
+			e.cutoff_hz = 180.0 if Settings.noise_sup == 2 else 100.0
+			AudioServer.set_bus_effect_enabled(bus, i, Settings.noise_sup > 0)
+		elif e is AudioEffectLowPassFilter:
+			e.cutoff_hz = 4000.0 if Settings.noise_sup == 2 else 5500.0
+			AudioServer.set_bus_effect_enabled(bus, i, Settings.noise_sup > 0)
+
+
+## The mic test: plays what would be sent back to you, after the filters and the gate.
+func _loopback(frames: PackedVector2Array, g0: float) -> void:
+	if _loop == null:
+		_loop = AudioStreamPlayer.new()
+		var gen := AudioStreamGenerator.new()
+		gen.mix_rate = AudioServer.get_mix_rate()
+		gen.buffer_length = 0.3
+		_loop.stream = gen
+		add_child(_loop)
+		_loop.play()
+	var pb := _loop.get_stream_playback() as AudioStreamGeneratorPlayback
+	if pb == null or pb.get_frames_available() < frames.size():
+		return
+	var step := (_gain - g0) / maxf(frames.size(), 1.0)
+	var out := PackedVector2Array()
+	out.resize(frames.size())
+	for i in frames.size():
+		var v := (frames[i].x + frames[i].y) * 0.5 * (g0 + step * i)
+		out[i] = Vector2(v, v)
+	pb.push_buffer(out)
 
 
 ## Your microphone as others see it: "off" (voice off or no sound from the mic), "ptt" or "open".

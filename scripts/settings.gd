@@ -25,6 +25,8 @@ static var player_id := ""
 static var friends := {}             ## player id -> the name they had when added
 static var group_leader := ""        ## player id of your group's leader ("" = no group)
 static var voice_mode := "ptt"       ## voice chat: "off", "ptt" (push to talk) or "open" (open mic)
+static var noise_sup := 1           ## voice noise suppression: 0 off, 1 normal, 2 strong (#39)
+static var mic_sens := 1.0           ## microphone sensitivity: higher opens the gate at quieter speech
 static var voice_tips := 0          ## times the proximity-voice note was shown (it shows 3 times)
 static var voice_volume := 1.0       ## other players' voices, 0 .. 1.5
 ## Graphics. A quality preset fills these in; changing one by hand makes the preset "custom".
@@ -165,6 +167,8 @@ static func load_all() -> void:
 	voice_mode = cfg.get_value("game", "voice_mode", voice_mode)
 	voice_volume = clampf(cfg.get_value("game", "voice_volume", voice_volume), 0.0, 1.5)
 	voice_tips = int(cfg.get_value("game", "voice_tips", voice_tips))
+	noise_sup = clampi(int(cfg.get_value("game", "noise_sup", noise_sup)), 0, 2)
+	mic_sens = clampf(float(cfg.get_value("game", "mic_sens", mic_sens)), 0.5, 2.5)
 
 
 static func save() -> void:
@@ -203,6 +207,8 @@ static func save() -> void:
 	cfg.set_value("game", "voice_mode", voice_mode)
 	cfg.set_value("game", "voice_volume", voice_volume)
 	cfg.set_value("game", "voice_tips", voice_tips)
+	cfg.set_value("game", "noise_sup", noise_sup)
+	cfg.set_value("game", "mic_sens", mic_sens)
 	cfg.save(FILE)
 	Log.d("settings", describe())
 

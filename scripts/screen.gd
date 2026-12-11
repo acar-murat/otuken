@@ -1964,6 +1964,7 @@ func open_panel(which: String) -> void:
 
 func close_panel() -> void:
 	panel = ""
+	main.voice.testing = false   # the mic test ends with the settings
 	if _fb_box != null:
 		_fb_box.visible = false
 		_fb_box.release_focus()
@@ -2448,6 +2449,12 @@ func _draw_settings() -> void:
 			_choice_row(p, y, Loc.t("set_voice"), [Loc.t("off"), Loc.t("voice_ptt"), Loc.t("voice_open")], ["set:voice:off", "set:voice:ptt", "set:voice:open"], ["off", "ptt", "open"].find(Settings.voice_mode))
 			y += step
 			_step_row(p, y, Loc.t("set_voice_vol"), Loc.pct(roundi(Settings.voice_volume * 100.0)), "set:vvol")
+			y += step
+			_choice_row(p, y, Loc.t("set_noise"), [Loc.t("off"), Loc.t("ns_normal"), Loc.t("ns_strong")], ["set:ns:0", "set:ns:1", "set:ns:2"], Settings.noise_sup)
+			y += step
+			_step_row(p, y, Loc.t("set_msens"), Loc.pct(roundi(Settings.mic_sens * 100.0)), "set:msens")
+			y += step
+			_mic_test_row(p, y)
 		"controls":
 			_step_row(p, y, Loc.t("set_sens"), "%.1f×" % Settings.sensitivity, "set:sens")
 			y += step
@@ -2467,8 +2474,29 @@ func _draw_settings() -> void:
 				y += step
 				button(Rect2(p.position.x + 24, y, p.size.x - 48, 40), Loc.t("lay_edit"), "panel:layout", false, 15)
 	var note := _face_msg if _face_msg != "" else (Loc.t("voice_no_mic") if main.voice.mic_failed else (Loc.t("face_note") if _set_tab == "game" else ""))
-	text(Rect2(p.position.x + 24, p.end.y - 92, p.size.x - 48, 20), note, 12, RED if note != Loc.t("face_note") else ASH)
+	if note == "" and _set_tab == "audio" and main.voice.testing:
+		note = Loc.t("echo_note")
+	text(Rect2(p.position.x + 24, p.end.y - 92, p.size.x - 48, 20), note, 12, ASH if note in [Loc.t("face_note"), Loc.t("echo_note")] else RED)
 	button(Rect2(p.position.x + 24, p.end.y - 64, p.size.x - 48, 48), Loc.t("close"), "panel:close", true, 18)
+
+
+## Settings → Audio: a test button and a live meter of your microphone. The gold tick is where the
+## gate opens; green means you would be heard, grey that it stays quiet (#39).
+func _mic_test_row(p: Rect2, y: float) -> void:
+	var v: Voice = main.voice
+	var x0 := p.position.x + p.size.x * 0.42
+	var w := p.end.x - 24.0 - x0
+	button(Rect2(p.position.x + 24, y, p.size.x * 0.4 - 12.0, 40), Loc.t("mic_stop") if v.testing else Loc.t("mic_test"), "set:mtest", false, 14, v.testing)
+	var bar := Rect2(x0, y + 12, w, 16)
+	draw_rect(bar, Color(1, 1, 1, 0.1))
+	var k := func(l: float) -> float: return clampf(sqrt(l / 0.5), 0.0, 1.0)   # a gentle curve: quiet voices still move it
+	var lv: float = k.call(v.mic_level)
+	var gt: float = k.call(v.gate())
+	var open := v.mic_level > v.gate()
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * lv, bar.size.y)), Color(0.45, 0.95, 0.5) if open else Color(ASH, 0.8))
+	draw_rect(Rect2(bar.position.x + bar.size.x * gt - 1.5, bar.position.y - 4, 3, bar.size.y + 8), GOLD)
+	if not v.testing and v._mic == null:
+		text(Rect2(bar.position + Vector2(8, 0), bar.size), Loc.t("mic_idle"), 11, Color(BONE, 0.6), HORIZONTAL_ALIGNMENT_LEFT, false, true)
 
 
 ## The name other players see.
@@ -2623,6 +2651,11 @@ func on_panel_button(id: String) -> void:
 				"voice":
 					Settings.voice_mode = parts[2]
 					main.voice.mic_failed = false   # try the microphone again
+				"ns": Settings.noise_sup = clampi(int(parts[2]), 0, 2)
+				"msens": Settings.mic_sens = clampf(snappedf(Settings.mic_sens + (0.25 if parts[2] == "+" else -0.25), 0.25), 0.5, 2.5)
+				"mtest":
+					main.voice.testing = not main.voice.testing
+					main.voice.mic_failed = false
 				"vvol": Settings.voice_volume = clampf(snappedf(Settings.voice_volume + (0.1 if parts[2] == "+" else -0.1), 0.1), 0.0, 1.5)
 				"fps":
 					Settings.perf = clampi(int(parts[2]), 0, 2)

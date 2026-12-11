@@ -4,6 +4,7 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 
 ## Unreleased
 
+- Voice chat noise suppression (Off / Normal / Strong), mic sensitivity, and a mic test with a live level meter in Settings → Audio. In online matches the pause menu lists voices with mute buttons.
 - Online matches show a mic over each player: green and pulsing while they talk, crossed out when their voice is off or muted. The first few online matches explain that voice chat works by distance and how to talk.
 - Settings → Game → Performance readout: Off, FPS (with frame time), or Full (also memory, video memory, draw calls, and battery/CPU temperature on Android).
 - Your takedowns show under the crosshair with the victim's portrait, streaks (double, triple...), assists and your match count; the death screen says who took you down.

@@ -102,6 +102,33 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: voice noise suppression and its settings (#39)
+
+- **The Mic bus** now has a high-pass filter (100 Hz, or 180 Hz on Strong) against rumble, wind and desk
+  knocks, and a low-pass filter (5.5 kHz, or 4 kHz) against hiss. Both are built-in Godot effects, so they
+  cost almost nothing on phones.
+- **A noise gate that learns the room:**
+  - The noise floor follows quiet moments within a fraction of a second and loud ones only very slowly, so
+    speech hardly moves it.
+  - The gate opens at the larger of your sensitivity setting and 2× the floor (3.2× on Strong).
+  - With push to talk, background noise between words drops to 25% (Normal) or silence (Strong), with a
+    short fade so words aren't clipped.
+  - With open mic, the gate decides when you are talking.
+- **Settings → Audio:**
+  - Noise suppression: Off / Normal / Strong.
+  - Mic sensitivity: 50–250%.
+  - **Test mic:** you hear yourself after the filters and gate. A live meter shows your level (green =
+    heard, grey = gated) and a gold tick where the gate opens.
+  - While testing, a note says phone speakers can echo and headphones are best. Godot has no echo
+    cancellation yet.
+- **CPU:** the gate is one pass over the mic samples per frame, the same loop that was already measuring
+  loudness. The loopback runs only during the test.
+- **Test:** `OTUKEN_PANEL=settings OTUKEN_SET_TAB=audio OTUKEN_MICTEST=1`.
+- **Problem:** this PC's microphone can't be read by Godot ("WASAPI: unsupported channel count"), so the
+  sound itself still has to be checked on a phone.
+
+![noise settings](history/noise_settings.png)
+
 ### 2026-12-11: proximity voice note and mic icons over heads (#38)
 
 - **The note:** in the first three online matches, a card under the score says that voice chat goes by
