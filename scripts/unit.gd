@@ -366,6 +366,7 @@ func move_ground(h_vel: Vector2, dt: float, jump := false) -> void:
 	else:
 		velocity.y -= GRAVITY * dt
 	move_and_slide()
+	_unstick(h_vel, dt)
 	var p := Steppe.clamp_to_field(pos2(), r)
 	if p != pos2():
 		global_position.x = p.x
@@ -376,6 +377,29 @@ func move_ground(h_vel: Vector2, dt: float, jump := false) -> void:
 		global_position.y = g + 0.2
 		velocity.y = 0.0
 	vel2 = Vector2(velocity.x, velocity.z)
+
+
+var _stuck_t := 0.0
+
+
+## The escape hop (#35): someone pushing to move who barely moves while standing below the unbroken
+## ground (in a crater, not against a hill) for 0.6 s gets a jump a little higher than a normal one,
+## enough to clear a crater's rim. Works the same for players and bots.
+func _unstick(h_vel: Vector2, dt: float) -> void:
+	var want := h_vel.length()
+	var rv := get_real_velocity()
+	var got := Vector2(rv.x, rv.z).length()
+	var low := global_position.y < Steppe.base_height(global_position.x, global_position.z) - 0.4
+	if want > 1.0 and got < want * 0.3 and low and (is_on_floor() or is_on_wall()):
+		_stuck_t += dt
+		if _stuck_t > 0.6:
+			_stuck_t = -0.6   # a short rest before the next hop
+			velocity = Vector3(h_vel.x, JUMP * 1.2, h_vel.y)
+			move_and_slide()
+	elif _stuck_t > 0.0:
+		_stuck_t = 0.0
+	else:
+		_stuck_t = minf(_stuck_t + dt, 0.0)
 
 
 func place(p: Vector2) -> void:

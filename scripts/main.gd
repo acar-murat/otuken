@@ -62,6 +62,7 @@ var _autotest := false
 var _auto_t := 0.0
 var _stuck_last := -1
 var _auto_next := 0.0
+var _pit_t := -1.0
 var _auto_dug := false
 var _auto_nav_seen := 0
 var _shots_dir := ""
@@ -1114,9 +1115,23 @@ func _auto_tick(dt: float) -> void:
 	if state == State.PLAYING and not _auto_dug and match_node.time > 4.0:
 		_auto_dug = true
 		_auto_nav_seen = world.nav_version
-		world.dig(-6.0, 1.5, 3.0)
+		# OTUKEN_PIT=1 (tests, #35): ten blasts on one spot and the player dropped into the bottom;
+		# logs how deep it got and whether the player walks out
+		for i in (10 if OS.get_environment("OTUKEN_PIT") != "" else 1):
+			world.dig(-6.0, 1.5, 3.0)
 		fx.dirt(Vector3(-6.0, Steppe.height(-6.0, 1.5), 1.5), 3.0)
-		Log.i("autotest", "dug a crater at (-6, 1.5); ground height there now %.2f" % Steppe.height(-6.0, 1.5))
+		Log.i("autotest", "dug a crater at (-6, 1.5); ground height there now %.2f, %.2f below the unbroken ground" % [Steppe.height(-6.0, 1.5), Steppe.base_height(-6.0, 1.5) - Steppe.height(-6.0, 1.5)])
+		if OS.get_environment("OTUKEN_PIT") != "":
+			match_node.player.place(Vector2(-6.0, 1.5))
+			_pit_t = match_node.time
+	if _pit_t > 0.0 and match_node.time - _pit_t > 0.5:
+		var pp: Vector2 = match_node.player.pos2()
+		if pp.distance_to(Vector2(-6.0, 1.5)) > 4.5:
+			Log.i("autotest", "pit: the player walked out after %.1f s" % (match_node.time - _pit_t))
+			_pit_t = -1.0
+		elif match_node.time - _pit_t > 20.0:
+			Log.i("autotest", "pit: the player is STILL in the pit after 20 s (y %.2f)" % match_node.player.global_position.y)
+			_pit_t = -1.0
 	if _auto_dug and world.nav_version > _auto_nav_seen and _auto_nav_seen >= 0:
 		Log.i("autotest", "navmesh re-baked after the crater: %d polygons (version %d)" % [world.nav_region.navigation_mesh.get_polygon_count(), world.nav_version])
 		_auto_nav_seen = -1

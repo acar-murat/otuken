@@ -133,8 +133,16 @@ static func height(x: float, z: float) -> float:
 
 ## A crater as a big sphere sunk 80% of its radius above the ground: a shallow bowl whose rim
 ## stays below ~37 degrees, so heroes can always walk back out.
+## The carving sphere for a crater: its centre sits 0.8 r above the ground, so it cuts a shallow
+## bowl (6 m across and 1 m deep for a 3 m crater, walls about 37°). Blasts on the same spot used
+## to stack, each a metre deeper, until the bowl was a pit nobody could leave (#35). Now the sphere
+## never reaches more than MAX_CRATER_DEPTH below the unbroken ground: once at the floor, more blasts
+## widen the bowl instead of deepening it.
+const MAX_CRATER_DEPTH := 1.2
+
 static func crater_sphere(x: float, z: float, radius: float) -> Vector4:
-	return Vector4(x, height(x, z) + 0.8 * radius, z, radius)
+	var floor_y := base_height(x, z) - MAX_CRATER_DEPTH
+	return Vector4(x, maxf(height(x, z) + 0.8 * radius, floor_y + radius), z, radius)
 
 
 ## Distance from p to the nearest wall's surface (negative inside one); INF with no walls.

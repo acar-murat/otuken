@@ -102,6 +102,29 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: craters no longer become death pits (#35)
+
+- **Research:** maister `reports/Destructible terrain pit traps.md` (Battlefield 3's painted crater
+  depth limit, Valheim's ~8 m dig limit, Deep Rock Galactic's ledge grab, unstuck commands, Godot
+  techniques). Its main points: prevent bad holes rather than rescue players, and repeated blasts
+  on one spot stack.
+- **Cause, confirmed in code:** `Steppe.crater_sphere()` put the carving sphere 0.8 r above the
+  *current* ground, so a single blast made a gentle bowl (a 3 m crater: 6 m across, 1 m deep, walls
+  ~37°), but every further blast on the same spot went another metre down. A fight around one
+  point dug a steep-walled pit.
+- **Fix 1, a floor:** `Steppe.MAX_CRATER_DEPTH = 1.2`. The sphere's centre is at least `base_height −
+  1.2 + r`, so it never cuts below 1.2 m under the unbroken ground; at the floor, more blasts widen
+  the bowl. The voxel ground, the mesh fallback and the height grid all use the same sphere, and
+  network clients replay the same digs, so they agree.
+- **Fix 2, the escape hop:** `Unit._unstick()` after `move_and_slide()`. Pushing to move, moving at under
+  30% of the wanted speed, standing 0.4 m+ below the unbroken ground, on the floor or a wall, for
+  0.6 s → a jump of 1.2× the normal one toward where they push, then 0.6 s rest. Below the unbroken
+  ground is the test that tells a pit from a hillside. Bots get it too.
+- **Test:** `OTUKEN_PIT=1` with the autotest blasts (-6, 1.5) ten times and drops the player in the
+  bottom: depth 1.20 m (was about 10 m), the player walked out in 2.2 s.
+- **Not done (later, if needed):** craters healing over time, an auto-mantle, a navmesh mark per
+  crater for bots.
+
 ### 2026-12-11: detailed dais banners, no star; smaller PLAY button
 
 ![Banners and the smaller PLAY button](history/banners_v2.png)
