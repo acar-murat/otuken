@@ -102,6 +102,15 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: home screen night sky without the light band
+
+![Home on a wide phone screen](history/2026-12-11-home-night-sky.png)
+
+- **Sky:** on wide phone screens a lighter blue strip with a hard lower edge filled the top of the
+  home screen: the dusk sky above the horizon (0.2, 0.28, 0.36) was much lighter than the ground
+  colour below it. `_apply_dusk()` now uses one night colour on both sides of the horizon and a
+  darker top, so the scene's night reaches the top edge. Checked at 1480×640 (touch).
+
 ### 2026-12-11: login emblem fits beside the card on any screen
 
 ![Login on a 3:2 PC screen](history/2026-12-11-login-emblem-pc.png)

@@ -4,6 +4,7 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 
 ## Unreleased
 
+- Fixed: a light blue band across the top of the home screen on wide phones; the night sky now reaches the top edge.
 - Fixed: on 3:2 laptop screens the emblem on the login page was cut off at the right edge; it now fits beside the sign-in card on every screen.
 - The login pages have their own painted night steppe that fills every screen: no horizon line or dark strip showing through.
 - Voice lines are no longer shown as subtitles (they can be turned back on in Settings).
