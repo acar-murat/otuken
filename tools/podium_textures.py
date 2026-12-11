@@ -147,38 +147,147 @@ def pillar(w=256, h=512):
     im.save(f"{OUT}/pillar.png")
 
 
-def banner(name, emblem, w=256, h=640):
-    """A hanging banner: turquoise cloth, gold border and fringe, an emblem in the middle."""
+def spiral(d, cx, cy, r, turns, sign, colour, width):
+    """A ram's-horn curl (koshkar muyuz): an Archimedean spiral winding in."""
+    pts = []
+    steps = int(60 * turns)
+    for k in range(steps + 1):
+        t = k / steps
+        a = sign * t * turns * math.tau
+        rr = r * (1.0 - t * 0.85)
+        pts.append((cx + math.cos(a) * rr * sign, cy - math.sin(a) * rr))
+    d.line(pts, fill=colour, width=width, joint="curve")
+
+
+def horns(d, cx, cy, s, colour, width):
+    """A pair of ram's horns facing each other over a small stem: the commonest Turkic felt motif."""
+    d.line([(cx, cy + s * 0.9), (cx, cy - s * 0.1)], fill=colour, width=width)
+    for sign in (-1, 1):
+        d.arc([cx - s * 1.1 if sign < 0 else cx, cy - s * 0.9, cx if sign < 0 else cx + s * 1.1, cy + s * 0.2],
+              200 if sign < 0 else 270, 340 if sign < 0 else 50 + 360, fill=colour, width=width)
+        spiral(d, cx + sign * s * 1.05, cy - s * 0.05, s * 0.45, 1.3, sign, colour, width)
+
+
+def kut_tree(d, cx, cy, s, colour):
+    """The Kut tree (tree of life): roots, a stout trunk forking into branches, and a full round
+    crown of leaves with the sun and the moon on either side, as on Altai shaman drums."""
+    rnd = random.Random(7)
+    w = max(4, int(s * 0.07))
+    top = cy - s * 0.25
+    d.polygon([(cx - w * 1.4, cy + s * 0.85), (cx + w * 1.4, cy + s * 0.85), (cx + w * 0.7, top), (cx - w * 0.7, top)], fill=colour)
+    for sign in (-1, 1):   # roots
+        pts = [(cx + sign * s * 0.55 * t, cy + s * (0.85 + 0.18 * math.sin(t * math.pi))) for t in [j / 12 for j in range(13)]]
+        d.line(pts, fill=colour, width=w, joint="curve")
+    crown = (cx, cy - s * 0.55)
+    cr = s * 0.62
+    for k in range(7):   # branches fanning from the fork into the crown
+        a = math.radians(-160 + k * 23.3)
+        ex, ey = crown[0] + math.cos(a) * cr * 0.8, crown[1] + math.sin(a) * cr * 0.8
+        d.line([(cx, top), ((cx + ex) / 2, (top + ey) / 2 + 6), (ex, ey)], fill=colour, width=max(3, w - 1), joint="curve")
+    for _ in range(110):   # leaves: a full round crown
+        a = rnd.uniform(0, math.tau)
+        r = cr * math.sqrt(rnd.uniform(0.15, 1.0))
+        lx, ly = crown[0] + math.cos(a) * r, crown[1] + math.sin(a) * r * 0.85
+        ang = rnd.uniform(0, math.tau)
+        L, W = s * 0.09, s * 0.045
+        ca, sa = math.cos(ang), math.sin(ang)
+        d.polygon([(lx + ca * L, ly + sa * L), (lx - sa * W, ly + ca * W), (lx - ca * L, ly - sa * L), (lx + sa * W, ly - ca * W)], fill=colour)
+    # sun (left) and crescent moon (right) above the crown
+    sx, sy = cx - s * 1.08, cy - s * 0.55
+    d.ellipse([sx - s * 0.13, sy - s * 0.13, sx + s * 0.13, sy + s * 0.13], fill=colour)
+    for k in range(10):
+        a = k * math.tau / 10
+        d.line([(sx + math.cos(a) * s * 0.17, sy + math.sin(a) * s * 0.17), (sx + math.cos(a) * s * 0.24, sy + math.sin(a) * s * 0.24)], fill=colour, width=3)
+    mx, my = cx + s * 1.08, cy - s * 0.55
+    d.ellipse([mx - s * 0.15, my - s * 0.15, mx + s * 0.15, my + s * 0.15], fill=colour)
+    d.ellipse([mx - s * 0.08, my - s * 0.17, mx + s * 0.2, my + s * 0.11], fill=TURQ)
+
+
+def banner(name, emblem, w=384, h=960):
+    """A hanging banner, after the reference: turquoise cloth with folds, a gold frame with a rhombus
+    chain, ram's horns along the top, the emblem in a gold lozenge, Orkhon runes, a pointed hem with
+    a gold fringe and beaded tassels."""
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    body = int(h * 0.84)          # where the cloth's straight sides end
+    tip = int(h * 0.9)            # the points of the hem
     cloth = marble(h, TURQ, TURQ_D, TURQ_L, 10).crop((0, 0, w, h)).convert("RGBA")
-    body = h - 90
-    im.paste(cloth.crop((0, 0, w, body)), (0, 0))
+    # folds: soft light and dark vertical bands, and a darker foot
+    shade = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(shade)
+    for x in range(w):
+        f = math.sin(x / w * math.tau * 2.5 + 0.6)
+        sd.line([(x, 0), (x, h)], fill=(255, 255, 255, int(22 * f)) if f > 0 else (0, 0, 0, int(-40 * f)))
+    for y in range(h):
+        sd.line([(0, y), (w, y)], fill=(0, 0, 0, int(60 * (y / h) ** 2)))
+    cloth = Image.alpha_composite(cloth, shade)
+    # the cloth's outline: straight sides, a hem of three points
+    mask = Image.new("L", (w, h), 0)
+    hem = [(0, 0), (w, 0), (w, body), (w * 5 / 6, tip), (w * 4 / 6, body), (w / 2, tip), (w * 2 / 6, body), (w / 6, tip), (0, body)]
+    ImageDraw.Draw(mask).polygon(hem, fill=255)
+    im.paste(cloth, (0, 0), mask)
     d = ImageDraw.Draw(im)
-    d.rectangle([0, 0, w - 1, body], outline=GOLD, width=9)
-    d.rectangle([16, 16, w - 17, body - 16], outline=GOLD_D, width=3)
-    # rhombus chain along the bottom of the cloth
-    for k in range(6):
-        x = 21 + k * (w - 42) / 6 + (w - 42) / 12
-        y = body - 42
-        d.polygon([(x - 16, y), (x, y - 12), (x + 16, y), (x, y + 12)], fill=GOLD)
-    # fringe: gold threads that end in a ragged line (transparent below)
-    for x in range(4, w - 4, 7):
-        L = random.randint(60, 86)
-        d.line([(x, body), (x, body + L)], fill=GOLD if x % 14 else GOLD_D, width=4)
-    ex, ey, er = w / 2, body * 0.42, w * 0.33
-    if emblem == "star":   # eight-pointed star of two squares, a sun at its heart
-        for rot in (0, 45):
-            pts = []
-            for k in range(4):
-                a = math.radians(rot + 45 + k * 90)
-                pts.append((ex + math.cos(a) * er, ey + math.sin(a) * er))
-            d.polygon(pts, outline=GOLD, width=7)
-        d.ellipse([ex - er * 0.35, ey - er * 0.35, ex + er * 0.35, ey + er * 0.35], fill=GOLD)
-        d.ellipse([ex - er * 0.18, ey - er * 0.18, ex + er * 0.18, ey + er * 0.18], fill=TURQ_D)
-    else:                  # the game's logo (rounded square) on a gold plate
+    # fringe and tassels first, hanging from the hem
+    for i in range(0, w, 6):
+        x = i + 3
+        seg = min(range(3), key=lambda k: abs(x - (w / 6 + k * w / 3)))
+        px = w / 6 + seg * w / 3
+        y0 = tip - abs(x - px) / (w / 6) * (tip - body)
+        L = 30 + 10 * math.sin(i * 0.7)
+        d.line([(x, y0), (x, y0 + L)], fill=GOLD if (i // 6) % 2 else GOLD_D, width=3)
+    for k in range(3):
+        px = w / 6 + k * w / 3
+        d.line([(px, tip), (px, tip + 62)], fill=GOLD, width=6)
+        d.ellipse([px - 11, tip + 14, px + 11, tip + 36], fill=TURQ, outline=GOLD, width=3)   # bead
+        d.polygon([(px - 14, tip + 44), (px + 14, tip + 44), (px + 20, h - 4), (px - 20, h - 4)], fill=GOLD_D)
+        for j in range(-18, 19, 5):
+            d.line([(px + j * 0.7, tip + 46), (px + j, h - 4)], fill=GOLD, width=2)
+    # gold edge along the outline
+    d.line(hem + [hem[0]], fill=GOLD, width=10, joint="curve")
+    # border band with a rhombus chain, inside the edge
+    m = 14
+    bw = 26
+    d.rectangle([m, m, w - m, body - 8], outline=GOLD_D, width=3)
+    d.rectangle([m + bw, m + bw + 70, w - m - bw, body - 8 - bw], outline=GOLD, width=3)
+    for y in range(m + 18, body - 20, 26):
+        for x in (m + bw / 2 + 1, w - m - bw / 2 - 1):
+            d.polygon([(x, y - 9), (x + 7, y), (x, y + 9), (x - 7, y)], fill=GOLD)
+    # top header: ram's horns between two gold lines
+    hy0, hy1 = m + 6, m + bw + 64
+    d.rectangle([m + bw, hy0 + 4, w - m - bw, hy1], fill=TURQ_D)
+    d.line([(m + bw, hy1), (w - m - bw, hy1)], fill=GOLD, width=4)
+    for k, cx in enumerate((w * 0.3, w * 0.7)):
+        horns(d, cx, (hy0 + hy1) / 2 + 6, 24, GOLD, 5)
+    d.polygon([(w / 2, hy0 + 20), (w / 2 + 12, (hy0 + hy1) / 2 + 4), (w / 2, hy1 - 12), (w / 2 - 12, (hy0 + hy1) / 2 + 4)], fill=GOLD)
+    # the emblem inside a gold lozenge
+    ex, ey = w / 2, h * 0.36
+    R = w * 0.4
+    for g, col, wd in ((0, GOLD, 8), (14, GOLD_D, 3)):
+        r = R - g
+        d.polygon([(ex, ey - r * 1.3), (ex + r, ey), (ex, ey + r * 1.3), (ex - r, ey)], outline=col, width=wd)
+    for sx, sy in ((ex, ey - R * 1.3), (ex + R, ey), (ex, ey + R * 1.3), (ex - R, ey)):
+        d.ellipse([sx - 9, sy - 9, sx + 9, sy + 9], fill=TURQ_L, outline=GOLD, width=3)
+    if emblem == "tree":
+        kut_tree(d, ex, ey + 18, R * 0.62, GOLD)
+    else:   # the game's logo (rounded square) on a gold plate
+        er = R * 0.52
         logo = Image.open("assets/app_icon/logo_512.png").convert("RGBA").resize((int(er * 2), int(er * 2)), Image.LANCZOS)
-        d.rounded_rectangle([ex - er - 7, ey - er - 7, ex + er + 7, ey + er + 7], radius=int(er * 0.2), fill=GOLD)
+        d.rounded_rectangle([ex - er - 6, ey - er - 6, ex + er + 6, ey + er + 6], radius=int(er * 0.2), fill=GOLD)
         im.alpha_composite(logo, (int(ex - er), int(ey - er)))
+        d = ImageDraw.Draw(im)
+    # Ötüken in Orkhon runes, between two rows of rhombi
+    ry = h * 0.635
+    font = ImageFont.truetype(FONT, 46)
+    d.text((w / 2, ry), "𐰇𐱅𐰜𐰤", font=font, fill=GOLD, anchor="mm")
+    for row in (ry - 40, ry + 40):
+        for k in range(7):
+            x = w * 0.2 + k * w * 0.6 / 6
+            d.polygon([(x - 9, row), (x, row - 6), (x + 9, row), (x, row + 6)], fill=GOLD)
+    # a band of triangles above the hem
+    ty = body - 8 - bw - 34
+    for k in range(10):
+        x0 = m + bw + 4 + k * (w - 2 * (m + bw) - 8) / 10
+        x1 = x0 + (w - 2 * (m + bw) - 8) / 10
+        d.polygon([(x0, ty + 26), ((x0 + x1) / 2, ty), (x1, ty + 26)], fill=GOLD if k % 2 else GOLD_D)
     im.save(f"{OUT}/banner_{name}.png")
 
 
@@ -199,7 +308,7 @@ if __name__ == "__main__":
     dais_top()
     band()
     pillar()
-    banner("star", "star")
+    banner("tree", "tree")
     banner("wolf", "wolf")
     flame()
     print("done")

@@ -561,10 +561,10 @@ func _draw_home() -> void:
 	var stw := maxf(130.0, bold.get_string_size(Loc.t("story"), HORIZONTAL_ALIGNMENT_LEFT, -1, int(14 * ts)).x + 40.0)
 	_sbutton(Rect2(L + chw + 10, by, stw, 44 * ts), Loc.t("story"), "panel:story", false, int(14 * ts))
 
-	# one big PLAY button, bottom right; it opens the play page (mode, rival, bots or players)
-	var cw := clampf(vw * 0.3, 300.0, 400.0) * (1.1 if touch_mode else 1.0)
+	# the PLAY button, bottom right; it opens the play page (mode, rival, bots or players)
+	var cw := clampf(vw * 0.21, 230.0, 290.0) * (1.08 if touch_mode else 1.0)
 	var cx := safe.end.x - 32.0 - cw
-	var ph := 84.0 * ts
+	var ph := 62.0 * ts
 	var pr := Rect2(cx, B - ph, cw, ph)
 	_play_button(pr, Loc.t("play_big"), "tab:play", now)
 	var mp := Maps.get_map(main.chosen_map)

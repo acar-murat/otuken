@@ -4,6 +4,8 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 
 ## Unreleased
 
+- The dais banners are richer: ram's horns, a rhombus border, Orkhon runes, a pointed hem with tassels. The star emblem is replaced by the Kut tree (tree of life).
+- The PLAY button on the home screen is smaller.
 - New logo: the wolf on a rock inside a turquoise crescent, in a gold rounded-square frame, on the app icon, the splash screen, the top bar and the wolf banners of the dais.
 - Turquoise instead of blue: your team, shields, ally names and the menus now use the logo's turquoise and dark teal.
 - Health bars sit on a dark plate again, so they read clearly over sky, snow and grass.

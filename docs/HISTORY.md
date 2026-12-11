@@ -102,6 +102,23 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: detailed dais banners, no star; smaller PLAY button
+
+![Banners and the smaller PLAY button](history/banners_v2.png)
+
+- **Owner feedback:** the eight-pointed star on the banners (two overlapping squares) read like a Star
+  of David; banners should be as detailed as the reference picture; the OYNA (PLAY) button was too big.
+- **`tools/podium_textures.py` `banner()`** (now 384×960): cloth with soft vertical folds and a darker
+  foot, a gold edge, a border band with a rhombus chain, a header of ram's horns (koshkar muyuz,
+  `horns()`/`spiral()`), the emblem in a double gold lozenge with turquoise studs, Ötüken in Orkhon
+  runes between rows of rhombi, a band of triangles, a three-pointed hem with a gold fringe and three
+  beaded tassels.
+- **Emblems:** the logo (wolf) and the **Kut tree** (`kut_tree()`): roots, a stout trunk, branches into
+  a full round crown of leaves, the sun and a crescent moon on either side, as on Altai shaman drums.
+  The first tree, with upturned arms ending in dots, looked like a menorah, so it was redrawn with a
+  round crown. `banner_star.png` is gone; `banner_tree.png` replaces it.
+- **PLAY button:** width `clamp(vw × 0.21, 230, 290)` (was 0.3, 300–400) and height 62 (was 84).
+
 ### 2026-12-11: turquoise instead of blue, dark health-bar plates, the new logo (#32, #33, #36)
 
 ![PC HUD](history/turquoise_hud_pc.png) ![Phone HUD](history/turquoise_hud_phone.png) ![Logo](history/logo_v2.png)

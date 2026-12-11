@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://do6y0btgtgk6o"
-path="res://.godot/imported/banner_star.png-eceeb3b565c57ef72ccde9c384f2cff5.ctex"
+uid="uid://fnb0pk5pr0ej"
+path="res://.godot/imported/banner_tree.png-0a6cc56f277abe454f9bfaaaffa26c80.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/podium/banner_star.png"
-dest_files=["res://.godot/imported/banner_star.png-eceeb3b565c57ef72ccde9c384f2cff5.ctex"]
+source_file="res://assets/podium/banner_tree.png"
+dest_files=["res://.godot/imported/banner_tree.png-0a6cc56f277abe454f9bfaaaffa26c80.ctex"]
 
 [params]
 

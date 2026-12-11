@@ -67,7 +67,7 @@ static func _round(parent: Node3D, r: float, h: float, top_y: float, mat: Materi
 
 ## The Sun Dais: a round stepped stone platform with a turquoise-and-gold sun inlaid in the top,
 ## rings of Orkhon runes, braziers with live fire on ornamented pillars, banners of the wolf and
-## the eight-pointed star, and a low stone wall behind. The hero stands on its centre (y 0.06).
+## the Kut tree (tree of life), and a low stone wall behind. The hero stands on its centre (y 0.06).
 static func build_dais(root: Node3D) -> void:
 	var stone := _stone_mat(STONE)
 	var stone_d := _stone_mat(STONE.darkened(0.2))
@@ -170,7 +170,7 @@ static func build_dais(root: Node3D) -> void:
 		q.size = Vector2(0.72, 1.8)
 		var sm := ShaderMaterial.new()
 		sm.shader = sway
-		sm.set_shader_parameter("tex", load("res://assets/podium/banner_%s.png" % ("wolf" if i % 2 == 0 else "star")))
+		sm.set_shader_parameter("tex", load("res://assets/podium/banner_%s.png" % ("wolf" if i % 2 == 0 else "tree")))
 		sm.set_shader_parameter("phase", float(i) * 1.3)
 		var cl := MeshInstance3D.new()
 		cl.mesh = q
