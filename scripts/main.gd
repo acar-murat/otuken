@@ -504,13 +504,26 @@ func _apply_view() -> void:
 		_build_viewmodel(p)
 
 
+## Settings → Sound → "Mute in background": silence everything while the game is not in front.
+func _bg_mute(away: bool) -> void:
+	if OS.get_environment("OTUKEN_AUTOTEST") != "" or OS.get_environment("OTUKEN_NET") != "":
+		return   # test runs sit in the background
+	AudioServer.set_bus_mute(0, (away and Settings.bg_mute) or Settings.volume <= 0.001)
+
+
 func _notification(what: int) -> void:
 	match what:
 		NOTIFICATION_APPLICATION_PAUSED:
 			Log.i("app", "sent to the background")
 			Log.flush()
+			_bg_mute(true)
 		NOTIFICATION_APPLICATION_RESUMED:
 			Log.i("app", "back in front")
+			_bg_mute(false)
+		NOTIFICATION_APPLICATION_FOCUS_OUT:
+			_bg_mute(true)
+		NOTIFICATION_APPLICATION_FOCUS_IN:
+			_bg_mute(false)
 		NOTIFICATION_WM_GO_BACK_REQUEST:   # Android back button: close, go back a page, or pause
 			if screen.panel != "":
 				screen.close_panel()

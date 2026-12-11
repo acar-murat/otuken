@@ -73,8 +73,10 @@ func _ready() -> void:
 		var path: String = DIR + String(FILE.get(clip_name, clip_name)) + ".ogg"
 		if ResourceLoader.exists(path):
 			_clips[clip_name] = load(path)
+	Settings.apply_audio()   # the buses must exist before players are put on them
 	for i in 12:
 		var p := AudioStreamPlayer.new()
+		p.bus = "SFX"
 		add_child(p)
 		_players.append(p)
 	var rng := RandomNumberGenerator.new()
@@ -86,6 +88,7 @@ func _ready() -> void:
 		var p3 := AudioStreamPlayer3D.new()
 		p3.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
 		p3.unit_size = 4.0
+		p3.bus = "SFX"
 		add_child(p3)
 		_players3d.append(p3)
 
@@ -184,11 +187,13 @@ func _mix2(a: AudioStreamWAV, b: AudioStreamWAV) -> AudioStreamWAV:
 
 
 ## Home screen: throat singing over the steppe wind. In a match: only the wind, quieter.
-## Both loop and follow Settings.music_volume (sound effects follow the master volume).
+## Both loop; the music plays on the Music bus and the wind on the Ambience bus.
 func set_music(menu: bool) -> void:
 	if _music == null:
 		_music = AudioStreamPlayer.new()
 		_wind = AudioStreamPlayer.new()
+		_music.bus = "Music"
+		_wind.bus = "Ambience"
 		for pair in [[_music, "menu_music"], [_wind, "wind"]]:
 			var path: String = DIR + String(pair[1]) + ".ogg"
 			if ResourceLoader.exists(path):
@@ -203,16 +208,15 @@ func set_music(menu: bool) -> void:
 func _apply_music() -> void:
 	if _music == null:
 		return
-	var v := Settings.music_volume
-	var off := muted or v <= 0.001
-	_music.volume_db = linear_to_db(maxf(v, 0.001)) - 8.0
-	_wind.volume_db = linear_to_db(maxf(v, 0.001)) - (14.0 if _music_on else 20.0)
+	var off := muted or Settings.music_volume <= 0.001
+	_music.volume_db = -8.0
+	_wind.volume_db = -14.0 if _music_on else -20.0
 	if _music_on and not off and _music.stream != null:
 		if not _music.playing:
 			_music.play()
 	elif _music.playing:
 		_music.stop()
-	if not off and _wind.stream != null:
+	if not muted and Settings.ambience_volume > 0.001 and _wind.stream != null:
 		if not _wind.playing:
 			_wind.play()
 	elif _wind.playing:

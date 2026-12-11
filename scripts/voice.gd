@@ -123,7 +123,7 @@ func _process(dt: float) -> void:
 			continue
 		var at: Variant = place_of.call(id) if place_of.is_valid() else null
 		pl.global_position = (at as Vector3) + Vector3.UP * 1.6 if at is Vector3 else listener_pos
-		pl.volume_db = linear_to_db(maxf(Settings.voice_volume, 0.001)) + 4.0
+		pl.volume_db = 4.0   # the Voice bus carries the player's volume setting
 	if OS.get_environment("OTUKEN_VOICE_TEST") != "" and net.in_match:   # tests: a tone instead of a mic
 		_test_t += dt
 		if _test_t >= float(PACKET) / RATE:
@@ -215,6 +215,7 @@ func _on_voice(from_id: int, data: PackedByteArray) -> void:
 		pl.unit_size = 6.0
 		pl.max_distance = Net.VOICE_RANGE
 		pl.panning_strength = 0.8
+		pl.bus = "Voice"
 		add_child(pl)
 		pl.global_position = listener_pos
 		pl.play()
@@ -271,6 +272,7 @@ func _loopback(frames: PackedVector2Array, g0: float) -> void:
 		gen.mix_rate = AudioServer.get_mix_rate()
 		gen.buffer_length = 0.3
 		_loop.stream = gen
+		_loop.bus = "Voice"
 		add_child(_loop)
 		_loop.play()
 	var pb := _loop.get_stream_playback() as AudioStreamGeneratorPlayback

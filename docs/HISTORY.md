@@ -102,6 +102,23 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: a proper Sound page with one slider per group (#40, part 1)
+
+- **Buses:** every sound now goes through its own bus under Master: Music, SFX, Lines, Voice and Ambience.
+  `Settings.apply_audio()` creates them once and sets their volumes.
+- **Settings → SOUND:** Master, Music, Sound effects, Hero voice lines (ready for the lines), Ambience (wind,
+  fire), and **Mute in background** (on by default). Background mute applies when the app is sent away on a
+  phone and when the window loses focus on PC.
+- **Settings → VOICE CHAT** (a new tab): voice chat mode, voice volume, noise suppression, mic sensitivity and
+  the mic test, moved off the Sound page.
+- **Wind** used to follow the music slider; it now has its own Ambience slider, which starts at the old music
+  value.
+- **Test switches:** `OTUKEN_PANEL=settings OTUKEN_SET_TAB=audio|voice`. Background mute is skipped in
+  autotest and network test runs, because those sit in the background.
+
+![sound page](history/sound_page.png)
+![voice chat page](history/voice_page.png)
+
 ### 2026-12-11: voice noise suppression and its settings (#39)
 
 - **The Mic bus** now has a high-pass filter (100 Hz, or 180 Hz on Strong) against rumble, wind and desk

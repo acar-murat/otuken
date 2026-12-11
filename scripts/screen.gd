@@ -2388,8 +2388,8 @@ func _draw_settings() -> void:
 	hit(p, "panel:none")
 	text(Rect2(p.position.x + 24, p.position.y + 14, p.size.x - 48, 40), Loc.t("settings"), 30, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
 	# tabs
-	var tabs := ["game", "video", "audio", "controls"]
-	var tw := (p.size.x - 48.0 - 8.0 * 3.0) / 4.0
+	var tabs := ["game", "video", "audio", "voice", "controls"]
+	var tw := (p.size.x - 48.0 - 8.0 * (tabs.size() - 1)) / tabs.size()
 	for i in tabs.size():
 		button(Rect2(p.position.x + 24 + i * (tw + 8.0), p.position.y + 62, tw, 40), Loc.t("tab_" + tabs[i]), "set:tab:" + tabs[i], false, 14, _set_tab == tabs[i])
 	var step := minf(54.0, (p.size.y - 210.0) / 7.0)
@@ -2446,6 +2446,14 @@ func _draw_settings() -> void:
 			y += step
 			_step_row(p, y, Loc.t("set_music"), Loc.pct(roundi(Settings.music_volume * 100.0)), "set:mvol")
 			y += step
+			_step_row(p, y, Loc.t("set_sfx"), Loc.pct(roundi(Settings.sfx_volume * 100.0)), "set:svol")
+			y += step
+			_step_row(p, y, Loc.t("set_lines"), Loc.pct(roundi(Settings.lines_volume * 100.0)), "set:lvol")
+			y += step
+			_step_row(p, y, Loc.t("set_amb"), Loc.pct(roundi(Settings.ambience_volume * 100.0)), "set:avol")
+			y += step
+			_choice_row(p, y, Loc.t("set_bgmute"), [Loc.t("off"), Loc.t("on")], ["set:bgm:0", "set:bgm:1"], 1 if Settings.bg_mute else 0)
+		"voice":
 			_choice_row(p, y, Loc.t("set_voice"), [Loc.t("off"), Loc.t("voice_ptt"), Loc.t("voice_open")], ["set:voice:off", "set:voice:ptt", "set:voice:open"], ["off", "ptt", "open"].find(Settings.voice_mode))
 			y += step
 			_step_row(p, y, Loc.t("set_voice_vol"), Loc.pct(roundi(Settings.voice_volume * 100.0)), "set:vvol")
@@ -2474,7 +2482,7 @@ func _draw_settings() -> void:
 				y += step
 				button(Rect2(p.position.x + 24, y, p.size.x - 48, 40), Loc.t("lay_edit"), "panel:layout", false, 15)
 	var note := _face_msg if _face_msg != "" else (Loc.t("voice_no_mic") if main.voice.mic_failed else (Loc.t("face_note") if _set_tab == "game" else ""))
-	if note == "" and _set_tab == "audio" and main.voice.testing:
+	if note == "" and _set_tab == "voice" and main.voice.testing:
 		note = Loc.t("echo_note")
 	text(Rect2(p.position.x + 24, p.end.y - 92, p.size.x - 48, 20), note, 12, ASH if note in [Loc.t("face_note"), Loc.t("echo_note")] else RED)
 	button(Rect2(p.position.x + 24, p.end.y - 64, p.size.x - 48, 48), Loc.t("close"), "panel:close", true, 18)
@@ -2602,10 +2610,27 @@ func on_panel_button(id: String) -> void:
 				"view": Settings.third_person = parts[2] == "tps"
 				"sens": Settings.sensitivity = clampf(snappedf(Settings.sensitivity + (0.1 if parts[2] == "+" else -0.1), 0.1), 0.4, 2.0)
 				"inv": Settings.invert_y = parts[2] == "1"
-				"vol": Settings.volume = clampf(snappedf(Settings.volume + (0.1 if parts[2] == "+" else -0.1), 0.1), 0.0, 1.0)
+				"vol":
+					Settings.volume = clampf(snappedf(Settings.volume + (0.1 if parts[2] == "+" else -0.1), 0.1), 0.0, 1.0)
+					Settings.apply_audio()
+					main.sfx.refresh_music()
 				"mvol":
 					Settings.music_volume = clampf(snappedf(Settings.music_volume + (0.1 if parts[2] == "+" else -0.1), 0.1), 0.0, 1.0)
+					Settings.apply_audio()
 					main.sfx.refresh_music()
+				"svol":
+					Settings.sfx_volume = clampf(snappedf(Settings.sfx_volume + (0.1 if parts[2] == "+" else -0.1), 0.1), 0.0, 1.0)
+					Settings.apply_audio()
+					main.sfx.refresh_music()
+				"lvol":
+					Settings.lines_volume = clampf(snappedf(Settings.lines_volume + (0.1 if parts[2] == "+" else -0.1), 0.1), 0.0, 1.0)
+					Settings.apply_audio()
+					main.sfx.refresh_music()
+				"avol":
+					Settings.ambience_volume = clampf(snappedf(Settings.ambience_volume + (0.1 if parts[2] == "+" else -0.1), 0.1), 0.0, 1.0)
+					Settings.apply_audio()
+					main.sfx.refresh_music()
+				"bgm": Settings.bg_mute = parts[2] == "1"
 				"tab":
 					_set_tab = parts[2]
 					return
@@ -2656,7 +2681,9 @@ func on_panel_button(id: String) -> void:
 				"mtest":
 					main.voice.testing = not main.voice.testing
 					main.voice.mic_failed = false
-				"vvol": Settings.voice_volume = clampf(snappedf(Settings.voice_volume + (0.1 if parts[2] == "+" else -0.1), 0.1), 0.0, 1.5)
+				"vvol":
+					Settings.voice_volume = clampf(snappedf(Settings.voice_volume + (0.1 if parts[2] == "+" else -0.1), 0.1), 0.0, 1.5)
+					Settings.apply_audio()
 				"fps":
 					Settings.perf = clampi(int(parts[2]), 0, 2)
 					Settings.show_fps = Settings.perf > 0

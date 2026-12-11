@@ -10,7 +10,11 @@ static var third_person := true   ## default view; first person is an option
 static var sensitivity := 1.0     ## look speed multiplier, 0.4 .. 2.0
 static var invert_y := false
 static var volume := 0.8          ## 0 .. 1
-static var music_volume := 0.6    ## home music and wind, 0 .. 1
+static var music_volume := 0.6    ## home music, 0 .. 1
+static var sfx_volume := 1.0      ## weapons, abilities, footsteps, 0 .. 1
+static var lines_volume := 1.0    ## hero voice lines, 0 .. 1
+static var ambience_volume := 0.6 ## wind, fire, birds, 0 .. 1
+static var bg_mute := true        ## silence the game while it is in the background
 static var quality: int = Quality.HIGH
 static var show_fps := false
 static var perf := 0                 ## performance readout, top left: 0 off, 1 FPS, 2 full (#23)
@@ -134,6 +138,10 @@ static func load_all() -> void:
 	invert_y = cfg.get_value("game", "invert_y", invert_y)
 	volume = clampf(cfg.get_value("game", "volume", volume), 0.0, 1.0)
 	music_volume = clampf(cfg.get_value("game", "music_volume", music_volume), 0.0, 1.0)
+	sfx_volume = clampf(cfg.get_value("game", "sfx_volume", sfx_volume), 0.0, 1.0)
+	lines_volume = clampf(cfg.get_value("game", "lines_volume", lines_volume), 0.0, 1.0)
+	ambience_volume = clampf(cfg.get_value("game", "ambience_volume", music_volume), 0.0, 1.0)   # the wind used to follow music
+	bg_mute = cfg.get_value("game", "bg_mute", bg_mute)
 	set_preset(clampi(cfg.get_value("game", "quality", quality), Quality.LOW, Quality.CUSTOM))
 	render_scale = clampf(cfg.get_value("game", "render_scale", render_scale), 0.5, 1.0)
 	shadows = clampi(cfg.get_value("game", "shadows", shadows), 0, 2)
@@ -181,6 +189,10 @@ static func save() -> void:
 	cfg.set_value("game", "invert_y", invert_y)
 	cfg.set_value("game", "volume", volume)
 	cfg.set_value("game", "music_volume", music_volume)
+	cfg.set_value("game", "sfx_volume", sfx_volume)
+	cfg.set_value("game", "lines_volume", lines_volume)
+	cfg.set_value("game", "ambience_volume", ambience_volume)
+	cfg.set_value("game", "bg_mute", bg_mute)
 	cfg.set_value("game", "quality", quality)
 	cfg.set_value("game", "render_scale", render_scale)
 	cfg.set_value("game", "shadows", shadows)
@@ -231,11 +243,27 @@ static func my_id() -> String:
 	return player_id
 
 
+## The sound groups, each its own bus under Master, so each has its own slider (#40).
+const BUSES := ["Music", "SFX", "Lines", "Voice", "Ambience"]
+
+
+## Makes the buses once (idempotent) and sets every bus's volume from the settings.
+static func apply_audio() -> void:
+	for b in BUSES:
+		if AudioServer.get_bus_index(b) < 0:
+			AudioServer.add_bus()
+			AudioServer.set_bus_name(AudioServer.bus_count - 1, b)
+			AudioServer.set_bus_send(AudioServer.bus_count - 1, "Master")
+	var vols := { Master = volume, Music = music_volume, SFX = sfx_volume, Lines = lines_volume, Voice = voice_volume, Ambience = ambience_volume }
+	for b in vols:
+		var i := AudioServer.get_bus_index(b)
+		AudioServer.set_bus_mute(i, float(vols[b]) <= 0.001)
+		AudioServer.set_bus_volume_db(i, linear_to_db(maxf(float(vols[b]), 0.001)))
+
+
 ## Volume, render resolution, shadows and grass. The view mode is applied by Main.
 static func apply(viewport: Viewport, sun: DirectionalLight3D, scenery: Scenery) -> void:
-	var bus := AudioServer.get_bus_index("Master")
-	AudioServer.set_bus_mute(bus, volume <= 0.001)
-	AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(volume, 0.001)))
+	apply_audio()
 	viewport.scaling_3d_scale = render_scale
 	viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR   # the only one the Compatibility renderer has
 	Engine.max_fps = fps_cap
