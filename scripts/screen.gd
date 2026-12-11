@@ -14,12 +14,16 @@ const INK := Color(0.1, 0.07, 0.02)
 const LINE := Color(0.94, 0.9, 0.82, 0.16)
 const RED := Color(1.0, 0.36, 0.28)
 const ULT_COL := Color(1.0, 0.6, 0.2)   ## the ultimate's warm charge ring
-const STICK_R := 58.0
-const FIRE_R := 76.0
-const JUMP_R := 46.0
-const SKILL_R := 52.0
-const ULT_R := 60.0
-const ALT_R := 48.0
+## Phone buttons are sized in millimetres of the real screen (px_mm), after a study of two-thumb
+## landscape play (accuracy tops out near 9 mm for skills and 13 mm for attack): fire 13 mm, the
+## others 9 mm, the ultimate 10.5 mm, all in a tight cluster in the bottom-right corner so the
+## right half stays free for looking. Centres are in mm from the bottom-right safe corner; players
+## can move and resize them (Settings.touch_layout, the layout editor).
+const BTN_MM := { fire = 13.0, jump = 9.0, alt = 9.0, skill = 9.0, skill2 = 9.0, ult = 10.5 }
+const BTN_POS := { fire = Vector2(-21, -19), jump = Vector2(-9.5, -9.5), alt = Vector2(-9, -26),
+	skill = Vector2(-35.4, -20.3), skill2 = Vector2(-29.9, -30.4), ult = Vector2(-18.4, -33.8) }
+const STICK_MM := 20.0     ## move stick base, diameter
+const SLOP_MM := 2.0       ## a button's touch area reaches this far past its circle
 const TOUCH_LOOK := 0.0055     ## radians per virtual pixel of swipe
 const MOUSE_LOOK := 0.0024     ## radians per pixel of mouse motion
 const PITCH_LIMIT := 1.35
@@ -94,9 +98,16 @@ func _ready() -> void:
 	bold.spacing_glyph = 1   # a little air between condensed capitals
 
 
-func _process(_dt: float) -> void:
+func _process(dt: float) -> void:
 	if OS.get_environment("OTUKEN_NO_HUD") != "1":
 		queue_redraw()
+	if Settings.gyro and touch_mode and _in_game() and panel == "":
+		# Turn the view by turning the phone (rad/s, screen axes: x right, y up). A small dead
+		# zone keeps a still phone from drifting; 1.0 = the view turns as far as the phone.
+		var g := Input.get_gyroscope()
+		g -= g.clamp(Vector3(-0.02, -0.02, -0.02), Vector3(0.02, 0.02, 0.02))
+		look_yaw = wrapf(look_yaw - g.y * dt * Settings.gyro_sens, -PI, PI)
+		look_pitch = clampf(look_pitch + g.x * dt * Settings.gyro_sens, -PITCH_LIMIT, PITCH_LIMIT)
 
 
 func _now() -> float:
@@ -268,6 +279,7 @@ func _layout() -> void:
 	var s := get_viewport_rect().size
 	vw = s.x
 	vh = s.y
+	_pxmm = _calc_pxmm()
 	safe = Rect2(Vector2.ZERO, s)
 	if OS.has_feature("mobile"):
 		var win := Vector2(DisplayServer.window_get_size())
@@ -686,37 +698,68 @@ func _hs() -> float:
 	return Settings.hud_scale
 
 
-## Phone layout: one big fire button inset from the right edge (so the camera can still be swiped
-## past it), jump below-right of it, alt fire outside it toward the upper right, and the two skills
-## and the ultimate on an arc above and inward of fire, the ultimate at the far end.
+var _pxmm := 10.6   ## virtual pixels per millimetre of the real screen
+
+## Phones: from the screen's density (Android rounds it to steps such as 480 dpi, so it can be
+## ~15% off). A PC testing the phone layout (OTUKEN_TOUCH) pretends to be a 68 mm tall phone.
+func _calc_pxmm() -> float:
+	var short_mm := 68.0
+	if OS.has_feature("mobile"):
+		var dpi := float(DisplayServer.screen_get_dpi())
+		var sz := DisplayServer.screen_get_size()
+		if dpi > 0.0 and sz.x > 0:
+			short_mm = clampf(minf(sz.x, sz.y) / dpi * 25.4, 50.0, 220.0)
+	return minf(vw, vh) / short_mm
+
+
+func _lay(key: String) -> Array:
+	return Settings.touch_layout.get(key, [])
+
+
+## A phone button's radius in virtual pixels.
+func btn_r(key: String) -> float:
+	var l := _lay(key)
+	return BTN_MM[key] * 0.5 * _pxmm * _hs() * (float(l[2]) if l.size() > 2 else 1.0)
+
+
+func btn_pos_mm(key: String) -> Vector2:
+	var l := _lay(key)
+	return Vector2(float(l[0]), float(l[1])) if l.size() > 1 else BTN_POS[key]
+
+
+## A phone button's centre, kept inside the safe area.
+func btn_c(key: String) -> Vector2:
+	var c: Vector2 = safe.end + btn_pos_mm(key) * _pxmm * _hs()
+	var r := btn_r(key)
+	return c.clamp(safe.position + Vector2(r, r), safe.end - Vector2(r, r))
+
+
+func stick_r() -> float:
+	return STICK_MM * 0.5 * _pxmm * _hs()
+
+
 func fire_centre() -> Vector2:
-	var k := _hs()
-	return Vector2(safe.end.x - maxf(185.0 * k, vw * 0.12), safe.end.y - 150.0 * k)
-
-
-func _arc(deg: float, extra := 0.0) -> Vector2:
-	var k := _hs()
-	return fire_centre() + Vector2.from_angle(deg_to_rad(deg)) * (FIRE_R + SKILL_R + 34.0 + extra) * k
+	return btn_c("fire")
 
 
 func jump_centre() -> Vector2:
-	return fire_centre() + Vector2(118.0, 82.0) * _hs()
+	return btn_c("jump")
 
 
 func alt_centre() -> Vector2:
-	return fire_centre() + Vector2(128.0, -78.0) * _hs()
+	return btn_c("alt")
 
 
 func skill_centre() -> Vector2:
-	return _arc(186.0)
+	return btn_c("skill")
 
 
 func skill2_centre() -> Vector2:
-	return _arc(230.0)
+	return btn_c("skill2")
 
 
 func ult_centre() -> Vector2:
-	return _arc(274.0, 8.0)
+	return btn_c("ult")
 
 
 func _draw_hud() -> void:
@@ -830,12 +873,12 @@ func _draw_hud() -> void:
 	# Touch controls
 	if touch_mode:
 		if _move_id >= 0:
-			draw_arc(_move_origin, STICK_R, 0, TAU, 48, Color(1, 1, 1, 0.35), 4.0)
-			draw_circle(_knob(_move_origin, _move_cur), 24, Color(1, 1, 1, 0.4))
+			draw_arc(_move_origin, stick_r(), 0, TAU, 48, Color(1, 1, 1, 0.45), 3.0)
+			draw_circle(_knob(_move_origin, _move_cur), 4.5 * _pxmm * _hs(), Color(1, 1, 1, 0.55))
 		elif m.time < 15.0:
-			draw_arc(safe.position + Vector2(130, safe.size.y - 130), STICK_R, 0, TAU, 48, Color(1, 1, 1, 0.15), 4.0)
-		_round_button(fire_centre(), FIRE_R * _hs(), icon(m.player.hero.key, "fire"), _fire_id >= 0, RED)
-		_round_button(jump_centre(), JUMP_R * _hs(), icon("any", "jump"), Input.is_physical_key_pressed(KEY_SPACE), BONE)
+			draw_arc(safe.position + Vector2(1, -1) * 22.0 * _pxmm + Vector2(0, safe.size.y), stick_r(), 0, TAU, 48, Color(1, 1, 1, 0.18), 3.0)
+		_round_button(fire_centre(), btn_r("fire"), icon(m.player.hero.key, "fire"), _fire_id >= 0, RED)
+		_round_button(jump_centre(), btn_r("jump"), icon("any", "jump"), Input.is_physical_key_pressed(KEY_SPACE), BONE)
 
 	_mark("Score panel")
 	# Score panel
@@ -928,8 +971,8 @@ func _draw_hud() -> void:
 	_mark("Ability buttons")
 	var key: String = u.hero.key
 	var blocked := not u.can_act() or u.status("under") or not u.alive
-	var slots := [["alt", alt_centre(), ALT_R, u.alt_t, Loc.t("rmb")], ["skill2", skill2_centre(), SKILL_R, u.skill2_t, "Shift"],
-		["skill", skill_centre(), SKILL_R, u.skill_t, "E"]]
+	var slots := [["alt", alt_centre(), 0.0, u.alt_t, Loc.t("rmb")], ["skill2", skill2_centre(), 0.0, u.skill2_t, "Shift"],
+		["skill", skill_centre(), 0.0, u.skill_t, "E"]]
 	for i in slots.size():
 		var sl: Array = slots[i]
 		var cd := AbilityData.cooldown(key, sl[0])
@@ -937,12 +980,12 @@ func _draw_hud() -> void:
 		_track_ready(sl[0], wait, cd, now)
 		var held: bool = (sl[0] == "alt" and (_alt_id >= 0 or mouse_right)) or now - float(_pressed_t.get(sl[0], -9.0)) < 0.15
 		if touch_mode:
-			_touch_ability(sl[1], sl[2] * _hs(), wait, cd, icon(key, sl[0]), blocked, held, now - float(_pop_t.get(sl[0], -9.0)))
+			_touch_ability(sl[1], btn_r(sl[0]), wait, cd, icon(key, sl[0]), blocked, held, now - float(_pop_t.get(sl[0], -9.0)))
 		else:
 			_pc_tile(i, wait, cd, icon(key, sl[0]), sl[4], blocked, held, now - float(_pop_t.get(sl[0], -9.0)))
 	_track_ready("ult", 100.0 - u.ult, 100.0, now)
 	if touch_mode:
-		_touch_ult(ult_centre(), ULT_R * _hs(), u.ult, icon(key, "ult"), blocked, now)
+		_touch_ult(ult_centre(), btn_r("ult"), u.ult, icon(key, "ult"), blocked, now)
 	else:
 		_pc_ult(u.ult, icon(key, "ult"), blocked, now)
 	_draw_status(u)
@@ -1084,16 +1127,17 @@ func _draw_status(u: Unit) -> void:
 
 func _knob(origin: Vector2, cur: Vector2) -> Vector2:
 	var d := cur - origin
-	if d.length() > STICK_R:
-		d = d.normalized() * STICK_R
+	if d.length() > stick_r():
+		d = d.normalized() * stick_r()
 	return origin + d
 
 
 func _round_button(c: Vector2, r: float, tex: Texture2D, held: bool, col: Color) -> void:
-	draw_circle(c, r, Color(0.03, 0.04, 0.07, 0.5))   # dark backing so the icon reads over bright grass
-	draw_circle(c, r, Color(col, 0.45 if held else 0.2))
-	draw_arc(c, r, 0, TAU, 40, Color(col, 0.85), 3.0)
-	_draw_icon(tex, c, r * 1.05, Color(BONE, 0.95 if held else 0.8))
+	var o := Settings.button_opacity
+	draw_circle(c, r, Color(0.03, 0.04, 0.07, 0.5 * o))   # dark backing so the icon reads over bright grass
+	draw_circle(c, r, Color(col, (0.45 if held else 0.2) * o))
+	draw_arc(c, r, 0, TAU, 40, Color(col, 0.85 * o), 3.0)
+	_draw_icon(tex, c, r * 1.05, Color(BONE, (0.95 if held else 0.8) * maxf(o, 0.5)))
 
 
 ## An ability icon (assets/icons/<hero>_<slot>.svg, white on transparent), cached.
@@ -1206,12 +1250,13 @@ func _digits(r: Rect2, s: String, size: int, col: Color) -> void:
 ## with the seconds; blocked (stunned, underground) = grey with a slash; a pop when it comes back.
 func _touch_ability(c: Vector2, r: float, wait: float, cd: float, tex: Texture2D, blocked: bool, held: bool, since_pop: float) -> void:
 	var ready := wait <= 0.0 and not blocked
-	draw_circle(c, r, Color(0.03, 0.04, 0.07, 0.62))
-	_draw_icon(tex, c, r * 1.12, Color(BONE, 1.0 if ready else 0.38))
+	var o := Settings.button_opacity
+	draw_circle(c, r, Color(0.03, 0.04, 0.07, 0.62 * o))
+	_draw_icon(tex, c, r * 1.12, Color(BONE, (1.0 if ready else 0.38) * maxf(o, 0.5)))
 	if wait > 0.0:
 		_sweep(c, r - 2.0, wait / maxf(cd, 0.01))
 		_digits(Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0), _cd_text(wait), int(r * 0.5), BONE)
-	draw_arc(c, r, 0, TAU, 48, Color(GOLD, 0.95) if ready else Color(BONE, 0.3), 3.0 if ready else 2.0)
+	draw_arc(c, r, 0, TAU, 48, Color(GOLD, 0.95 * o) if ready else Color(BONE, 0.3 * o), 3.0 if ready else 2.0)
 	if held:
 		draw_circle(c, r, Color(GOLD, 0.25))
 		draw_arc(c, r + 4.0, 0, TAU, 48, Color(GOLD, 0.9), 4.0)   # visible around the thumb
@@ -1226,7 +1271,7 @@ func _touch_ability(c: Vector2, r: float, wait: float, cd: float, tex: Texture2D
 ## breathes slowly (a gentle pulse, so it does not pull the eye off the fight).
 func _touch_ult(c: Vector2, r: float, ult: float, tex: Texture2D, blocked: bool, now: float) -> void:
 	var full := ult >= 100.0
-	draw_circle(c, r, Color(0.03, 0.04, 0.07, 0.62))
+	draw_circle(c, r, Color(0.03, 0.04, 0.07, 0.62 * Settings.button_opacity))
 	if full and not blocked:
 		var pulse := 0.5 + 0.5 * sin(now * 3.0)
 		draw_circle(c, r + 6.0 + 3.0 * pulse, Color(GOLD, 0.16 + 0.14 * pulse))
@@ -1455,20 +1500,15 @@ func _game_region(p: Vector2) -> String:
 		return "mic"
 	if not touch_mode:
 		return ""
-	var k := _hs()
-	if p.distance_to(fire_centre()) < FIRE_R * k * 1.08:
-		return "fire"
-	if p.distance_to(jump_centre()) < JUMP_R * k * 1.15:
-		return "jump"
-	if p.distance_to(ult_centre()) < ULT_R * k * 1.12:
-		return "ult"
-	if p.distance_to(skill_centre()) < SKILL_R * k * 1.12:
-		return "skill"
-	if p.distance_to(skill2_centre()) < SKILL_R * k * 1.12:
-		return "skill2"
-	if p.distance_to(alt_centre()) < ALT_R * k * 1.12:
-		return "alt"
-	return ""
+	# the nearest button whose touch area (circle + 2 mm) holds the point
+	var best := ""
+	var bd := INF
+	for key in BTN_MM:
+		var d := p.distance_to(btn_c(key))
+		if d < btn_r(key) + SLOP_MM * _pxmm and d < bd:
+			bd = d
+			best = key
+	return best
 
 
 func _look(delta: Vector2, sens: float) -> void:
@@ -1484,10 +1524,12 @@ func _input(event: InputEvent) -> void:
 		touch_mode = true
 		_on_touch(event.index, event.position, event.pressed)
 	elif event is InputEventScreenDrag:
-		if event.index == _move_id:
+		if panel == "layout" and event.index == _lay_id:
+			_lay_move(event.position)
+		elif event.index == _move_id:
 			_move_cur = event.position
-			if (_move_cur - _move_origin).length() > STICK_R * 1.4:
-				_move_origin = _move_cur - (_move_cur - _move_origin).normalized() * STICK_R * 1.4
+			if (_move_cur - _move_origin).length() > stick_r() * 1.4:   # the stick follows a thumb that slides past it
+				_move_origin = _move_cur - (_move_cur - _move_origin).normalized() * stick_r() * 1.4
 		elif event.index == _look_id:
 			_look(event.position - _look_last, TOUCH_LOOK)
 			_look_last = event.position
@@ -1496,6 +1538,8 @@ func _input(event: InputEvent) -> void:
 			_fire_last = event.position
 	elif event is InputEventMouseMotion:
 		mouse_pos = event.position
+		if panel == "layout" and _lay_id == -2:
+			_lay_move(event.position)
 		if _in_game() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 			_look(event.relative, MOUSE_LOOK)
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
@@ -1505,6 +1549,8 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		mouse_pos = event.position
 		mouse_down = event.pressed
+		if panel == "layout" and _layout_touch(-2, event.position, event.pressed):
+			return
 		if _in_game():
 			if event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 				if pause_rect().has_point(event.position):
@@ -1543,6 +1589,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _on_touch(index: int, p: Vector2, pressed: bool) -> void:
+	if panel == "layout" and _layout_touch(index, p, pressed):
+		return
 	if not _in_game():
 		if pressed:
 			_button_touch[index] = _hit_id(p)
@@ -1570,7 +1618,7 @@ func _on_touch(index: int, p: Vector2, pressed: bool) -> void:
 				_alt_id = index
 				alt_q = true
 			_:
-				if p.x < vw * 0.45 and _move_id < 0:
+				if p.x < vw * 0.42 and _move_id < 0:
 					_move_id = index
 					_move_origin = p
 					_move_cur = p
@@ -1613,8 +1661,8 @@ func read_player() -> Dictionary:
 	if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN): mv.y -= 1.0
 	if _move_id >= 0:
 		var d := _move_cur - _move_origin
-		if d.length() > 6.0:
-			var n := d / maxf(d.length(), STICK_R)
+		if d.length() > stick_r() * 0.12:   # dead zone: 12% of the stick
+			var n := d / maxf(d.length(), stick_r())
 			mv = Vector2(n.x, -n.y)   # stick up = forward
 	if mv.length() > 1.0:
 		mv = mv.normalized()
@@ -1674,9 +1722,10 @@ func _panel_rect(w: float, h: float) -> Rect2:
 
 
 func _draw_panel() -> void:
-	draw_rect(Rect2(0, 0, vw, vh), Color(0.02, 0.03, 0.05, 0.78))
+	draw_rect(Rect2(0, 0, vw, vh), Color(0.02, 0.03, 0.05, 0.7 if panel == "layout" else 0.78))
 	hit(Rect2(0, 0, vw, vh), "panel:none")   # swallows taps outside the panel
 	match panel:
+		"layout": _draw_layout()
 		"settings": _draw_settings()
 		"feedback": _draw_feedback()
 		"story": _draw_story()
@@ -1707,6 +1756,83 @@ func _step_row(p: Rect2, y: float, label: String, value: String, id: String) -> 
 	button(Rect2(x0, y, 56, 40), "−", id + ":-", false, 20)
 	text(Rect2(x0 + 56, y, w - 112, 40), value, 16, GOLD, HORIZONTAL_ALIGNMENT_CENTER, true, true)
 	button(Rect2(x0 + w - 56, y, 56, 40), "+", id + ":+", false, 20)
+
+
+# ------------------------------------------------------------------------------ phone button layout editor
+
+var _lay_sel := "fire"   ## the button picked in the editor
+var _lay_id := -99       ## the finger dragging it (-2 = the mouse)
+var _lay_off := Vector2.ZERO
+
+
+## Shows the phone buttons over the scene: drag one to move it, tap it and use − / + to resize
+## it. The move-stick zone and the look area are shaded; buttons closer than 2 mm turn red.
+func _draw_layout() -> void:
+	var hk: String = main.chosen.key if main.chosen is Dictionary and main.chosen.has("key") else "alp"
+	draw_rect(Rect2(0, 0, vw * 0.42, vh), Color(0.3, 0.6, 1.0, 0.06))
+	text(Rect2(safe.position.x + 24, vh * 0.5 - 20, vw * 0.42 - 48, 40), Loc.t("lay_move"), 22, Color(BONE, 0.5), HORIZONTAL_ALIGNMENT_CENTER, true, true)
+	text(Rect2(vw * 0.42, vh * 0.22, vw * 0.4, 40), Loc.t("lay_look"), 22, Color(BONE, 0.5), HORIZONTAL_ALIGNMENT_CENTER, true, true)
+	draw_arc(safe.position + Vector2(1, -1) * 22.0 * _pxmm + Vector2(0, safe.size.y), stick_r(), 0, TAU, 48, Color(1, 1, 1, 0.4), 3.0)
+	var keys: Array = BTN_MM.keys()
+	for key: String in keys:
+		var c := btn_c(key)
+		var r := btn_r(key)
+		var close := false
+		for other: String in keys:
+			if other != key and c.distance_to(btn_c(other)) < r + btn_r(other) + SLOP_MM * _pxmm:
+				close = true
+		var o := Settings.button_opacity
+		draw_circle(c, r, Color(0.03, 0.04, 0.07, 0.62 * o))
+		_draw_icon(icon("any", "jump") if key == "jump" else icon(hk, key), c, r * 1.1, Color(BONE, maxf(o, 0.5)))
+		draw_arc(c, r, 0, TAU, 48, RED if close else (GOLD if key == _lay_sel else Color(BONE, 0.6)), 4.0 if key == _lay_sel else 2.0)
+	# tool bar at the top
+	var w := minf(vw - 40.0, 980.0)
+	var x := (vw - w) / 2.0
+	var y := safe.position.y + 12.0
+	draw_rect(Rect2(x, y, w, 104), Color(0.04, 0.06, 0.1, 0.92))
+	text(Rect2(x + 14, y + 6, w - 28, 22), Loc.t("lay_hint"), 13, ASH, HORIZONTAL_ALIGNMENT_CENTER)
+	var bw := (w - 28.0 - 6.0 * 8.0) / 9.0
+	var by := y + 38.0
+	var sc: float = float(_lay(_lay_sel)[2]) if _lay(_lay_sel).size() > 2 else 1.0
+	button(Rect2(x + 14, by, bw, 52), "−", "set:lsize:-", false, 22)
+	text(Rect2(x + 14 + bw + 6, by, bw * 2.0, 52), Loc.t("lay_size") + "  " + Loc.pct(roundi(sc * 100.0)), 14, GOLD, HORIZONTAL_ALIGNMENT_CENTER, true, true)
+	button(Rect2(x + 14 + (bw + 6) * 3.0, by, bw, 52), "+", "set:lsize:+", false, 22)
+	button(Rect2(x + 14 + (bw + 6) * 4.0, by, bw, 52), "◐ −", "set:bop:-", false, 16)
+	button(Rect2(x + 14 + (bw + 6) * 5.0, by, bw, 52), "◐ +", "set:bop:+", false, 16)
+	button(Rect2(x + 14 + (bw + 6) * 6.0, by, bw, 52), Loc.t("lay_big"), "set:lbig:0", false, 12, Settings.hud_scale >= 1.25)
+	button(Rect2(x + 14 + (bw + 6) * 7.0, by, bw, 52), Loc.t("lay_reset"), "set:lreset:0", false, 13)
+	button(Rect2(x + 14 + (bw + 6) * 8.0, by, bw, 52), Loc.t("lay_done"), "panel:settings", true, 15)
+
+
+## Editor: a touch (or the mouse, index -2) on a button picks it and starts dragging it.
+func _layout_touch(index: int, p: Vector2, pressed: bool) -> bool:
+	if pressed:
+		var best := ""
+		var bd := INF
+		for key: String in BTN_MM.keys():
+			var d := p.distance_to(btn_c(key))
+			if d < btn_r(key) + SLOP_MM * _pxmm and d < bd:
+				bd = d
+				best = key
+		if best == "":
+			return false
+		_lay_sel = best
+		_lay_id = index
+		_lay_off = btn_c(best) - p
+		return true
+	if index == _lay_id:
+		_lay_id = -99
+		Settings.save()
+		return true
+	return false
+
+
+func _lay_move(p: Vector2) -> void:
+	var r := btn_r(_lay_sel)
+	var c := (p + _lay_off).clamp(safe.position + Vector2(r, r), safe.end - Vector2(r, r))
+	var mm := (c - safe.end) / (_pxmm * _hs())
+	var l := _lay(_lay_sel)
+	Settings.touch_layout[_lay_sel] = [snappedf(mm.x, 0.5), snappedf(mm.y, 0.5), float(l[2]) if l.size() > 2 else 1.0]
 
 
 func lobby_ip() -> String:
@@ -2029,7 +2155,16 @@ func _draw_settings() -> void:
 			_step_row(p, y, Loc.t("set_hud"), Loc.pct(roundi(Settings.hud_scale * 100.0)), "set:hud")
 			y += step
 			if OS.has_feature("mobile") or touch_mode:
+				_step_row(p, y, Loc.t("set_bop"), Loc.pct(roundi(Settings.button_opacity * 100.0)), "set:bop")
+				y += step
+				_choice_row(p, y, Loc.t("set_gyro"), [Loc.t("off"), Loc.t("on")], ["set:gyro:0", "set:gyro:1"], 1 if Settings.gyro else 0)
+				y += step
+				if Settings.gyro:
+					_step_row(p, y, Loc.t("set_gsens"), "%.2f×" % Settings.gyro_sens, "set:gsens")
+					y += step
 				_choice_row(p, y, Loc.t("set_vib"), [Loc.t("off"), Loc.t("on")], ["set:vib:0", "set:vib:1"], 1 if Settings.vibration else 0)
+				y += step
+				button(Rect2(p.position.x + 24, y, p.size.x - 48, 40), Loc.t("lay_edit"), "panel:layout", false, 15)
 	var note := _face_msg if _face_msg != "" else (Loc.t("voice_no_mic") if main.voice.mic_failed else (Loc.t("face_note") if _set_tab == "game" else ""))
 	text(Rect2(p.position.x + 24, p.end.y - 92, p.size.x - 48, 20), note, 12, RED if note != Loc.t("face_note") else ASH)
 	button(Rect2(p.position.x + 24, p.end.y - 64, p.size.x - 48, 48), Loc.t("close"), "panel:close", true, 18)
@@ -2132,7 +2267,7 @@ func on_panel_button(id: String) -> void:
 		"panel":
 			match parts[1]:
 				"close": close_panel()
-				"settings", "feedback", "story": open_panel(parts[1])
+				"settings", "feedback", "story", "layout": open_panel(parts[1])
 		"set":
 			match parts[1]:
 				"view": Settings.third_person = parts[2] == "tps"
@@ -2171,7 +2306,19 @@ func on_panel_button(id: String) -> void:
 					Settings.resolution = list[i]
 					Settings.window_mode = 0
 				"vs": Settings.vsync = parts[2] == "1"
-				"hud": Settings.hud_scale = clampf(snappedf(Settings.hud_scale + (0.05 if parts[2] == "+" else -0.05), 0.05), 0.8, 1.2)
+				"hud": Settings.hud_scale = clampf(snappedf(Settings.hud_scale + (0.05 if parts[2] == "+" else -0.05), 0.05), 0.7, 1.4)
+				"bop": Settings.button_opacity = clampf(snappedf(Settings.button_opacity + (0.1 if parts[2] == "+" else -0.1), 0.1), 0.3, 1.0)
+				"gyro": Settings.gyro = parts[2] == "1"
+				"gsens": Settings.gyro_sens = clampf(snappedf(Settings.gyro_sens + (0.25 if parts[2] == "+" else -0.25), 0.25), 0.25, 3.0)
+				"lsize":   # the selected button in the layout editor
+					var l := btn_pos_mm(_lay_sel)
+					var sc := clampf(snappedf((float(_lay(_lay_sel)[2]) if _lay(_lay_sel).size() > 2 else 1.0) + (0.1 if parts[2] == "+" else -0.1), 0.1), 0.7, 1.6)
+					Settings.touch_layout[_lay_sel] = [l.x, l.y, sc]
+				"lbig": Settings.hud_scale = 1.0 if Settings.hud_scale >= 1.25 else 1.3
+				"lreset":
+					Settings.touch_layout = {}
+					Settings.hud_scale = 1.0
+					Settings.button_opacity = 0.8
 				"voice":
 					Settings.voice_mode = parts[2]
 					main.voice.mic_failed = false   # try the microphone again

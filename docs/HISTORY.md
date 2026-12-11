@@ -102,6 +102,29 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: new logo, phone controls rework (#24), gyro aiming
+
+![Phone HUD in mm](history/phone_hud_mm.png) ![Layout editor](history/layout_editor.png)
+
+- **Logo:** the user's wolf, crescent and star medallion. The source is in `assets/app_icon/logo_source.png`. PIL crops it to the medallion (bounding box against the background colour (20,28,37), circle mask → `logo_round.png`) and writes `icon_1024/256/192.png`, the Android adaptive `fg_432.png` (medallion at 300 px, inside the 72/108 safe zone) with `bg_432.png` (flat colour), the top-bar `logo_256.png`, and `splash.png` (`boot_splash/image`, `fullsize=false`). `config/icon` is now the PNG.
+- **Why the controls felt huge:** sizes were in viewport pixels, and the skills and ultimate sat on a wide arc around fire, with the ultimate reaching mid-screen height. The research (maister `reports/Mobile control sizing and layout editor.md`, summarised in issue #24) corrected the earlier 15-18 mm fire to 13 mm, with skills at 9 mm.
+- **Code (`screen.gd`):**
+  - `BTN_MM` holds the diameters and `BTN_POS` the default centres, in mm from the bottom-right safe corner.
+  - `_calc_pxmm()` converts mm to virtual pixels from `screen_get_dpi` and `screen_get_size` on phones; a PC with `OTUKEN_TOUCH` pretends to be a 68 mm tall phone.
+  - `btn_r`, `btn_c` and `stick_r` apply `Settings.hud_scale` and the per-button `Settings.touch_layout[key] = [x_mm, y_mm, scale]`.
+  - `_game_region` picks the nearest button within radius + 2 mm (`SLOP_MM`).
+  - The move stick is 20 mm with a 12% dead zone, in the left 42% of the screen.
+- **Touch ownership:** each finger already belonged to whatever it first touched, and fire drags to look. Kept as is.
+- **Opacity:** `Settings.button_opacity` (default 0.8) scales the backing, ring and icon alphas in `_round_button`, `_touch_ability` and `_touch_ult`.
+- **Gyro:** `project.godot` sets `input_devices/sensors/enable_gyroscope=true`.
+  - In `screen._process`, `yaw -= g.y*dt*k` and `pitch += g.x*dt*k`, with a 0.02 rad/s dead zone per axis. It assumes Godot gives screen-aligned axes in landscape.
+  - Untested on a real phone. If turning goes the wrong way, flip the signs there.
+- **Layout editor:** panel `layout` (`_draw_layout`, `_layout_touch`, `_lay_move`).
+  - Drag with a finger or the mouse (index -2), tap to select, then − / + to change size (0.7-1.6).
+  - Also: opacity, the LARGE preset (hud_scale 1.3), RESET, and DONE (back to Settings).
+  - Buttons closer than 2 mm get a red ring. Settings are saved when the finger lifts.
+- **Test:** `OTUKEN_TOUCH=1 OTUKEN_PANEL=layout` opens the editor on a PC; `OTUKEN_PANEL=settings OTUKEN_SET_TAB=controls` shows the new rows.
+
 ### 2026-12-11: Free-for-all deathmatch (#19)
 
 ![Free-for-all HUD](history/ffa_hud.png)

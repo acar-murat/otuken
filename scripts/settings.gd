@@ -33,7 +33,11 @@ static var grass := 2                ## 0 off, 1 sparse, 2 full
 static var window_mode := 0          ## PC: 0 window, 1 borderless full screen, 2 exclusive full screen
 static var resolution := ""          ## PC window size "1920x1080"; "" = as it is
 static var vsync := true             ## PC
-static var hud_scale := 1.0          ## 0.8 .. 1.2
+static var hud_scale := 1.0          ## 0.7 .. 1.4 (phones: every button; 1.3 is the "large buttons" preset)
+static var button_opacity := 0.8     ## phone buttons, 0.3 .. 1
+static var gyro := false             ## phones: turn the view by turning the phone
+static var gyro_sens := 1.0          ## 1 = the view turns as far as the phone, 0.25 .. 3
+static var touch_layout := {}        ## phone button -> [x mm, y mm from the bottom-right corner, size]; empty = default
 
 ## Grass shown, as a fraction of the tufts built: off, sparse, full.
 const GRASS := [0.0, 0.5, 1.0]
@@ -134,7 +138,11 @@ static func load_all() -> void:
 	window_mode = clampi(cfg.get_value("game", "window_mode", window_mode), 0, 2)
 	resolution = cfg.get_value("game", "resolution", resolution)
 	vsync = cfg.get_value("game", "vsync", vsync)
-	hud_scale = clampf(cfg.get_value("game", "hud_scale", hud_scale), 0.8, 1.2)
+	hud_scale = clampf(cfg.get_value("game", "hud_scale", hud_scale), 0.7, 1.4)
+	button_opacity = clampf(cfg.get_value("game", "button_opacity", button_opacity), 0.3, 1.0)
+	gyro = cfg.get_value("game", "gyro", gyro)
+	gyro_sens = clampf(cfg.get_value("game", "gyro_sens", gyro_sens), 0.25, 3.0)
+	touch_layout = cfg.get_value("game", "touch_layout", touch_layout)
 	quality = _match_preset()
 	if OS.get_environment("OTUKEN_QUALITY") != "":   # tests: 0 low, 1 medium, 2 high
 		set_preset(OS.get_environment("OTUKEN_QUALITY").to_int())
@@ -172,6 +180,10 @@ static func save() -> void:
 	cfg.set_value("game", "resolution", resolution)
 	cfg.set_value("game", "vsync", vsync)
 	cfg.set_value("game", "hud_scale", hud_scale)
+	cfg.set_value("game", "button_opacity", button_opacity)
+	cfg.set_value("game", "gyro", gyro)
+	cfg.set_value("game", "gyro_sens", gyro_sens)
+	cfg.set_value("game", "touch_layout", touch_layout)
 	cfg.set_value("game", "show_fps", show_fps)
 	cfg.set_value("game", "damage_numbers", damage_numbers)
 	cfg.set_value("game", "map", map)
