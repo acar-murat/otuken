@@ -4,6 +4,10 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 
 ## Unreleased
 
+- New logo: the wolf on a rock inside a turquoise crescent, in a gold rounded-square frame, on the app icon, the splash screen, the top bar and the wolf banners of the dais.
+- Turquoise instead of blue: your team, shields, ally names and the menus now use the logo's turquoise and dark teal.
+- Health bars sit on a dark plate again, so they read clearly over sky, snow and grass.
+
 ## 0.5.0 (2026-12-11)
 
 - iPhone builds are named by semantic version: releases as Otuken-X.Y.Z, test builds as Otuken-X.Y.Z-dev.N+commit.

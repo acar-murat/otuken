@@ -4,11 +4,11 @@ extends Control
 ## 720-high virtual canvas. Handles multi-touch (move stick, swipe-to-look, fire/jump/skill/ult
 ## buttons) and mouse/keyboard on desktop (captured mouse-look).
 
-const NIGHT := Color(0.043, 0.059, 0.102)
-const FELT := Color(0.08, 0.11, 0.17, 0.94)
-const FELT2 := Color(0.12, 0.16, 0.26, 0.96)
+const NIGHT := Color(0.043, 0.094, 0.102)
+const FELT := Color(0.080, 0.158, 0.170, 0.94)
+const FELT2 := Color(0.120, 0.241, 0.260, 0.96)
 const BONE := Color(0.94, 0.9, 0.82)
-const ASH := Color(0.56, 0.59, 0.67)
+const ASH := Color(0.55, 0.62, 0.63)
 const GOLD := Color(0.91, 0.71, 0.29)
 const INK := Color(0.1, 0.07, 0.02)
 const LINE := Color(0.94, 0.9, 0.82, 0.16)
@@ -196,7 +196,7 @@ func _draw_route_bar(r: Rect2, rt: Dictionary) -> void:
 
 
 const ARMOR_COL := Color(1.0, 0.68, 0.22)
-const SHIELD_COL := Color(0.42, 0.78, 1.0)
+const SHIELD_COL := Color(0.5, 0.93, 0.95)
 const OVER_COL := Color(0.45, 1.0, 0.72)
 
 
@@ -206,8 +206,12 @@ func health_bar(r: Rect2, u: Unit, health_col: Color, big: bool) -> void:
 	var full := u.total_max()
 	var span := full + u.over
 	var k := r.size.x / maxf(span, 1.0)
-	draw_rect(r.grow(1.0), Color(0, 0, 0, 0.6))
-	draw_rect(Rect2(r.position, Vector2(full * k, r.size.y)), Color(1, 1, 1, 0.08))
+	# a solid dark plate with a thin rim, and the empty part as a dark slot (Overwatch style), so
+	# the bar reads the same over bright sky, snow and grass
+	var pad := 2.0 if big else 1.5
+	draw_rect(r.grow(pad), Color(0.016, 0.035, 0.04, 0.88))
+	draw_rect(r.grow(pad), Color(1, 1, 1, 0.12), false, 1.0)
+	draw_rect(Rect2(r.position, Vector2(full * k, r.size.y)), Color(0.13, 0.17, 0.18, 0.95))
 	var x := r.position.x
 	# the missing part of each pool shows as a dim slot, so you see what armour or shield is gone
 	for part in [[u.hp, u.max_hp, health_col], [u.armor, u.armor_max, ARMOR_COL], [u.shield, u.shield_max, SHIELD_COL]]:
@@ -331,7 +335,7 @@ func hit(r: Rect2, id: String) -> void:
 
 
 func button(r: Rect2, label: String, id: String, primary := false, size := 20, selected := false) -> void:
-	var bg := GOLD if primary else (FELT2 if selected else Color(0.12, 0.16, 0.26, 0.85))
+	var bg := GOLD if primary else (FELT2 if selected else Color(0.120, 0.241, 0.260, 0.85))
 	if _pressed_id == id:
 		bg = bg.lightened(0.12)
 	draw_rect(r, bg)
@@ -400,7 +404,7 @@ func _draw_loading() -> void:
 	var bw := minf(520.0, vw * 0.6)
 	var r := Rect2((vw - bw) * 0.5, cy + 20, bw, 10)
 	var p := clampf(main.load_progress, 0.0, 1.0)
-	draw_rect(r, Color(0.12, 0.16, 0.24))
+	draw_rect(r, Color(0.120, 0.224, 0.240))
 	draw_rect(Rect2(r.position, Vector2(r.size.x * p, r.size.y)), GOLD)
 	frame(r, LINE, 1.0)
 	text(Rect2(r.position.x, r.end.y + 10, bw, 18), "%s  %d%%" % [Loc.t("loading"), roundi(p * 100.0)], 13, ASH, HORIZONTAL_ALIGNMENT_CENTER, true)
@@ -462,7 +466,7 @@ func _hover(r: Rect2) -> bool:
 
 ## A slanted button: gold when primary, felt otherwise; lifts a little under the mouse.
 func _sbutton(r: Rect2, label: String, id: String, primary := false, size := 16, selected := false) -> void:
-	var col := GOLD if primary else (Color(0.16, 0.2, 0.3, 0.92) if selected else Color(0.08, 0.11, 0.17, 0.82))
+	var col := GOLD if primary else (Color(0.160, 0.281, 0.300, 0.92) if selected else Color(0.080, 0.158, 0.170, 0.82))
 	if _hover(r):
 		col = col.lightened(0.1)
 	if _pressed_id == id:
@@ -522,7 +526,7 @@ func _draw_home() -> void:
 
 	# one news card under the bar
 	var nr := Rect2(L, safe.position.y + BAR_H + 14, minf(340.0, vw * 0.3), 92)
-	draw_rect(nr, Color(0.06, 0.09, 0.14, 0.78))
+	draw_rect(nr, Color(0.060, 0.129, 0.140, 0.78))
 	draw_rect(Rect2(nr.position, Vector2(4, nr.size.y)), GOLD)
 	_slant(Rect2(nr.position + Vector2(14, 12), Vector2(52, 18)), GOLD, 5.0)
 	text(Rect2(nr.position + Vector2(14, 12), Vector2(52, 18)), Loc.t("news_tag"), 11, INK, HORIZONTAL_ALIGNMENT_CENTER, true, true)
@@ -546,7 +550,7 @@ func _draw_home() -> void:
 	var ix := L
 	for slot in AbilityData.SLOTS:
 		var r := Rect2(ix, iy, 40, 40)
-		draw_rect(r, Color(0.06, 0.09, 0.14, 0.8))
+		draw_rect(r, Color(0.060, 0.129, 0.140, 0.8))
 		frame(r, Color(GOLD, 0.45))
 		_draw_icon(icon(hero.key, slot), r.get_center(), 26, Color(GOLD, 0.95))
 		ix += 46.0
@@ -612,7 +616,7 @@ func _draw_play_page() -> void:
 	for m: Dictionary in Maps.LIST:
 		var r := Rect2(lx, my, colw, rh)
 		var on: bool = main.chosen_map == m.key
-		draw_rect(r, Color(0.16, 0.2, 0.3, 0.95) if on else (Color(0.1, 0.13, 0.2, 0.9) if _hover(r) else Color(0.06, 0.09, 0.14, 0.85)))
+		draw_rect(r, Color(0.160, 0.281, 0.300, 0.95) if on else (Color(0.100, 0.187, 0.200, 0.9) if _hover(r) else Color(0.060, 0.129, 0.140, 0.85)))
 		draw_rect(Rect2(r.position, Vector2(5, r.size.y)), GOLD if on else Color(ASH, 0.4))
 		text(Rect2(r.position + Vector2(18, rh * 0.12), Vector2(colw - 28, rh * 0.42)), Loc.upper(Maps.txt(m, "mode_name")), int(17 * ts), BONE if on else ASH, HORIZONTAL_ALIGNMENT_LEFT, true)
 		text(Rect2(r.position + Vector2(18, rh * 0.56), Vector2(colw - 28, rh * 0.34)), Maps.txt(m, "name"), int(12 * ts), GOLD if on else Color(ASH, 0.8), HORIZONTAL_ALIGNMENT_LEFT, true)
@@ -655,7 +659,7 @@ func _draw_heroes_page() -> void:
 		var h: Dictionary = list[i]
 		var r := Rect2(L + (i % 2) * (cw + 10.0), y + (i / 2) * (ch + 8.0), cw, ch)
 		var sel: bool = h == main.chosen
-		draw_rect(r, FELT2 if sel else (Color(0.1, 0.14, 0.22, 0.94) if _hover(r) else FELT))
+		draw_rect(r, FELT2 if sel else (Color(0.100, 0.204, 0.220, 0.94) if _hover(r) else FELT))
 		frame(r, GOLD if sel else LINE, 2.0 if sel else 1.0)
 		token(h.key, r.position + Vector2(28, ch / 2.0), 21, h.color if sel else GameData.TEAM_COLOR[h.side])
 		text(Rect2(r.position + Vector2(56, 7), Vector2(cw - 62, 24)), Loc.upper(String(h.name)), 18, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
@@ -832,7 +836,7 @@ func _draw_hud() -> void:
 		if seen_through:
 			var dg := g + Vector2(0, -14)
 			draw_colored_polygon(PackedVector2Array([dg + Vector2(0, -7), dg + Vector2(6, 0), dg + Vector2(0, 7), dg + Vector2(-6, 0)]),
-				Color(0.6, 1.0, 0.45) if v.status("mark") else Color(0.75, 0.88, 1.0))
+				Color(0.6, 1.0, 0.45) if v.status("mark") else Color(0.7, 0.98, 0.95))
 	for t in m.fx.texts:
 		if cam.is_position_behind(t.pos):
 			continue
@@ -965,7 +969,7 @@ func _draw_hud() -> void:
 	var fy := safe.position.y + 112.0
 	for f in main.feed_items:
 		var r := Rect2(safe.end.x - 12.0 - 330.0, fy, 330, 24)
-		draw_rect(r, Color(0.04, 0.06, 0.1, 0.75))
+		draw_rect(r, Color(0.040, 0.092, 0.100, 0.75))
 		draw_rect(Rect2(r.end.x - 3, r.position.y, 3, r.size.y), GameData.TEAM_COLOR[f.team])
 		if f.has("a"):
 			if f.mine:
@@ -1016,7 +1020,7 @@ func _draw_hud() -> void:
 	if age < 2.8 and main.banner_title != "":
 		var a := clampf((2.8 - age) / 0.6, 0, 1)
 		var br := Rect2((vw - 440.0) / 2.0, vh * 0.2, 440, 72)
-		draw_rect(br, Color(0.04, 0.06, 0.1, 0.8 * a))
+		draw_rect(br, Color(0.040, 0.092, 0.100, 0.8 * a))
 		text(Rect2(br.position + Vector2(0, 8), Vector2(br.size.x, 36)), Loc.upper(main.banner_title), 30, Color(BONE, a), HORIZONTAL_ALIGNMENT_CENTER, true)
 		text(Rect2(br.position + Vector2(0, 46), Vector2(br.size.x, 20)), main.banner_sub, 13, Color(ASH, a), HORIZONTAL_ALIGNMENT_CENTER)
 
@@ -1024,7 +1028,7 @@ func _draw_hud() -> void:
 	# Death notice
 	if not u.alive:
 		var dr := Rect2((vw - 320.0) / 2.0, vh * 0.4, 320, 76)
-		draw_rect(dr, Color(0.04, 0.06, 0.1, 0.85))
+		draw_rect(dr, Color(0.040, 0.092, 0.100, 0.85))
 		text(Rect2(dr.position + Vector2(0, 8), Vector2(dr.size.x, 36)), Loc.t("fallen"), 32, BONE, HORIZONTAL_ALIGNMENT_CENTER, true)
 		text(Rect2(dr.position + Vector2(0, 46), Vector2(dr.size.x, 20)), Loc.t("respawn") % ceili(u.respawn), 14, ASH, HORIZONTAL_ALIGNMENT_CENTER)
 		if not main.net.active() and not main.match_node.demo:
@@ -1040,7 +1044,7 @@ func _draw_hud() -> void:
 				var h: Dictionary = heroes[i]
 				var r := Rect2((vw - rw) * 0.5 + i * (tw + gap), ty, tw, tw)
 				var sel: bool = h.key == nxt.key
-				draw_rect(r, FELT2 if sel else (Color(0.1, 0.14, 0.22, 0.94) if _hover(r) else FELT))
+				draw_rect(r, FELT2 if sel else (Color(0.100, 0.204, 0.220, 0.94) if _hover(r) else FELT))
 				frame(r, GOLD if sel else LINE, 2.0 if sel else 1.0)
 				token(h.key, r.get_center() + Vector2(0, -6), tw * 0.32, h.color)
 				text(Rect2(r.position + Vector2(0, tw - 18), Vector2(tw, 14)), String(h.name).get_slice(" ", 0), 10, BONE, HORIZONTAL_ALIGNMENT_CENTER)
@@ -1140,7 +1144,7 @@ func _draw_status(u: Unit) -> void:
 	var y := safe.position.y + 140.0
 	for ch in chips:
 		var w := font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 16.0
-		draw_rect(Rect2(x, y, w, 20), Color(0.04, 0.06, 0.1, 0.8))
+		draw_rect(Rect2(x, y, w, 20), Color(0.040, 0.092, 0.100, 0.8))
 		text(Rect2(x, y, w, 20), ch, 11, GOLD, HORIZONTAL_ALIGNMENT_CENTER, true, true)
 		x += w + 6.0
 
@@ -1154,7 +1158,7 @@ func _knob(origin: Vector2, cur: Vector2) -> Vector2:
 
 func _round_button(c: Vector2, r: float, tex: Texture2D, held: bool, col: Color) -> void:
 	var o := Settings.button_opacity
-	draw_circle(c, r, Color(0.03, 0.04, 0.07, 0.5 * o))   # dark backing so the icon reads over bright grass
+	draw_circle(c, r, Color(0.030, 0.065, 0.070, 0.5 * o))   # dark backing so the icon reads over bright grass
 	draw_circle(c, r, Color(col, (0.45 if held else 0.2) * o))
 	draw_arc(c, r, 0, TAU, 40, Color(col, 0.85 * o), 3.0)
 	_draw_icon(tex, c, r * 1.05, Color(BONE, (0.95 if held else 0.8) * maxf(o, 0.5)))
@@ -1180,7 +1184,7 @@ func token(hero_key: String, c: Vector2, r: float, ring: Color, ring_w := 2.0, m
 	if me and Settings.face() != null:
 		tex = Settings.face()
 	draw_circle(c, r + ring_w, ring)
-	draw_circle(c, r, Color(0.1, 0.11, 0.15))
+	draw_circle(c, r, Color(0.100, 0.143, 0.150))
 	if tex == null:
 		return
 	var pts := PackedVector2Array()
@@ -1271,7 +1275,7 @@ func _digits(r: Rect2, s: String, size: int, col: Color) -> void:
 func _touch_ability(c: Vector2, r: float, wait: float, cd: float, tex: Texture2D, blocked: bool, held: bool, since_pop: float) -> void:
 	var ready := wait <= 0.0 and not blocked
 	var o := Settings.button_opacity
-	draw_circle(c, r, Color(0.03, 0.04, 0.07, 0.62 * o))
+	draw_circle(c, r, Color(0.030, 0.065, 0.070, 0.62 * o))
 	_draw_icon(tex, c, r * 1.12, Color(BONE, (1.0 if ready else 0.38) * maxf(o, 0.5)))
 	if wait > 0.0:
 		_sweep(c, r - 2.0, wait / maxf(cd, 0.01))
@@ -1291,7 +1295,7 @@ func _touch_ability(c: Vector2, r: float, wait: float, cd: float, tex: Texture2D
 ## breathes slowly (a gentle pulse, so it does not pull the eye off the fight).
 func _touch_ult(c: Vector2, r: float, ult: float, tex: Texture2D, blocked: bool, now: float) -> void:
 	var full := ult >= 100.0
-	draw_circle(c, r, Color(0.03, 0.04, 0.07, 0.62 * Settings.button_opacity))
+	draw_circle(c, r, Color(0.030, 0.065, 0.070, 0.62 * Settings.button_opacity))
 	if full and not blocked:
 		var pulse := 0.5 + 0.5 * sin(now * 3.0)
 		draw_circle(c, r + 6.0 + 3.0 * pulse, Color(GOLD, 0.16 + 0.14 * pulse))
@@ -1324,7 +1328,7 @@ func _pc_tile(idx: int, wait: float, cd: float, tex: Texture2D, key: String, blo
 	var cut := 9.0 * k
 	var pts := PackedVector2Array([r.position + Vector2(cut, 0), Vector2(r.end.x, r.position.y), Vector2(r.end.x, r.end.y - cut),
 		r.end - Vector2(cut, 0), Vector2(r.position.x, r.end.y), r.position + Vector2(0, cut)])
-	draw_colored_polygon(pts, Color(0.05, 0.07, 0.11, 0.78))
+	draw_colored_polygon(pts, Color(0.050, 0.102, 0.110, 0.78))
 	if ready:
 		draw_colored_polygon(pts, Color(GOLD, 0.16 if not held else 0.4))
 	_draw_icon(tex, r.get_center(), sz * 0.78, Color(BONE, 1.0 if ready else 0.35))
@@ -1347,7 +1351,7 @@ func _keycap(c: Vector2, key: String, lit: bool) -> void:
 	var size := int(12 * k)
 	var w := maxf(22.0 * k, bold.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 12.0 * k)
 	var r := Rect2(c.x - w / 2.0, c.y - 10.0 * k, w, 20.0 * k)
-	draw_rect(r, Color(BONE, 0.92) if lit else Color(0.05, 0.07, 0.11, 0.8))
+	draw_rect(r, Color(BONE, 0.92) if lit else Color(0.050, 0.102, 0.110, 0.8))
 	draw_rect(r, Color(BONE, 0.5), false, 1.0)
 	text(r, key, size, INK if lit else BONE, HORIZONTAL_ALIGNMENT_CENTER, true, true)
 
@@ -1359,7 +1363,7 @@ func _pc_ult(ult: float, tex: Texture2D, blocked: bool, now: float) -> void:
 	var r := 44.0 * k
 	var c := Vector2(safe.get_center().x, safe.end.y - 26.0 * k - r)
 	var full := ult >= 100.0 and not blocked
-	draw_circle(c, r, Color(0.05, 0.07, 0.11, 0.8))
+	draw_circle(c, r, Color(0.050, 0.102, 0.110, 0.8))
 	if full:
 		var pulse := 0.5 + 0.5 * sin(now * 3.0)
 		draw_circle(c, r + 7.0 + 3.0 * pulse, Color(GOLD, 0.14 + 0.12 * pulse))
@@ -1397,7 +1401,7 @@ func _pc_health(u: Unit, now: float) -> void:
 	# a soft dark backing, so the numbers read over bright grass and sky
 	var back := Rect2(base.x - 12.0 * k, base.y - 100.0 * k, 360.0 * k, 112.0 * k)
 	for i in 4:
-		draw_rect(back.grow(-i * 5.0), Color(0.02, 0.03, 0.06, 0.1 + i * 0.05))
+		draw_rect(back.grow(-i * 5.0), Color(0.020, 0.055, 0.060, 0.18 + i * 0.1))
 	token(u.hero.key, base + Vector2(28, -44) * k, 28.0 * k, u.hero.color, 2.5, true)
 	var x := base.x + 66.0 * k
 	text(Rect2(x, base.y - 92.0 * k, 260 * k, 20 * k), Loc.upper(String(u.hero.name)), int(14 * k), BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
@@ -1436,7 +1440,7 @@ func _alive_counter(m: Match, u: Unit, top_right: Vector2) -> void:
 
 
 func _draw_pause() -> void:
-	draw_rect(Rect2(0, 0, vw, vh), Color(0.03, 0.04, 0.07, 0.8))
+	draw_rect(Rect2(0, 0, vw, vh), Color(0.030, 0.065, 0.070, 0.8))
 	var p := Rect2((vw - 420.0) / 2.0, (vh - 362.0) / 2.0, 420, 362)
 	draw_rect(p, FELT)
 	frame(p, LINE)
@@ -1452,7 +1456,7 @@ func _draw_pause() -> void:
 
 
 func _draw_end() -> void:
-	draw_rect(Rect2(0, 0, vw, vh), Color(0.03, 0.04, 0.07, 0.82))
+	draw_rect(Rect2(0, 0, vw, vh), Color(0.030, 0.065, 0.070, 0.82))
 	var m: Match = main.match_node
 	var u := m.player
 	var draw_game := m.winner < 0
@@ -1807,7 +1811,7 @@ var _lay_off := Vector2.ZERO
 ## it. The move-stick zone and the look area are shaded; buttons closer than 2 mm turn red.
 func _draw_layout() -> void:
 	var hk: String = main.chosen.key if main.chosen is Dictionary and main.chosen.has("key") else "alp"
-	draw_rect(Rect2(0, 0, vw * 0.42, vh), Color(0.3, 0.6, 1.0, 0.06))
+	draw_rect(Rect2(0, 0, vw * 0.42, vh), Color(0.25, 0.85, 0.8, 0.06))
 	text(Rect2(safe.position.x + 24, vh * 0.5 - 20, vw * 0.42 - 48, 40), Loc.t("lay_move"), 22, Color(BONE, 0.5), HORIZONTAL_ALIGNMENT_CENTER, true, true)
 	text(Rect2(vw * 0.42, vh * 0.22, vw * 0.4, 40), Loc.t("lay_look"), 22, Color(BONE, 0.5), HORIZONTAL_ALIGNMENT_CENTER, true, true)
 	draw_arc(safe.position + Vector2(1, -1) * 22.0 * _pxmm + Vector2(0, safe.size.y), stick_r(), 0, TAU, 48, Color(1, 1, 1, 0.4), 3.0)
@@ -1820,14 +1824,14 @@ func _draw_layout() -> void:
 			if other != key and c.distance_to(btn_c(other)) < r + btn_r(other) + SLOP_MM * _pxmm:
 				close = true
 		var o := Settings.button_opacity
-		draw_circle(c, r, Color(0.03, 0.04, 0.07, 0.62 * o))
+		draw_circle(c, r, Color(0.030, 0.065, 0.070, 0.62 * o))
 		_draw_icon(icon("any", "jump") if key == "jump" else icon(hk, key), c, r * 1.1, Color(BONE, maxf(o, 0.5)))
 		draw_arc(c, r, 0, TAU, 48, RED if close else (GOLD if key == _lay_sel else Color(BONE, 0.6)), 4.0 if key == _lay_sel else 2.0)
 	# tool bar at the top
 	var w := minf(vw - 40.0, 980.0)
 	var x := (vw - w) / 2.0
 	var y := safe.position.y + 12.0
-	draw_rect(Rect2(x, y, w, 104), Color(0.04, 0.06, 0.1, 0.92))
+	draw_rect(Rect2(x, y, w, 104), Color(0.040, 0.092, 0.100, 0.92))
 	text(Rect2(x + 14, y + 6, w - 28, 22), Loc.t("lay_hint"), 13, ASH, HORIZONTAL_ALIGNMENT_CENTER)
 	var bw := (w - 28.0 - 6.0 * 8.0) / 9.0
 	var by := y + 38.0
@@ -2000,7 +2004,7 @@ func _draw_lobby() -> void:
 		if net.is_host():
 			button(r, "", "lob:map:" + mp.key, false, 14, net.map_key == mp.key)
 		else:
-			draw_rect(r, FELT2 if net.map_key == mp.key else Color(0.12, 0.16, 0.26, 0.5))
+			draw_rect(r, FELT2 if net.map_key == mp.key else Color(0.120, 0.241, 0.260, 0.5))
 			if net.map_key == mp.key:
 				frame(r, GOLD, 2.0)
 		text(Rect2(r.position + Vector2(0, 3), Vector2(mw, 20)), Maps.txt(mp, "mode_name"), 14, BONE, HORIZONTAL_ALIGNMENT_CENTER, true)
@@ -2020,7 +2024,7 @@ func _draw_lobby() -> void:
 				continue
 			var r := Rect2(cx, ry, cw, 38)
 			var mine := int(id) == net.my_id()
-			draw_rect(r, FELT2 if mine else Color(0.12, 0.16, 0.26, 0.6))
+			draw_rect(r, FELT2 if mine else Color(0.120, 0.241, 0.260, 0.6))
 			if int(id) in mates:   # your group: a gold edge
 				draw_rect(Rect2(cx, ry, 4, 38), GOLD)
 			if main.voice.is_speaking(int(id)):

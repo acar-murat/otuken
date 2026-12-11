@@ -7,7 +7,7 @@ render_mode diffuse_burley;
 
 uniform vec3 felt : source_color = vec3(0.86, 0.82, 0.72);
 uniform vec3 rope : source_color = vec3(0.16, 0.12, 0.09);
-uniform vec3 band : source_color = vec3(0.37, 0.69, 1.0);
+uniform vec3 band : source_color = vec3(0.25, 0.85, 0.8);
 uniform float wall_top = 0.42;
 uniform float repeats = 22.0;
 

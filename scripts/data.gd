@@ -7,7 +7,7 @@ const M := 1.85 ## world scale relative to the first prototype's numbers
 enum Kit { TANK, WOLF, ARCHER, HEALER }
 
 ## Two sides; in Free-for-all every hero is its own side (0 = the player, blue; everyone else red).
-const TEAM_COLOR: Array[Color] = [Color(0.37, 0.69, 1.0), Color(1.0, 0.36, 0.28), Color(1.0, 0.36, 0.28), Color(1.0, 0.36, 0.28), Color(1.0, 0.36, 0.28), Color(1.0, 0.36, 0.28), Color(1.0, 0.36, 0.28), Color(1.0, 0.36, 0.28)]
+const TEAM_COLOR: Array[Color] = [Color(0.25, 0.85, 0.8), Color(1.0, 0.36, 0.28), Color(1.0, 0.36, 0.28), Color(1.0, 0.36, 0.28), Color(1.0, 0.36, 0.28), Color(1.0, 0.36, 0.28), Color(1.0, 0.36, 0.28), Color(1.0, 0.36, 0.28)]
 const TEAM_NAME: Array[String] = ["Tengri's Host", "Erlik's Horde"]
 const TEAM_TAGLINE: Array[String] = ["Heroes of the Blue Sky", "Spirits of the underworld"]
 

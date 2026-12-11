@@ -102,6 +102,26 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: turquoise instead of blue, dark health-bar plates, the new logo (#32, #33, #36)
+
+![PC HUD](history/turquoise_hud_pc.png) ![Phone HUD](history/turquoise_hud_phone.png) ![Logo](history/logo_v2.png)
+
+- **#36 logo:** the owner's rounded-square medallion (`assets/app_icon/logo_source_v2.png`).
+  `tools/make_logo.py` crops the gold frame (box 84,80–938,942) and writes `logo_256/512` (transparent
+  outside the rounded frame: top bar, the dais's wolf banner), `icon_1024/256/192` (frame on the
+  source's own dark ground, 14,25,30), the Android adaptive `fg_432` (medallion 280 px in the safe
+  zone) and `bg_432`, and `splash.png`. The boot splash colour now matches that ground.
+- **#33 turquoise:** `GameData.TEAM_COLOR[0]` is `Color(0.25, 0.85, 0.8)` (was sky blue 0.37, 0.69, 1.0);
+  shader defaults in `felt.gdshader` and `ground.gdshader` follow. Shields are pale turquoise, ally
+  names and the move-zone tint too. The menus' navy panels and buttons (32 colours in `screen.gd`
+  with max channel ≤ 0.36 and blue on top) were turned to hue 188°, the dark teal of the logo,
+  keeping their saturation and brightness; ASH lost its blue tint. The sky, Umay's star light and
+  the purple curse stayed.
+- **#32 health bars:** `health_bar()` now sits on a solid dark plate (88%) with a thin light rim,
+  and the missing part is a dark slot instead of 8% white. Over heads it read as "no background" on
+  grass and sky. The PC panel's dark backing is stronger.
+- **Release:** these came after v0.5.0, so they go in the next version.
+
 ### 2026-12-11: version 0.5.0, semantic version names for iPhone builds
 
 - **Why:** the owner asked for semantic versioning in the iOS packages too. Every iPhone build since

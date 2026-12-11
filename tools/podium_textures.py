@@ -175,9 +175,9 @@ def banner(name, emblem, w=256, h=640):
             d.polygon(pts, outline=GOLD, width=7)
         d.ellipse([ex - er * 0.35, ey - er * 0.35, ex + er * 0.35, ey + er * 0.35], fill=GOLD)
         d.ellipse([ex - er * 0.18, ey - er * 0.18, ex + er * 0.18, ey + er * 0.18], fill=TURQ_D)
-    else:                  # the wolf medallion of the game's logo inside a gold ring
-        logo = Image.open("assets/app_icon/logo_round.png").convert("RGBA").resize((int(er * 2), int(er * 2)), Image.LANCZOS)
-        d.ellipse([ex - er - 8, ey - er - 8, ex + er + 8, ey + er + 8], fill=GOLD)
+    else:                  # the game's logo (rounded square) on a gold plate
+        logo = Image.open("assets/app_icon/logo_512.png").convert("RGBA").resize((int(er * 2), int(er * 2)), Image.LANCZOS)
+        d.rounded_rectangle([ex - er - 7, ey - er - 7, ex + er + 7, ey + er + 7], radius=int(er * 0.2), fill=GOLD)
         im.alpha_composite(logo, (int(ex - er), int(ey - er)))
     im.save(f"{OUT}/banner_{name}.png")
 
