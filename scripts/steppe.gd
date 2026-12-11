@@ -47,7 +47,7 @@ static func init() -> void:
 		_noise.fractal_octaves = 3
 	var m := Maps.get_map()
 	map_key = m.key
-	_noise.seed = 7 + (0 if m.key == "olum" else Maps.LIST.find(m)) * 31   # Ölüm Maçı shares Ötüken's ground
+	_noise.seed = 7 + (0 if m.key in ["olum", "herkes"] else Maps.LIST.find(m)) * 31   # Ölüm Maçı shares Ötüken's ground
 	kurgans = Maps.kurgans(m)
 	obstacles = Maps.obstacles(m)
 	walls = Maps.walls(m)

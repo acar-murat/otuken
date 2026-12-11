@@ -104,7 +104,13 @@ func setup(w: World, effects: Fx, is_demo: bool, player_hero: Dictionary, diffic
 	add_child(vfx)
 	demo = is_demo
 	# 5v5. Any hero may fight on either team; within a team every hero is different.
-	if not demo:
+	mode = Maps.mode()
+	if not demo and mode == "ffa":   # everyone for themselves: side = index, 0 is the player
+		player = _spawn(player_hero, 0, true, 0, Vector3.ZERO)
+		var rivals := _pick_heroes(ModeFfa.SIZE - 1, [player_hero])
+		for i in rivals.size():
+			_spawn(rivals[i], i + 1, false, 0, GameData.DIFFICULTY[difficulty])
+	elif not demo:
 		player = _spawn(player_hero, 0, true, 0, Vector3.ZERO)
 		var allies := _pick_heroes(TEAM_SIZE - 1, [player_hero])
 		for i in allies.size():
@@ -118,11 +124,11 @@ func setup(w: World, effects: Fx, is_demo: bool, player_hero: Dictionary, diffic
 			for i in team.size():
 				_spawn(team[i], t, false, i, GameData.DIFFICULTY[1])
 	world.set_point_owner(-1)
-	mode = Maps.mode()
 	match mode:
 		"ctf": rules = ModeCtf.new()
 		"escort": rules = ModeEscort.new()
 		"deathmatch": rules = ModeDeathmatch.new()
+		"ffa": rules = ModeFfa.new()
 	if rules != null:
 		rules.setup(self)
 	_add_kits()
@@ -154,16 +160,54 @@ func _spawn(h: Dictionary, team: int, is_player: bool, slot: int, skill: Vector3
 
 
 func _place_at_spawn(u: Unit, slot: int) -> void:
+	if mode == "ffa":
+		var p := _ffa_spot(u)
+		u.place(p)
+		u.home = p
+		u.ang = (-p).angle()   # face the middle
+		u.pitch = 0.0
+		return
 	var s: Vector2 = Steppe.SPAWN[u.team]
+	u.home = s
 	var a := (randf() * TEAM_SIZE if slot < 0 else float(slot)) / TEAM_SIZE * PI - PI / 2.0 + PI / (2.0 * TEAM_SIZE)
 	u.place(s + Vector2(cos(a) * 0.8 * M * (1.0 if u.team == 0 else -1.0), sin(a) * 0.8 * M))
 	u.ang = 0.0 if u.team == 0 else PI   # face the field
 	u.pitch = 0.0
 
 
+var _ffa_spots: Array[Vector2] = []
+
+
+## Free-for-all: of a ring of spots spread over the field (snapped onto the navigation mesh),
+## the one furthest from every hero still standing, with a little chance so it is not predictable.
+func _ffa_spot(u: Unit) -> Vector2:
+	if _ffa_spots.is_empty():
+		var nav := get_world_3d().navigation_map
+		for i in 16:
+			var inner := i >= 12
+			var a: float = TAU * ((i - 12) + 0.5 if inner else float(i)) / (4.0 if inner else 12.0)
+			var p := Vector2(cos(a) * Steppe.HX * (0.3 if inner else 0.7), sin(a) * Steppe.HZ * (0.35 if inner else 0.68))
+			var q := NavigationServer3D.map_get_closest_point(nav, Vector3(p.x, Steppe.height(p.x, p.y), p.y))
+			if q != Vector3.ZERO and Vector2(q.x, q.z).distance_to(p) < 8.0:
+				p = Vector2(q.x, q.z)
+			_ffa_spots.append(p)
+	var best := _ffa_spots[0]
+	var bs := -INF
+	for p in _ffa_spots:
+		var near := INF
+		for e in units:
+			if e != u and e.alive:
+				near = minf(near, e.pos2().distance_to(p))
+		var s := near + randf() * 6.0
+		if s > bs:
+			bs = s
+			best = p
+	return best
+
+
 # ------------------------------------------------------------------------------ tick
 
-var _team_rids: Array = [[], []]   ## per team: body RIDs, so shots pass through allies
+var _team_rids: Array = [[], [], [], [], [], [], [], []]   ## per team: body RIDs, so shots pass through allies
 
 
 var prof := {}   ## OTUKEN_PERF: worst microseconds per step section
@@ -264,7 +308,7 @@ func _update_unit(u: Unit, dt: float, pc: Dictionary) -> void:
 		return
 	u.ult = minf(100.0, u.ult + dt * 0.9)
 	u.tick_pools(dt)
-	if u.pos2().distance_to(Steppe.SPAWN[u.team]) < Steppe.SPAWN_R:
+	if mode != "ffa" and u.pos2().distance_to(Steppe.SPAWN[u.team]) < Steppe.SPAWN_R:
 		heal(null, u, 70.0 * dt)
 	if u.kit.aura > 0.0:   # Umay: She Is Near
 		for a in units:
@@ -1061,7 +1105,7 @@ func _respawn(u: Unit, slot: int) -> void:
 
 ## A new round: everyone back to their camp at full health.
 func respawn_all() -> void:
-	var slot := [0, 0]
+	var slot := [0, 0, 0, 0, 0, 0, 0, 0]
 	for u in units:
 		_respawn(u, slot[u.team])
 		slot[u.team] += 1

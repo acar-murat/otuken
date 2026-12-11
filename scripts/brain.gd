@@ -34,7 +34,7 @@ static func think(m: Match, u: Unit, dt: float) -> Dictionary:
 				continue
 			if e.untouchable() or e.status("disguise"):
 				continue  # hidden, swallowed, or wearing a friendly face
-			if e.pos2().distance_squared_to(Steppe.SPAWN[e.team]) < (2.0 * M) * (2.0 * M):
+			if e.pos2().distance_squared_to(e.home) < (0.0 if m.mode == "ffa" else 1.0) * (2.0 * M) * (2.0 * M):
 				continue  # do not dive into enemy camps
 			var d := u.pos2().distance_to(e.pos2())
 			if d > sight:
@@ -72,10 +72,10 @@ static func think(m: Match, u: Unit, dt: float) -> Dictionary:
 
 	# Hurt: a healing kit if one is near (or badly hurt and nothing better), else back to camp.
 	var kit := m.kits.nearest(u.pos2()) if m.kits != null and hp_r < 0.5 else Vector2(INF, INF)
-	if kit.x != INF and (u.pos2().distance_to(kit) < 9.0 or (hp_r < 0.28 and u.pos2().distance_to(kit) < u.pos2().distance_to(Steppe.SPAWN[u.team]))):
+	if kit.x != INF and (u.pos2().distance_to(kit) < 9.0 or (hp_r < 0.28 and u.pos2().distance_to(kit) < u.pos2().distance_to(u.home))):
 		goal = kit
-	elif hp_r < 0.28 and k != GameData.Kit.TANK and u.pos2().distance_to(Steppe.SPAWN[u.team]) > 2.0 * M:
-		goal = Steppe.SPAWN[u.team]
+	elif hp_r < 0.28 and k != GameData.Kit.TANK and m.mode != "ffa" and u.pos2().distance_to(u.home) > 2.0 * M:
+		goal = u.home
 	elif t != null:
 		var dir := (t.pos2() - u.pos2()) / maxf(dist, 0.001)
 		if dist > pref + 0.5 * M:

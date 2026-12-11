@@ -6,7 +6,8 @@ const M := 1.85 ## world scale relative to the first prototype's numbers
 
 enum Kit { TANK, WOLF, ARCHER, HEALER }
 
-const TEAM_COLOR: Array[Color] = [Color(0.37, 0.69, 1.0), Color(1.0, 0.36, 0.28)]
+## Two sides; in Free-for-all every hero is its own side (0 = the player, blue; everyone else red).
+const TEAM_COLOR: Array[Color] = [Color(0.37, 0.69, 1.0), Color(1.0, 0.36, 0.28), Color(1.0, 0.36, 0.28), Color(1.0, 0.36, 0.28), Color(1.0, 0.36, 0.28), Color(1.0, 0.36, 0.28), Color(1.0, 0.36, 0.28), Color(1.0, 0.36, 0.28)]
 const TEAM_NAME: Array[String] = ["Tengri's Host", "Erlik's Horde"]
 const TEAM_TAGLINE: Array[String] = ["Heroes of the Blue Sky", "Spirits of the underworld"]
 
@@ -134,6 +135,7 @@ static func txt(d: Dictionary, field: String) -> String:
 
 
 static func team_name(t: int) -> String:
+	t = clampi(t, 0, 1)   # Free-for-all sides 2..7 are foes too
 	return TEAM_NAME_TR[t] if Loc.lang == "tr" else TEAM_NAME[t]
 
 

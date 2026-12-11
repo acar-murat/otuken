@@ -236,6 +236,8 @@ func _start_pending() -> void:
 		var p := match_node.player
 		for t in 2:
 			team_label[t] = Loc.upper(GameData.team_name(t)) + (Loc.t("you") if t == p.team else "")
+		if Maps.mode() == "ffa":
+			team_label = [Loc.t("ffa_you"), Loc.t("ffa_leader")]
 		feed_items.clear()
 		screen.reset_input()
 		_end_delay = -1.0
@@ -243,6 +245,7 @@ func _start_pending() -> void:
 		match Maps.mode():
 			"ctf": _on_banner(Loc.t("start_ctf"), Maps.txt(Maps.get_map(), "desc"))
 			"deathmatch": _on_banner(Loc.t("start_dm"), Maps.txt(Maps.get_map(), "desc"))
+			"ffa": _on_banner(Loc.t("start_ffa"), Maps.txt(Maps.get_map(), "desc"))
 			"escort": _on_banner(Loc.t("start_escort_a") if p.team == ModeEscort.ATTACK else Loc.t("start_escort_d"), Loc.t("start_escort_sub"))
 			_: _on_banner(Loc.t("start_title"), Loc.t("start_sub"))
 		_showcase.visible = false
@@ -1030,7 +1033,7 @@ func _auto_tick(dt: float) -> void:
 		_stuck_last = int(match_node.time)   # tests: bots that have not left their camp
 		var near := []
 		for u in match_node.units:
-			if u.alive and u.ai != null and u.pos2().distance_to(Steppe.SPAWN[u.team]) < Steppe.SPAWN_R + 4.0:
+			if u.alive and u.ai != null and u.pos2().distance_to(u.home) < Steppe.SPAWN_R + 4.0:
 				near.append("%s(t%d)@%s" % [u.hero.key, u.team, u.pos2().snapped(Vector2(0.1, 0.1))])
 		Log.i("stuck", "t=%ds near spawn: %s" % [_stuck_last, " ".join(near)])
 	if state == State.PLAYING and not match_node.player.alive and match_node.next_hero.is_empty() and OS.get_environment("OTUKEN_DEAD_HERO") != "":

@@ -67,7 +67,7 @@ var ult := 0.0
 var st := {}
 var stv := {}
 var dot_t := 0.0
-var guilty: Array[float] = [0.0, 0.0]   ## match time until which this unit "recently killed" a member of team i
+var guilty: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]   ## match time until which this unit "recently killed" a member of team i
 var saved_used := false       ## Asena's Sole Survivor, once per life
 var death_pos := Vector3.ZERO
 var dash_kind := ""
@@ -83,6 +83,7 @@ var dash_vel := Vector2.ZERO
 var dash_t := 0.0
 var dash_hit := {}
 var kills := 0
+var home := Vector2.ZERO      ## where this unit last spawned (its camp, or a Free-for-all spot)
 var deaths := 0
 var dealt := 0.0
 var healed := 0.0
@@ -273,7 +274,7 @@ func set_disguise(h: Dictionary) -> void:
 	_true_holder = _holder
 	_true_anim = _anim
 	_true_holder.visible = false
-	_holder = build_model(h, 1 - team, r / GameData.M, self)
+	_holder = build_model(h, int(team == 0), r / GameData.M, self)
 	_flash_meshes.clear()
 	_holder.visible = not _fp
 	_anim = _holder.get_meta("anim") if _holder.has_meta("anim") else null

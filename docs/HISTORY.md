@@ -102,6 +102,18 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: Free-for-all deathmatch (#19)
+
+![Free-for-all HUD](history/ffa_hud.png)
+
+- **Mode:** map key `herkes`, mode `ffa`, added in `Maps._static_init` as a copy of Ötüken (the Steppe noise seed treats `olum` and `herkes` as Ötüken's ground). Rules are in `scripts/mode_ffa.gd`: `SIZE=8`, `KILLS_TO_WIN=20`, `MATCH_TIME=420`. The leader wins at 20, or whoever is ahead at time out; a tie is a draw.
+- **The trick:** each unit's `team` is its own index (0 = the player, 1..7 = bots). Every `a.team == b.team` check in the game (targeting, healing allies, shots passing through allies, kill credit) then means "same hero" with no other changes. Arrays indexed by team were grown to 8: `GameData.TEAM_COLOR` (0 blue, the rest red), `Unit.guilty`, `Match._team_rids`, the `respawn_all` slots. `GameData.team_name` clamps to 0..1. `1 - team` (Albastı's disguise colour) became `int(team == 0)`.
+- **Spawns:** `Unit.home` replaces `Steppe.SPAWN[u.team]` everywhere (brain, main's stuck check). In FFA, `Match._ffa_spot` builds 16 spots (12 on an outer ellipse, 4 inner) snapped to the nav mesh, and picks the one furthest from living heroes plus a little randomness. There is no healing zone at the spawn in FFA, and bots don't retreat "home".
+- **HUD:** `hud()` returns [your takedowns, the best of the others] and the status "To 20 · you are #3 of 8". `main.team_label` becomes YOU / LEADER. The alive counter is now "your side v the rest", which works for both kinds of mode.
+- **Online:** the PLAYER MATCH button is hidden for FFA (`net.gd` still assumes two teams of 5).
+- **Tested:** autotest `OTUKEN_MAP=herkes OTUKEN_HERO=<key>` with all 8 heroes, 100 s each: no script errors, the player got 2-4 takedowns each time, 16-20 takedowns in total per run. Parallel runs print a WASAPI audio error, which comes from three games sharing the sound device and can be ignored.
+- **Problem:** GDScript couldn't infer the type of `var a := TAU * (i if c else x + 0.5) / ...` (an int/float mix in a ternary). Fixed by typing it explicitly: `var a: float = ...` with both branches float.
+
 ### 2026-12-11: sounds and home music (#6, #9)
 
 - **What:** 13 CC0 clips from Freesound in `assets/sounds/` (menu_music, wind, ui_click, horn, win, lose, jump, shield, heal, death, respawn, dash, gong). Every source and author is listed in `assets/sounds/README.md`.

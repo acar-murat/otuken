@@ -191,6 +191,14 @@ static func _static_init() -> void:
 			en = "No objective: every enemy you take down scores one for your side. First to 30, or ahead when time runs out, wins.",
 		},
 	}, true))
+	LIST.append((LIST[0] as Dictionary).merged({
+		key = "herkes", mode = "ffa",
+		mode_name = { tr = "Herkes Herkese", en = "Free-for-all" },
+		desc = {
+			tr = "Sekiz kahraman, herkes tek başına. 20 düşürmeye ilk ulaşan ya da süre bitince önde olan kazanır.",
+			en = "Eight heroes, everyone on their own. First to 20 takedowns, or ahead when time runs out, wins.",
+		},
+	}, true))
 
 
 static func get_map(key: String = "") -> Dictionary:

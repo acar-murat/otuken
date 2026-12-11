@@ -602,7 +602,8 @@ func _draw_play_page() -> void:
 	_play_button(br, Loc.t("vs_bots"), "ride", now)
 	if not touch_mode:
 		text(Rect2(br.end.x - 70, br.position.y + 6, 60, 14), Loc.t("play_hint"), 10, Color(INK, 0.55), HORIZONTAL_ALIGNMENT_RIGHT, true)
-	_sbutton(Rect2(rx, br.end.y + 16, colw, 60 * ts), Loc.t("vs_players"), "vs_players", false, int(18 * ts))
+	if Maps.get_map(main.chosen_map).mode != "ffa":   # Free-for-all is bots only for now
+		_sbutton(Rect2(rx, br.end.y + 16, colw, 60 * ts), Loc.t("vs_players"), "vs_players", false, int(18 * ts))
 	main.menu_hero_vx = 0.5
 	main.menu_hero_dist = 8.5
 
@@ -762,7 +763,7 @@ func _draw_hud() -> void:
 			continue
 		if u.status("nightmare") and foe and cam.global_position.distance_to(wp) > 8.0:
 			continue
-		var team_shown := (1 - v.team) if v.status("disguise") and foe else v.team
+		var team_shown := int(v.team == 0) if v.status("disguise") and foe else v.team
 		var g := cam.unproject_position(wp)
 		var bw := clampf(v.total_max() / 5.0, 36.0, 64.0)
 		health_bar(Rect2(g.x - bw / 2.0, g.y - 5, bw, 6), v, GameData.TEAM_COLOR[team_shown], false)
@@ -1353,12 +1354,15 @@ func _pc_health(u: Unit, now: float) -> void:
 
 ## "4 v 5": how many of each side are up, above the kill feed (your side first, in its colour).
 func _alive_counter(m: Match, u: Unit, top_right: Vector2) -> void:
-	var up := [0, 0]
+	var ours := 0
+	var theirs := 0
 	for v in m.units:
 		if v.alive:
-			up[v.team] += 1
-	var mine: int = u.team
-	var parts := [[str(up[mine]), GameData.TEAM_COLOR[mine]], ["  v  ", ASH], [str(up[1 - mine]), GameData.TEAM_COLOR[1 - mine]]]
+			if v.team == u.team:
+				ours += 1
+			else:
+				theirs += 1
+	var parts := [[str(ours), GameData.TEAM_COLOR[0]], ["  v  ", ASH], [str(theirs), GameData.TEAM_COLOR[1]]]
 	var x := top_right.x
 	for i in range(parts.size() - 1, -1, -1):
 		var w := bold.get_string_size(parts[i][0], HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
