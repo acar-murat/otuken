@@ -102,6 +102,13 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: PC opens full screen
+
+- `Settings.window_mode` now defaults to 1 (borderless full screen). It is saved under a new key,
+  `game/window_mode_v2`, so saves that only held the old windowed default open full screen too.
+- Test runs stay windowed: `--resolution`, `OTUKEN_SHOTS`, `OTUKEN_AUTOTEST` or `--autotest`.
+- Checked on the dev PC: the window covers the 1500×1000 screen.
+
 ### 2026-12-11: Google sign-in switched on, first admin
 
 - The Google OAuth app is published (In production), so any Google account can sign in, and

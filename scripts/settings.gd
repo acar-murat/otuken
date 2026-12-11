@@ -41,7 +41,7 @@ static var render_scale := 1.0       ## 3D resolution, 0.5 .. 1.0 (the HUD alway
 static var fps_cap := 60             ## frames per second, 0 = no limit
 static var shadows := 2              ## 0 off, 1 low (near, soft), 2 high
 static var grass := 2                ## 0 off, 1 sparse, 2 full
-static var window_mode := 0          ## PC: 0 window, 1 borderless full screen, 2 exclusive full screen
+static var window_mode := 1          ## PC: 0 window, 1 borderless full screen (default), 2 exclusive full screen
 static var resolution := ""          ## PC window size "1920x1080"; "" = as it is
 static var vsync := true             ## PC
 static var hud_scale := 1.0          ## 0.7 .. 1.4 (phones: every button; 1.3 is the "large buttons" preset)
@@ -106,7 +106,8 @@ static func load_all() -> void:
 	shadows = clampi(cfg.get_value("game", "shadows", shadows), 0, 2)
 	grass = clampi(cfg.get_value("game", "grass", grass), 0, 2)
 	fps_cap = cfg.get_value("game", "fps_cap", fps_cap)
-	window_mode = clampi(cfg.get_value("game", "window_mode", window_mode), 0, 2)
+	# saved under a new key, so older saves that kept the old windowed default open full screen too
+	window_mode = clampi(cfg.get_value("game", "window_mode_v2", window_mode), 0, 2)
 	resolution = cfg.get_value("game", "resolution", resolution)
 	vsync = cfg.get_value("game", "vsync", vsync)
 	hud_scale = clampf(cfg.get_value("game", "hud_scale", hud_scale), 0.7, 1.4)
@@ -163,7 +164,7 @@ static func save() -> void:
 	cfg.set_value("game", "shadows", shadows)
 	cfg.set_value("game", "grass", grass)
 	cfg.set_value("game", "fps_cap", fps_cap)
-	cfg.set_value("game", "window_mode", window_mode)
+	cfg.set_value("game", "window_mode_v2", window_mode)
 	cfg.set_value("game", "resolution", resolution)
 	cfg.set_value("game", "vsync", vsync)
 	cfg.set_value("game", "hud_scale", hud_scale)
@@ -249,6 +250,9 @@ static func apply(viewport: Viewport, sun: DirectionalLight3D, scenery: Scenery)
 static func _apply_window() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
 	var want: int = [DisplayServer.WINDOW_MODE_WINDOWED, DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN][window_mode]
+	# test runs and recordings stay in a window of the size they ask for
+	if OS.get_cmdline_args().has("--resolution") or OS.get_environment("OTUKEN_SHOTS") != "" or OS.get_environment("OTUKEN_AUTOTEST") != "" or OS.get_cmdline_user_args().has("--autotest"):
+		want = DisplayServer.WINDOW_MODE_WINDOWED
 	var now := DisplayServer.window_get_mode()
 	var maximized := now == DisplayServer.WINDOW_MODE_MAXIMIZED and want == DisplayServer.WINDOW_MODE_WINDOWED
 	if now != want and not maximized:

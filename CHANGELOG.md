@@ -4,6 +4,7 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 
 ## Unreleased
 
+- On PC the game opens full screen by default; a window can still be chosen in Settings → Video.
 - Sign in with Google is switched on.
 - The game is connected to its Supabase project: feedback goes straight to the team.
 - The home screen shows the hero from the front again, not from above.
