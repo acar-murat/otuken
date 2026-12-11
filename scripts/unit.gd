@@ -619,8 +619,8 @@ static func build_model(h: Dictionary, team: int, r0: float, parent: Node3D) -> 
 	var hc: Color = h.color
 	var tc: Color = GameData.TEAM_COLOR[team]
 	if OS.get_environment("OTUKEN_NO_HEROES") == "" and ResourceLoader.exists(HERO_SCENE % h.key):
-		# Team colour disc under the feet, then the hero in metres (the holder is scaled by M).
-		Props.cylinder(m, Vector3(0, 0.012, 0), r0 * 1.25, 0.024, tc, Vector3.ZERO, false)
+		# The hero in metres (the holder is scaled by M). No team disc under the feet any more:
+		# the owner found the coloured circles distracting; names and health bars show the side.
 		var hero_scene: Node3D = (load(HERO_SCENE % h.key) as PackedScene).instantiate()
 		hero_scene.scale = Vector3.ONE / GameData.M
 		m.add_child(hero_scene)
@@ -637,7 +637,6 @@ static func build_model(h: Dictionary, team: int, r0: float, parent: Node3D) -> 
 	var steel := Color(0.82, 0.84, 0.88)
 	var wood := Color(0.36, 0.24, 0.14)
 	var r := r0
-	Props.cylinder(m, Vector3(0, 0.012, 0), r * 1.25, 0.024, tc, Vector3.ZERO, false)
 	Props.capsule(m, Vector3(0, 0.42, 0), r * 0.85, 0.8, body)
 	Props.cylinder(m, Vector3(0, 0.42, 0), r * 0.875, 0.07, tc)
 	Props.sphere(m, Vector3(0, 0.92, 0), Vector3.ONE * r * 1.25, hc)

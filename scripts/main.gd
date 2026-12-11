@@ -1050,9 +1050,6 @@ func _set_showcase(h: Dictionary) -> void:
 	_showcase_model.position.y = 0.073
 	if _showcase_model.has_meta("anim"):   # units advance their own trees; the showcase plays by itself
 		(_showcase_model.get_meta("anim") as AnimationTree).callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
-	for mi: MeshInstance3D in _showcase_model.find_children("*", "MeshInstance3D", true, false):
-		if mi.mesh is CylinderMesh and absf(mi.position.y - 0.012) < 0.001:
-			mi.visible = false   # the team disc under the feet: the stand has its own felt
 	# a living idle from their story on top of the idle clip, and their ambient effect
 	var sks := _showcase_model.find_children("*", "Skeleton3D", true, false)
 	if not sks.is_empty():

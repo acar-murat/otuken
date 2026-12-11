@@ -123,6 +123,10 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
   test hook `OTUKEN_CAST=1` (the player casts alt/skill/skill2/ult in turn every 2 s) and a screen
   wash metric: Umay's light pillars, the worst case, went from white flares to pale shafts. Effects
   as relevant objects (real arrows, wolf spirits) are a bigger art job, still to do.
+- **Team discs removed:** the coloured disc under every hero's feet (`Unit.build_model`, a 2 cm cylinder
+  in the team colour) is gone; the owner did not want "blue shadow circles" under players. Sides
+  still show by names, health bars and the kill feed. The gold ring under your own hero (and the
+  stun/heal pulse rings) stay.
 - **Also filed (owner's list):** #37 new-player guide, #38 proximity chat notice and mic icons,
   #39 noise cancelling, #40 voice lines and a full Sound settings page; #4 (photo to hero) closed
   for now.
