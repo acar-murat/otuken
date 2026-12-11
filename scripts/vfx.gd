@@ -41,8 +41,9 @@ void fragment() {
 	float erode = smoothstep(k * 1.15 - 0.15, k * 1.15 + 0.05, n);
 	float a = (ring + fill) * erode * (1.0 - k * k) * step(d, 1.0);
 	float hot = pow(1.0 - k, 4.0);
-	ALBEDO = mix(col.rgb * 1.6, vec3(1.7), hot * 0.55);
-	ALPHA = clamp(a * col.a, 0.0, 1.0);
+	ALBEDO = mix(col.rgb, vec3(1.0), hot * 0.25);
+	// never a wall of light in your own face: fade out within ~3 m of the camera
+	ALPHA = clamp(a * col.a * 0.7 * smoothstep(0.8, 3.5, length(VERTEX)), 0.0, 1.0);
 }
 """
 
@@ -67,7 +68,8 @@ void fragment() {
 	float holes = smoothstep(erode - 0.08, erode + 0.08, hash(cell));
 	float edge = (1.0 - smoothstep(0.0, 0.12, abs(hash(cell) - erode))) * step(0.001, erode);
 	ALBEDO += vec3(edge * 0.8);
-	ALPHA = clamp(((rim * 0.5 + grid * 0.16 + 0.025) * fade * holes + edge * 0.3) * col.a, 0.0, 1.0);
+	float near = smoothstep(0.6, 3.0, length(VERTEX));   // see through it when it is right in front of you
+	ALPHA = clamp(((rim * 0.4 + grid * 0.13 + 0.02) * fade * holes + edge * 0.25) * col.a * near, 0.0, 1.0);
 }
 """
 
@@ -82,8 +84,8 @@ void fragment() {
 	// Brightest along the axis as seen from the camera, fading to nothing at the silhouette.
 	float edge = pow(abs(dot(NORMAL, VIEW)), 2.0);
 	float flow = 0.6 + 0.4 * sin(UV.y * 40.0 - TIME * 18.0);
-	ALBEDO = col.rgb * (0.7 + edge * 0.6);
-	ALPHA = clamp(edge * flow * fade * col.a * 0.6, 0.0, 1.0);
+	ALBEDO = col.rgb * (0.55 + edge * 0.35);
+	ALPHA = clamp(edge * flow * fade * col.a * 0.4 * smoothstep(0.8, 4.0, length(VERTEX)), 0.0, 1.0);
 }
 """
 
@@ -118,6 +120,11 @@ func _ready() -> void:
 	_add_mat.albedo_texture = _soft
 	_add_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_add_mat.disable_receive_shadows = true
+	# effects right in front of the camera (your own casts in third person) fade away instead of
+	# washing out half the screen
+	_add_mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	_add_mat.distance_fade_min_distance = 0.8
+	_add_mat.distance_fade_max_distance = 3.2
 	_quad = QuadMesh.new()
 	_quad.size = Vector2.ONE
 	_quad.material = _add_mat
@@ -167,8 +174,9 @@ func _near_camera(at: Vector3) -> float:
 ## Colour over a particle's life: white-hot at birth, the true colour by a quarter of its life,
 ## then cooling darker as it fades (alpha holds, then falls), never a flat linear fade.
 func _ramp(c: Color, end_alpha := 0.0, hot := 0.0) -> Gradient:
+	c.a *= 0.75   # additive light clips to white fast: keep every particle a little dimmer
 	var g := Gradient.new()
-	g.set_color(0, c.lerp(Color(1, 1, 1, c.a), hot * 0.5))
+	g.set_color(0, c.lerp(Color(1, 1, 1, c.a), hot * 0.25))
 	g.set_color(1, Color(c.r * 0.55, c.g * 0.5, c.b * 0.5, end_alpha))
 	g.add_point(0.18, c)
 	g.add_point(0.55, Color(c.r * 0.85, c.g * 0.8, c.b * 0.8, lerpf(end_alpha, c.a, 0.45)))
@@ -417,8 +425,8 @@ func fire_zone(at: Vector3, radius: float, col: Color, life: float) -> Node3D:
 	p.scale_amount_max = 0.7
 	p.scale_amount_curve = _curve(0.6, 1.0, 0.0)
 	var g := Gradient.new()
-	g.set_color(0, Color(1.0, 0.95, 0.7, 1.0))
-	g.add_point(0.3, col)
+	g.set_color(0, Color(1.0, 0.85, 0.55, 0.7))
+	g.add_point(0.3, Color(col, col.a * 0.75))
 	g.set_color(g.get_point_count() - 1, Color(col.r * 0.3, col.g * 0.2, col.b * 0.2, 0.0))
 	p.color_ramp = g
 	p.position = Vector3(0, -radius * 0.7, 0)
@@ -511,7 +519,7 @@ func core(target: Node3D, col: Color, size: float) -> MeshInstance3D:
 	var m := _add_mat.duplicate() as StandardMaterial3D
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	m.vertex_color_use_as_albedo = false
-	m.albedo_color = Color(col, col.a * 0.7)
+	m.albedo_color = Color(col, col.a * 0.5)
 	q.material = m
 	mi.mesh = q
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
