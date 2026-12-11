@@ -102,6 +102,16 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: no yellow ring around your own hero
+
+- Owner request: remove the yellow circle around the hero if it isn't useful.
+- It was a permanent "this is you" marker. With the camera always behind you, it told you nothing.
+- **Removed** from `Unit` (the `is_player` case).
+- **Kept:** the ring that carries information. It pulses pale during spawn protection and is yellow on anyone
+  who is stunned.
+
+![no player ring](history/no_player_ring.png)
+
 ### 2026-12-11: a hero greets you when picked (#30 finished)
 
 - **The intro**, about 2.5 s:

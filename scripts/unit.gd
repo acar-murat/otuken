@@ -435,9 +435,7 @@ func sync_visuals(time: float) -> void:
 		_ring_mat.albedo_color = Color(0.96, 0.9, 0.72, 0.55 + 0.35 * sin(time * 12.0))
 	elif stun > 0.0:
 		_ring_mat.albedo_color = Color(1.0, 0.85, 0.2, 0.9)
-	elif is_player:
-		_ring_mat.albedo_color = Color(0.91, 0.71, 0.29, 0.95)
-	else:
+	else:   # no permanent "this is you" ring: only spawn protection and stuns show one
 		show = false
 	_ring.visible = show
 	# A swallowed hero bulges the giant's middle, with a slow gulping throb.
