@@ -9,6 +9,9 @@ var fx: Fx
 var sfx: Sfx
 var camera: Camera3D
 var sun: DirectionalLight3D
+var _env: Environment
+var _sky_mat: ProceduralSkyMaterial
+var _dusk := -1.0          ## 0 = the match's daylight, 1 = the home screen's dusk (braziers lit)
 var screen: GameScreen
 var match_node: Match
 var side := 0
@@ -42,6 +45,8 @@ var _player_was_alive := true
 var _showcase: Node3D
 var _showcase_model: Node3D
 var _showcase_key := ""
+var _spin := 0.0          ## how far a drag has turned the hero on the dais
+var _spin_idle := 10.0
 var _shake := 0.0
 var _demo_restart := -1.0
 var _end_delay := -1.0
@@ -190,6 +195,8 @@ func _setup_environment() -> void:
 	env.fog_light_color = Color(0.72, 0.7, 0.62)
 	env.fog_density = 0.0035
 	env.fog_sky_affect = 0.15
+	_env = env
+	_sky_mat = sky_mat
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
@@ -608,8 +615,14 @@ func _process_main(dt: float) -> void:
 	for i in range(feed_items.size() - 1, -1, -1):
 		if now - feed_items[i].born > 6.0:
 			feed_items.remove_at(i)
+	_apply_dusk(dt)
 	if _showcase_model != null and _showcase.visible:
-		_showcase_model.rotation.y = PI + deg_to_rad(20.0 + sin(now * 0.7) * 40.0)
+		# the hero sways gently on their own; a drag turns them, and they drift back after a while
+		_spin_idle += dt
+		if _spin_idle > 5.0:
+			_spin = lerp_angle(_spin, 0.0, 1.0 - exp(-dt * 1.5))
+		var sway := clampf((_spin_idle - 2.0) / 3.0, 0.0, 1.0) * sin(now * 0.7) * deg_to_rad(40.0)
+		_showcase_model.rotation.y = PI + deg_to_rad(20.0) + _spin + sway
 	if state == State.MENU or (state == State.LOADING and _pending == "demo"):
 		_place_menu_camera(false, dt)
 	elif match_node != null and match_node.player != null:
@@ -926,6 +939,32 @@ func _animate_viewmodel(dt: float, u: Unit) -> void:
 	var moving := u.vel2.length() > 0.5
 	var bob := Vector3(sin(t * 9.0) * 0.012, absf(cos(t * 9.0)) * 0.014, 0.0) if moving else Vector3.ZERO
 	(_viewmodel as Viewmodel).animate(0.0 if u.kit.melee else _vm_kick, 1.0 - _vm_swing if _vm_swing > 0.0 else 0.0, bob)
+
+
+## Turn the hero on the dais by a drag of dx pixels (screen.gd calls this).
+func spin_showcase(dx: float) -> void:
+	_spin = wrapf(_spin + dx * 0.01, -PI, PI)
+	_spin_idle = 0.0
+
+
+## The home screen sits at dusk so the dais fires light the hero; matches are in daylight.
+## Blends over a second rather than snapping.
+func _apply_dusk(dt: float) -> void:
+	if _env == null:
+		return
+	var want := 1.0 if _showcase != null and _showcase.visible else 0.0
+	if _dusk == want:
+		return
+	_dusk = want if _dusk < 0.0 else move_toward(_dusk, want, dt)
+	var k := _dusk
+	_sky_mat.sky_top_color = Color(0.22, 0.42, 0.72).lerp(Color(0.03, 0.06, 0.15), k)
+	_sky_mat.sky_horizon_color = Color(0.78, 0.74, 0.62).lerp(Color(0.2, 0.28, 0.36), k)
+	_sky_mat.ground_horizon_color = Color(0.5, 0.45, 0.35).lerp(Color(0.12, 0.14, 0.16), k)
+	_sky_mat.ground_bottom_color = Color(0.2, 0.18, 0.15).lerp(Color(0.04, 0.04, 0.05), k)
+	_env.ambient_light_energy = lerpf(0.8, 0.45, k)
+	_env.fog_light_color = Color(0.72, 0.7, 0.62).lerp(Color(0.13, 0.18, 0.25), k)
+	sun.light_energy = lerpf(1.15, 0.3, k)
+	sun.light_color = Color(1.0, 0.92, 0.8).lerp(Color(0.62, 0.72, 1.0), k)
 
 
 func _showcase_pos() -> Vector3:

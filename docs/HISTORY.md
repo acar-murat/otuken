@@ -102,6 +102,39 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: the Sun Dais, dusk home screen, drag to turn the hero, gyro fix
+
+![Sun Dais at dusk](history/sun_dais.png)
+
+- **Why:** the owner sent a reference picture (a round turquoise-and-gold dais with rune rings,
+  brazier pillars and banners at night) and asked for that stand with working fire light. The
+  Kurgan Dais (octagon, felt top, balbals) from phase 1 of #30 is replaced.
+- **`scripts/showcase.gd` `build_dais()`:** three round stone steps (the lowest 0.7 m deep so it
+  never floats over uneven ground), the top inlaid with `assets/podium/dais_top.png` on a
+  PlaneMesh with alpha scissor (a 16-ray gold sun, a rhombus band, a ring of Orkhon runes), a
+  turquoise rhombus band on the top step's side (open CylinderMesh, `cap_top/cap_bottom = false`),
+  six brazier pillars at ±62°/±112°/±158° (none in front of the hero), four banners (wolf
+  medallion from the logo, eight-pointed star) and a low stone wall behind.
+- **Fire:** `_fire()` is a CPUParticles3D of soft puffs (`flame.png`), additive, yellow to red to
+  nothing. Each brazier has a `FlameLight` (`scripts/flame_light.gd`, OmniLight3D, no shadows)
+  that flickers with two out-of-step sine waves plus noise.
+- **Banners** sway in the wind with `shaders/banner.gdshader` (top edge fixed, more movement lower).
+- **Textures** are drawn by `tools/podium_textures.py` (Pillow, seeded, rerunnable).
+- **Dusk:** `main._apply_dusk()` blends sky, sun, ambient and fog to dusk while the showcase is
+  visible and back to daylight for matches, over a second. In daylight the fire light did not show
+  and additive fire turned white.
+- **Drag to turn:** a drag that starts off every button on the menu turns the hero
+  (`screen._can_spin`, `_spin_id` per finger, `_spin_mouse` for the mouse; `main.spin_showcase`).
+  The idle sway fades out while dragging and the hero drifts back to the front after 5 s.
+- **Gyro fix:** on the iPhone both axes were reversed. Godot rotates CoreMotion's rotation rate
+  for landscape on iOS and the result came out mirrored. Now yaw is the rotation rate about
+  "up" (minus gravity, which arrives in the same axes) and pitch the rate about the horizontal
+  axis across the screen, so the platform's axis convention no longer matters.
+- **Problems:** Python patches of `screen.gd` failed at first because the Read view adds a
+  tab after the line number. Asena's snow quads read as white squares against the dark sky
+  (minor, not fixed yet).
+- **Future (issue):** a customisable dais per hero.
+
 ### 2026-12-11: living home-screen heroes and the Kurgan Dais (#30, phase 1)
 
 ![Kurgan Dais](history/kurgan_dais_umay.png) ![Moves: Asena howl, Mergen draw, Erlik raise](history/showcase_moves.png)

@@ -47,6 +47,8 @@ var _move_cur := Vector2.ZERO
 var _look_id := -1
 var _look_last := Vector2.ZERO
 var _fire_id := -1
+var _spin_id := -1        ## the finger turning the hero on the dais
+var _spin_mouse := false
 var _fire_last := Vector2.ZERO
 var _button_touch := {}      ## touch index -> menu button id it started on
 var _hits: Array[Dictionary] = []
@@ -102,12 +104,24 @@ func _process(dt: float) -> void:
 	if OS.get_environment("OTUKEN_NO_HUD") != "1":
 		queue_redraw()
 	if Settings.gyro and touch_mode and _in_game() and panel == "":
-		# Turn the view by turning the phone (rad/s, screen axes: x right, y up). A small dead
-		# zone keeps a still phone from drifting; 1.0 = the view turns as far as the phone.
+		# Turn the view by turning the phone. The engine hands over the rotation rate (rad/s) in
+		# the phone's own axes, and how those are turned for landscape differs by platform (on
+		# the iPhone both came out reversed). So measure against gravity, which arrives in the
+		# same axes: turning about "up" is yaw, about the horizontal axis across the screen is
+		# pitch. That holds however the phone is held or tilted. A small dead zone keeps a still
+		# phone from drifting; 1.0 = the view turns as far as the phone.
 		var g := Input.get_gyroscope()
-		g -= g.clamp(Vector3(-0.02, -0.02, -0.02), Vector3(0.02, 0.02, 0.02))
-		look_yaw = wrapf(look_yaw - g.y * dt * Settings.gyro_sens, -PI, PI)
-		look_pitch = clampf(look_pitch + g.x * dt * Settings.gyro_sens, -PITCH_LIMIT, PITCH_LIMIT)
+		var grav := Input.get_gravity()
+		var yaw_rate := g.y
+		var pitch_rate := g.x
+		if grav.length() > 1.0:
+			var up := -grav.normalized()
+			yaw_rate = g.dot(up)
+			pitch_rate = g.dot(Vector3(0, 0, -1).cross(up))
+		yaw_rate -= clampf(yaw_rate, -0.02, 0.02)
+		pitch_rate -= clampf(pitch_rate, -0.02, 0.02)
+		look_yaw = wrapf(look_yaw - yaw_rate * dt * Settings.gyro_sens, -PI, PI)
+		look_pitch = clampf(look_pitch + pitch_rate * dt * Settings.gyro_sens, -PITCH_LIMIT, PITCH_LIMIT)
 
 
 func _now() -> float:
@@ -1498,6 +1512,11 @@ func _hit_id(p: Vector2) -> String:
 	return ""
 
 
+## A drag that starts off every button on the home or hero screens turns the hero on the dais.
+func _can_spin(id: String) -> bool:
+	return id == "" and panel == "" and main.state == main.State.MENU
+
+
 func _in_game() -> bool:
 	return main != null and main.state == main.State.PLAYING
 
@@ -1545,10 +1564,14 @@ func _input(event: InputEvent) -> void:
 		elif event.index == _fire_id:
 			_look(event.position - _fire_last, TOUCH_LOOK)   # drag the fire button to aim while shooting
 			_fire_last = event.position
+		elif event.index == _spin_id:
+			main.spin_showcase(event.relative.x)
 	elif event is InputEventMouseMotion:
 		mouse_pos = event.position
 		if panel == "layout" and _lay_id == -2:
 			_lay_move(event.position)
+		if _spin_mouse and not touch_mode:
+			main.spin_showcase(event.relative.x)
 		if _in_game() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 			_look(event.relative, MOUSE_LOOK)
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
@@ -1569,7 +1592,9 @@ func _input(event: InputEvent) -> void:
 		else:
 			if event.pressed:
 				_pressed_id = _hit_id(event.position)
+				_spin_mouse = _can_spin(_pressed_id)
 			else:
+				_spin_mouse = false
 				var id := _hit_id(event.position)
 				if id != "" and id == _pressed_id:
 					main.on_button(id)
@@ -1604,7 +1629,11 @@ func _on_touch(index: int, p: Vector2, pressed: bool) -> void:
 		if pressed:
 			_button_touch[index] = _hit_id(p)
 			_pressed_id = _button_touch[index]
+			if _spin_id < 0 and _can_spin(_pressed_id):
+				_spin_id = index
 		else:
+			if index == _spin_id:
+				_spin_id = -1
 			var started: String = _button_touch.get(index, "")
 			_button_touch.erase(index)
 			var id := _hit_id(p)

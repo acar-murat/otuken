@@ -4,6 +4,9 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 
 ## Unreleased
 
+- The hero now stands on the Sun Dais: a round stepped stone dais with a turquoise-and-gold sun and Orkhon runes inlaid in the top, six braziers with real flickering fire that lights the hero, banners of the wolf and the eight-pointed star moving in the wind, and a stone wall behind. The home screen is at dusk; matches stay in daylight.
+- Drag on the home screen to turn the hero round; they turn back to face you after a few seconds.
+- Gyro aiming no longer turns the view the wrong way on the iPhone.
 - The home-screen hero comes alive: each one breathes at their own pace, glances around, and every few seconds makes a move from their story. Asena sniffs the wind and howls, Mergen draws his bow, Umay raises her arms in blessing, Tepegöz and Erlik loom, Albastı flickers as if changing shape, and Şulmus shrugs and beckons. Erlik stands in black smoke, Umay among gold motes, Albastı among red embers, Asena in blowing snow. They stand on a new stand after the Göktürk memorial sites: an octagonal stone platform with a felt-red top, Orkhon runes (Tengri, Ötüken) on a gold border, and balbal stones behind.
 - Names: everyone in a match has a name. You play under your own name (asked once on first launch; 3-16 letters, rude words refused) and bots get old Turkic names such as Bilge, Tonyukuk and Tomris. Names show in the kill feed with the hero's portrait, in the end-of-match table next to the hero, and above heads: allies always, enemies up close.
 - New logo: a howling wolf on a turquoise crescent with a star, used for the app icon, the splash screen and the top bar.
