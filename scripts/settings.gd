@@ -13,6 +13,7 @@ static var volume := 0.8          ## 0 .. 1
 static var music_volume := 0.6    ## home music and wind, 0 .. 1
 static var quality: int = Quality.HIGH
 static var show_fps := false
+static var perf := 0                 ## performance readout, top left: 0 off, 1 FPS, 2 full (#23)
 static var map := "otuken"
 static var player_name := ""      ## shown to other players; made up once if empty
 static var last_hero := "alp"        ## the battlefield last chosen
@@ -147,6 +148,9 @@ static func load_all() -> void:
 	if OS.get_environment("OTUKEN_QUALITY") != "":   # tests: 0 low, 1 medium, 2 high
 		set_preset(OS.get_environment("OTUKEN_QUALITY").to_int())
 	show_fps = cfg.get_value("game", "show_fps", show_fps)
+	perf = clampi(cfg.get_value("game", "perf", 1 if show_fps else 0), 0, 2)
+	if OS.get_environment("OTUKEN_PERFHUD") != "":   # test runs
+		perf = clampi(int(OS.get_environment("OTUKEN_PERFHUD")), 0, 2)
 	damage_numbers = cfg.get_value("game", "damage_numbers", damage_numbers)
 	map = cfg.get_value("game", "map", map)
 	player_name = cfg.get_value("game", "player_name", player_name)
@@ -185,6 +189,7 @@ static func save() -> void:
 	cfg.set_value("game", "gyro_sens", gyro_sens)
 	cfg.set_value("game", "touch_layout", touch_layout)
 	cfg.set_value("game", "show_fps", show_fps)
+	cfg.set_value("game", "perf", perf)
 	cfg.set_value("game", "damage_numbers", damage_numbers)
 	cfg.set_value("game", "map", map)
 	cfg.set_value("game", "player_name", player_name)

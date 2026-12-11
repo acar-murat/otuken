@@ -405,6 +405,8 @@ func _draw_all() -> void:
 			_draw_hud()
 			_draw_pause()
 		main.State.ENDED: _draw_end()
+	if Settings.perf > 0:
+		_draw_perf()
 	if _mark_last != "":
 		_mark("")
 	if panel != "" and main.state != main.State.PLAYING and main.state != main.State.LOADING:
@@ -914,8 +916,6 @@ func _draw_hud() -> void:
 			draw_arc(cc, 30.0 * pop, 0, TAU, 40, Color(RED, hit_a), 3.0)
 
 	_draw_damage(cam, now)
-	if Settings.show_fps:
-		text(Rect2(safe.position.x + 12, safe.position.y + 140, 120, 18), "%d FPS" % Engine.get_frames_per_second(), 13, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
 
 	_mark("Objective markers: over ")
 	# Objective markers: over the objective when on screen, at the screen edge when not.
@@ -1140,6 +1140,62 @@ func _draw_takedowns(u: Unit) -> void:
 		shown += 1
 	if shown > 0 and u.kills > 0:
 		stext(Rect2(0, y, vw, 18), Loc.t("tk_count") % u.kills, 13, Color(BONE, 0.85), HORIZONTAL_ALIGNMENT_CENTER, true)
+
+
+var _temp_t := -10.0
+var _temp_txt := ""
+
+
+## The performance readout in the top-left corner (#23): FPS (and frame time), and with "Full" the
+## game's memory, video memory, draw calls and, on Android, battery / CPU temperature. Small, with a
+## shadow, under the pause and hero buttons so it never covers them.
+func _draw_perf() -> void:
+	var x := safe.position.x + 12.0
+	var y := safe.position.y + (72.0 if _in_game() else BAR_H + 4.0)
+	var fps := Engine.get_frames_per_second()
+	var col := Color(0.55, 1.0, 0.6) if fps >= 50 else (GOLD if fps >= 30 else RED)
+	stext(Rect2(x, y, 220, 16), "%d FPS  %.1f ms" % [fps, 1000.0 / maxf(fps, 1.0)], 12, col, HORIZONTAL_ALIGNMENT_LEFT, true)
+	if Settings.perf < 2:
+		return
+	var lines := [
+		"RAM %d MB   VRAM %d MB" % [int(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0), int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0)],
+		"%d draws  %dk tris" % [int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)), int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000.0)],
+	]
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - _temp_t > 2.0:   # the files are cheap but there is no need to read them every frame
+		_temp_t = now
+		_temp_txt = _read_temps()
+	if _temp_txt != "":
+		lines.append(_temp_txt)
+	for i in lines.size():
+		stext(Rect2(x, y + 16.0 + i * 14.0, 260, 14), lines[i], 11, Color(BONE, 0.9), HORIZONTAL_ALIGNMENT_LEFT, true)
+
+
+## Battery and CPU temperature on Android, from the kernel files most phones let apps read
+## (battery in tenths of a degree, thermal zones in thousandths). "" where they can't be read.
+func _read_temps() -> String:
+	if OS.get_name() != "Android":
+		return ""
+	var parts: PackedStringArray = []
+	var bat := _read_num("/sys/class/power_supply/battery/temp")
+	if bat > 0.0:
+		parts.append("%s %.0f°C" % [Loc.t("bat_short"), bat / 10.0])
+	var cpu := -1.0
+	for i in 12:
+		var v := _read_num("/sys/class/thermal/thermal_zone%d/temp" % i)
+		if v > 1000.0:
+			cpu = maxf(cpu, v / 1000.0)
+	if cpu > 0.0 and cpu < 150.0:
+		parts.append("CPU %.0f°C" % cpu)
+	return "  ".join(parts)
+
+
+func _read_num(path: String) -> float:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return -1.0
+	var t := f.get_as_text().strip_edges()
+	return float(t) if t.is_valid_float() or t.is_valid_int() else -1.0
 
 
 var _vig: Texture2D
@@ -2276,7 +2332,7 @@ func _draw_settings() -> void:
 			y += step
 			_choice_row(p, y, Loc.t("set_dmg"), [Loc.t("off"), Loc.t("on")], ["set:dmg:0", "set:dmg:1"], 1 if Settings.damage_numbers else 0)
 			y += step
-			_choice_row(p, y, Loc.t("set_fps"), [Loc.t("off"), Loc.t("on")], ["set:fps:0", "set:fps:1"], 1 if Settings.show_fps else 0)
+			_choice_row(p, y, Loc.t("set_fps"), [Loc.t("off"), "FPS", Loc.t("perf_full")], ["set:fps:0", "set:fps:1", "set:fps:2"], Settings.perf)
 			y += step
 			_choice_row(p, y, Loc.t("set_lang"), ["Türkçe", "English"], ["set:lang:tr", "set:lang:en"], 0 if Loc.lang == "tr" else 1)
 			if not OS.has_feature("mobile"):
@@ -2489,7 +2545,9 @@ func on_panel_button(id: String) -> void:
 					Settings.voice_mode = parts[2]
 					main.voice.mic_failed = false   # try the microphone again
 				"vvol": Settings.voice_volume = clampf(snappedf(Settings.voice_volume + (0.1 if parts[2] == "+" else -0.1), 0.1), 0.0, 1.5)
-				"fps": Settings.show_fps = parts[2] == "1"
+				"fps":
+					Settings.perf = clampi(int(parts[2]), 0, 2)
+					Settings.show_fps = Settings.perf > 0
 				"dmg": Settings.damage_numbers = parts[2] == "1"
 				"vib":
 					Settings.vibration = parts[2] == "1"

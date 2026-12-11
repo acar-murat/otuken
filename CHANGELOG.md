@@ -4,6 +4,7 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 
 ## Unreleased
 
+- Settings → Game → Performance readout: Off, FPS (with frame time), or Full (also memory, video memory, draw calls, and battery/CPU temperature on Android).
 - Your takedowns show under the crosshair with the victim's portrait, streaks (double, triple...), assists and your match count; the death screen says who took you down.
 - No more coloured circles under the heroes' feet.
 - Change hero in your base without pausing: the hero button (top left, H on PC) appears while you are in your spawn area and swaps your hero at once; the match keeps running. After a death you can still pick who you come back as.

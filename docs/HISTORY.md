@@ -102,6 +102,22 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: performance readout (#23)
+
+- Settings → Game → **Performance readout**: Off / FPS / Full. It replaces the old "Show FPS" switch, and the
+  old setting carries over.
+- FPS shows the frame rate and frame time, coloured green (50+), gold (30+) or red.
+- Full adds the game's RAM, video memory, draw calls and triangles. On Android it also shows battery and CPU
+  temperature, read from the kernel files phones let apps read every 2 s. On PC and iOS there is no
+  temperature line.
+- It sits under the pause and hero buttons in a match and under the top bar in menus, as small shadowed text
+  without a plate.
+- Test switch: `OTUKEN_PERFHUD=0|1|2` overrides the setting.
+- **Problem:** the old FPS text sat at a fixed 140 px, where it overlapped the hero button label.
+  **Fix:** the readout now goes 72 px below the safe-area top in a match.
+
+![performance readout](history/perf_overlay.png)
+
 ### 2026-12-11: takedown notices, assists and "taken down by" (#22)
 
 ![Triple takedown and an assist under the crosshair](history/takedowns.png)
