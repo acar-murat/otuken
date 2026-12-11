@@ -102,6 +102,19 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: privacy policy and terms, for Google sign-in
+
+- Google's sign-in screen needs a home page, a privacy policy and terms before the app can leave
+  testing. Added `docs/PRIVACY.md` and `docs/TERMS.md`, linked from the Google Auth Platform branding page.
+- **The privacy policy says what is stored:**
+  - nothing without an account, except feedback the player sends;
+  - with an account: the Google or Apple account ID and e-mail, the chosen name, avatar and role, on
+    Supabase in the EU;
+  - feedback includes device details and the end of the log;
+  - voice chat is not recorded;
+  - no ads, no selling data, no AI training;
+  - account deletion through a GitHub issue, within 30 days.
+
 ### 2026-12-11: Supabase project live
 
 - The owner created the Supabase account and set the database password.
