@@ -55,6 +55,7 @@ var load_progress := 0.0       ## 0..1, shown by the loading screen
 # (every OTUKEN_SHOT_EVERY seconds, default 6), OTUKEN_QUIT=<s> quits.
 var _autotest := false
 var _auto_t := 0.0
+var _stuck_last := -1
 var _auto_next := 0.0
 var _auto_dug := false
 var _auto_nav_seen := 0
@@ -529,10 +530,14 @@ func _physics_process(dt: float) -> void:
 					apply_settings()
 				return
 			_loading_t += dt
-			load_progress = maxf(load_progress, 0.6 + 0.4 * maxf(world.ground_progress(), minf(_loading_t / 12.0, 0.9)))
-			if world.ground_ready() or _loading_t > 12.0:
-				if _loading_t > 12.0:
-					push_warning("ground not reported ready after 12 s; starting anyway")
+			# the ground first, then the bots' navigation mesh (without it bots walk straight into the
+			# camp's yurts and fences; on phones it takes several seconds)
+			var gp := world.ground_progress()
+			load_progress = maxf(load_progress, 0.6 + 0.3 * maxf(gp, minf(_loading_t / 12.0, 0.9)) + (0.1 if world.nav_ready else 0.0))
+			var ready := world.ground_ready() and (world.nav_ready or _pending == "demo")
+			if ready or _loading_t > 20.0:
+				if _loading_t > 20.0:
+					push_warning("ground or navigation not ready after 20 s; starting anyway")
 				_start_pending()
 		State.MENU:
 			match_node.step(dt, {})
@@ -1006,6 +1011,13 @@ func _auto_tick(dt: float) -> void:
 			on_button("map:" + Maps.get_map(OS.get_environment("OTUKEN_SWITCH_MAP")).key)
 		_reset_and_start("match")
 		Log.i("autotest", "starting a match as " + chosen.name)
+	if state == State.PLAYING and OS.get_environment("OTUKEN_STUCK") == "1" and int(match_node.time) % 5 == 0 and int(match_node.time) != _stuck_last:
+		_stuck_last = int(match_node.time)   # tests: bots that have not left their camp
+		var near := []
+		for u in match_node.units:
+			if u.alive and u.ai != null and u.pos2().distance_to(Steppe.SPAWN[u.team]) < Steppe.SPAWN_R + 4.0:
+				near.append("%s(t%d)@%s" % [u.hero.key, u.team, u.pos2().snapped(Vector2(0.1, 0.1))])
+		Log.i("stuck", "t=%ds near spawn: %s" % [_stuck_last, " ".join(near)])
 	if state == State.PLAYING and not match_node.player.alive and match_node.next_hero.is_empty() and OS.get_environment("OTUKEN_DEAD_HERO") != "":
 		on_button("dead_hero:" + OS.get_environment("OTUKEN_DEAD_HERO"))   # tests: change hero while dead
 		Log.i("autotest", "dead: picked %s for the respawn" % OS.get_environment("OTUKEN_DEAD_HERO"))
