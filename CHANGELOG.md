@@ -4,6 +4,7 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 
 ## Unreleased
 
+- Sign in with Google is switched on.
 - The game is connected to its Supabase project: feedback goes straight to the team.
 - The home screen shows the hero from the front again, not from above.
 - Ötüken's own display font, Otuken Orkhon: tall chisel-cut capitals after the Orkhon and Yenisey runes, with the Turkish letters and the real Orkhon runes. Used for titles, hero names, the logo and OYNA.

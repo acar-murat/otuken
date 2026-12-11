@@ -14,5 +14,7 @@
 
    The anon key is public by design; the row-level security rules in `schema.sql` decide what it can
    do. Never put the `service_role` key in the game.
-6. Make yourself admin, once, in the SQL editor:
-   `update profiles set role = 'admin' where id = '<your user id>';`
+6. Make yourself admin, once, in the SQL editor. Before your first sign-in:
+   `insert into pending_roles (email, role) values ('<your email>', 'admin');`
+   After it: `update profiles set role = 'admin' where id = '<your user id>';`
+   The SQL editor may set any role; through the API only an admin can.

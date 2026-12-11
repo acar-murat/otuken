@@ -20,9 +20,10 @@ create policy "own profile is editable" on public.profiles for update
   using (auth.uid() = id) with check (auth.uid() = id);
 
 -- players may not raise their own role: only an admin's change to role goes through
-create function public.guard_role() returns trigger language plpgsql security definer set search_path = public as $$
+create function public.guard_role() returns trigger language plpgsql set search_path = public as $$
 begin
-  if new.role <> old.role and not exists (
+  -- the dashboard SQL editor and service role run outside the API roles and may set any role
+  if new.role <> old.role and current_user in ('anon', 'authenticated') and not exists (
       select 1 from public.profiles where id = auth.uid() and role = 'admin') then
     raise exception 'only admins change roles';
   end if;
@@ -37,10 +38,19 @@ end $$;
 create trigger guard_role before update on public.profiles
   for each row execute function public.guard_role();
 
--- a profile for every new account
+-- roles waiting for an email to sign up; filled by hand in the SQL editor, never readable from the API
+create table public.pending_roles (
+  email text primary key,
+  role  public.user_role not null
+);
+alter table public.pending_roles enable row level security;
+
+-- a profile for every new account, with a pending role if one waits for its email
 create function public.new_profile() returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  insert into public.profiles (id) values (new.id);
+  insert into public.profiles (id, role) values (new.id,
+    coalesce((select role from public.pending_roles where lower(email) = lower(new.email)), 'player'));
+  delete from public.pending_roles where lower(email) = lower(new.email);
   return new;
 end $$;
 create trigger on_auth_user_created after insert on auth.users

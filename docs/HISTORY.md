@@ -102,6 +102,18 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: Google sign-in switched on, first admin
+
+- The Google OAuth app is published (In production), so any Google account can sign in, and
+  the Google provider is enabled in Supabase. The authorize call now redirects to Google.
+- **Roles can be set ahead of sign-up:** a new `pending_roles` table (email, role) is read by
+  the new-profile trigger, which gives a new account its waiting role and clears the entry. The
+  table has row level security and no grants, so the API cannot read it. The owner's email lives
+  only in the database, not in this repo.
+- **The role guard lets the SQL editor through:** `guard_role` no longer runs as security
+  definer, so `current_user` is the caller; only the `anon` and `authenticated` API roles need an
+  admin to change a role.
+
 ### 2026-12-11: privacy policy and terms, for Google sign-in
 
 - Google's sign-in screen needs a home page, a privacy policy and terms before the app can leave
