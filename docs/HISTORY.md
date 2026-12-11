@@ -113,7 +113,7 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
   otherwise) and is named `Otuken-X.Y.Z-ios-unsigned.ipa`; any other run is a SemVer pre-release,
   `Otuken-X.Y.Z-dev.<run number>+<commit>-ios-unsigned.ipa`. Inside the app iOS only allows
   numbers, so `CFBundleShortVersionString`/`CFBundleVersion` stay `X.Y.Z`.
-- **Not done yet:** tag `v0.5.0` and run `tools/release.sh` (waits for the owner).
+- **Released** as v0.5.0 with `tools/release.sh` (the owner approved). The first try stopped on an uncommitted file (the new logo source for #36), which was then committed.
 
 ### 2026-12-11: the Sun Dais, dusk home screen, drag to turn the hero, gyro fix
 
