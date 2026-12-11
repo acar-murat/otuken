@@ -4,6 +4,7 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 
 ## Unreleased
 
+- The menu scene fills the screen right up to the tabs (no empty band of sky), and the performance readout is one faint line at the top right, under Settings.
 - Menus run much faster on phones; the top-bar tabs are bigger on touch screens; Albastı no longer blinks on the home screen; the performance readout has its own box and no longer covers text.
 - The HEROES page shows the hero up close, and a hero no longer shrinks after switching.
 - No more yellow ring around your own hero; rings now only show spawn protection and stuns.

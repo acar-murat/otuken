@@ -102,6 +102,23 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: the menu scene fills the screen, the readout moves under Settings
+
+- **Owner report: "there is a gap between tabs and background ... whole background should be covered".**
+  - **Problem:** the menu camera looked almost level, so a wide band of empty night sky sat between the
+    tabs and the scenery. A dark gradient (92% at the top) behind the tabs made that band look like a
+    separate strip.
+  - **Fix:** the camera now stands higher and looks down more (height factor 1.4 → 3.0 × distance/6.6). The
+    hero stays centred, and trees and banners now reach the top edge. The tab backing is a light 55%
+    gradient only as tall as the bar.
+- **Owner request: "performance details should be right top under settings, kinda transparent".**
+  - In menus the readout is one line (FPS, ms and draw calls) at the top right, just under the Settings
+    button, on an 18% backing. It clears the hero panel on the HEROES page. In a match it stays where it was.
+- Phone after the change: home 26 FPS / 436 draws, heroes 24 FPS / 586 draws. That is about the same as
+  before; the steeper view shows more ground and trees.
+
+![Menu scene fills the screen](history/menu_full_bg.png)
+
 ### 2026-12-11: faster menus on phones, bigger tabs, a calmer Albastı, the readout out of the way
 
 - **Owner report: "switching between tabs seems so slow" (Android).**

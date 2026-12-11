@@ -594,7 +594,7 @@ func _sbutton(r: Rect2, label: String, id: String, primary := false, size := 16,
 
 func _top_bar() -> void:
 	var T := safe.position.y
-	_grad(Rect2(0, 0, vw, T + BAR_H + 24), Color(NIGHT, 0.92), Color(NIGHT, 0.0))
+	_grad(Rect2(0, 0, vw, T + BAR_H), Color(NIGHT, 0.55), Color(NIGHT, 0.0))   # light: the scene shows right up to the top
 	var x := safe.position.x + 24.0
 	if menu_tab != "home":
 		# a back button where the logo sits (mobile has no Escape key)
@@ -1254,20 +1254,24 @@ var _temp_txt := ""
 ## game's memory, video memory, draw calls and, on Android, battery / CPU temperature. Small, with a
 ## shadow, under the pause and hero buttons so it never covers them.
 func _draw_perf() -> void:
-	# In a match: under the pause and hero buttons. In the menus: bottom middle, under the dais, where
-	# no page puts text. A dark backing keeps it from blending into whatever is behind.
-	var lines_n := 1 if Settings.perf < 2 else (3 if _temp_txt == "" else 4)
+	# In a match: under the pause and hero buttons. In the menus: top right under Settings, on a faint
+	# backing so it stays readable without hiding what is behind.
+	var menu := not _in_game()   # menus: one line, so it clears the hero panel under it
+	var lines_n := 1 if (Settings.perf < 2 or menu) else (3 if _temp_txt == "" else 4)
 	var box := Vector2(250, 6.0 + 16.0 + (lines_n - 1) * 14.0)
 	var x := safe.position.x + 12.0
 	var y := safe.position.y + 72.0
-	if not _in_game():
-		x = (vw - box.x) / 2.0
-		y = safe.end.y - box.y - 6.0
-	draw_rect(Rect2(x - 6, y - 3, box.x, box.y), Color(0, 0, 0, 0.45))
+	if menu:   # menus: top right, just under the Settings button
+		x = safe.end.x - 24.0 - box.x + 6.0
+		y = safe.position.y + BAR_H - 2.0
+	draw_rect(Rect2(x - 6, y - 3, box.x, box.y), Color(0, 0, 0, 0.18))
 	var fps := Engine.get_frames_per_second()
 	var col := Color(0.55, 1.0, 0.6) if fps >= 50 else (GOLD if fps >= 30 else RED)
-	stext(Rect2(x, y, 220, 16), "%d FPS  %.1f ms" % [fps, 1000.0 / maxf(fps, 1.0)], 12, col, HORIZONTAL_ALIGNMENT_LEFT, true)
-	if Settings.perf < 2:
+	var head := "%d FPS  %.1f ms" % [fps, 1000.0 / maxf(fps, 1.0)]
+	if menu and Settings.perf >= 2:
+		head += "   %d draws" % int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+	stext(Rect2(x, y, 240, 16), head, 12, col, HORIZONTAL_ALIGNMENT_LEFT, true)
+	if Settings.perf < 2 or menu:
 		return
 	var lines := [
 		"RAM %d MB   VRAM %d MB" % [int(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0), int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0)],
