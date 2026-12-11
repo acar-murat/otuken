@@ -125,7 +125,8 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
     playing.
   - Later two-instance runs failed to connect because a Godot left over from an earlier run kept the host
     stuck. **Fix:** kill stale Godot processes before a network test.
-- Not yet done: muting a player during a match. Muting is still only in the room list.
+- **Muting during a match:** the pause menu in an online match has a "Voices" list beside it. It shows each
+  other player's mic state and a Mute/Unmute button, the same toggle as in the room list.
 
 ![voice note](history/voice_note.png)
 ![mic over a head](history/head_mic.png)

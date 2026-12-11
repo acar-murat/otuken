@@ -1600,6 +1600,33 @@ func _draw_pause() -> void:
 	button(Rect2(p.position.x + 32 + hb, y, hb, 52), Loc.t("feedback"), "panel:feedback", false, 17)
 	y += 62.0
 	button(Rect2(p.position.x + 24, y, p.size.x - 48, 52), Loc.t("leave"), "quit", false, 18)
+	_draw_voices(p)
+
+
+## Beside the pause panel in an online match: everyone else, with their mic state and a button to
+## mute or unmute their voice for you (#38).
+func _draw_voices(p: Rect2) -> void:
+	var net: Net = main.net
+	if not net.in_match:
+		return
+	var ids := net.players.keys().filter(func(k: int) -> bool: return k != net.my_id())
+	if ids.is_empty():
+		return
+	var w := 300.0
+	var r := Rect2(minf(p.end.x + 12.0, vw - w - 8.0), p.position.y, w, 56.0 + ids.size() * 40.0)
+	draw_rect(r, FELT)
+	frame(r, LINE)
+	text(Rect2(r.position + Vector2(16, 12), Vector2(w - 32, 24)), Loc.t("voices"), 17, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+	var y := r.position.y + 48.0
+	for id in ids:
+		var pl: Dictionary = net.players[id]
+		var mt: bool = main.voice.muted.get(int(id), false)
+		var off := mt or String(pl.get("mic", "")) == "off"
+		var col := Color(0.45, 0.95, 0.5) if main.voice.speaking.has(int(id)) and not mt else Color(BONE, 0.6)
+		_mic_icon(Vector2(r.position.x + 26, y + 18), col, 0.6, off)
+		text(Rect2(r.position.x + 44, y, w - 140, 36), String(pl.name), 14, GameData.TEAM_COLOR[int(pl.team)].lightened(0.35), HORIZONTAL_ALIGNMENT_LEFT, true, true)
+		button(Rect2(r.end.x - 92, y + 4, 80, 28), Loc.t("net_b_unmute") if mt else Loc.t("net_b_mute"), "lob:mute:%d" % id, false, 11, mt)
+		y += 40.0
 
 
 ## The hero picker in a match, as in Overwatch's spawn room: it opens only in your base, over the
