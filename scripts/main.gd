@@ -1110,12 +1110,14 @@ func _apply_dusk(dt: float) -> void:
 		return
 	_dusk = want if _dusk < 0.0 else move_toward(_dusk, want, dt)
 	var k := _dusk
-	# at dusk the sky above and below the horizon is one night colour: a lighter band over the hills
-	# showed as a hard-edged strip at the top of wide phone screens
-	_sky_mat.sky_top_color = Color(0.22, 0.42, 0.72).lerp(Color(0.05, 0.08, 0.14), k)
-	_sky_mat.sky_horizon_color = Color(0.78, 0.74, 0.62).lerp(Color(0.1, 0.13, 0.17), k)
-	_sky_mat.ground_horizon_color = Color(0.5, 0.45, 0.35).lerp(Color(0.1, 0.13, 0.17), k)
-	_sky_mat.ground_bottom_color = Color(0.2, 0.18, 0.15).lerp(Color(0.04, 0.04, 0.05), k)
+	# the home screen has no sky: behind the scene is one flat night colour (no gradient, no horizon),
+	# so nothing shows as a band at the top of wide phone screens
+	var night := Color(0.07, 0.1, 0.13)
+	_sky_mat.sky_top_color = Color(0.22, 0.42, 0.72).lerp(night, k)
+	_sky_mat.sky_horizon_color = Color(0.78, 0.74, 0.62).lerp(night, k)
+	_sky_mat.ground_horizon_color = Color(0.5, 0.45, 0.35).lerp(night, k)
+	_sky_mat.ground_bottom_color = Color(0.2, 0.18, 0.15).lerp(night, k)
+	_sky_mat.sun_angle_max = lerpf(20.0, 0.0, k)
 	_env.ambient_light_energy = lerpf(0.8, 0.45, k)
 	_env.fog_light_color = Color(0.72, 0.7, 0.62).lerp(Color(0.13, 0.18, 0.25), k)
 	sun.light_energy = lerpf(1.15, 0.3, k)

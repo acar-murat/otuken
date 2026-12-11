@@ -108,8 +108,8 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 - **Sky:** on wide phone screens a lighter blue strip with a hard lower edge filled the top of the
   home screen: the dusk sky above the horizon (0.2, 0.28, 0.36) was much lighter than the ground
-  colour below it. `_apply_dusk()` now uses one night colour on both sides of the horizon and a
-  darker top, so the scene's night reaches the top edge. Checked at 1480×640 (touch).
+  colour below it. `_apply_dusk()` now gives the home screen no sky at all: top, horizon and
+  ground are one flat night colour, so the scene's night reaches the top edge. Checked at 1480×640 (touch).
 
 ### 2026-12-11: login emblem fits beside the card on any screen
 
