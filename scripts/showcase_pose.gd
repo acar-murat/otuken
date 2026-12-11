@@ -17,11 +17,14 @@ const STYLE := {
 	sulmus = [2.0, 1.5, 20.0, ["shrug", "beckon", "look"]],
 	erlik = [5.0, 2.4, 6.0, ["loom", "raise", "nod"]],
 }
+## The move a hero greets you with when picked (#30): their signature, from the story.
+const INTRO := { alp = "flourish", asena = "howl", mergen = "draw", umay = "bless", tepegoz = "loom", albasti = "flicker", sulmus = "beckon", erlik = "raise" }
 const LEN := { howl = 2.6, draw = 2.2, loom = 2.8, bless = 2.6, flicker = 1.4, scan = 2.4 }
 
 signal move(name: String)   ## a move starts (the showcase adds its effect)
 
 var hero := "alp"
+var intro := false            ## play the greeting first (set when the hero was just picked)
 var _t := 0.0
 var _last := -1.0
 var _next := 3.0
@@ -138,6 +141,9 @@ func _tick_move(dt: float, st: Array) -> void:
 		return
 	if _forced != "":
 		_move = _forced
+	elif intro:
+		intro = false
+		_move = INTRO.get(hero, "look")
 	else:
 		if _bag.is_empty():   # every move once before any repeats
 			_bag = (st[3] as Array).duplicate()

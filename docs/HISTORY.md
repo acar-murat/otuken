@@ -102,6 +102,23 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: a hero greets you when picked (#30 finished)
+
+- **The intro**, about 2.5 s:
+  - The new hero starts slightly small and sunk into the dais, rises onto it (0.6 s, with a small overshoot)
+    and turns in to face you from behind.
+  - A light in their colour flashes over the dais and fades.
+  - Every brazier flares (`FlameLight.flare`).
+  - Half a second in, they play their signature move: Alp flourishes, Asena howls, Mergen draws, Umay
+    blesses, Tepegöz looms, Albastı flickers, Şulmus beckons, Erlik raises his arms.
+- **Already in place from before:** a breathing idle at each hero's own tempo, glances, and 3 story moves
+  every 6-12 s (`ShowcasePose`).
+- **The pedestal:** the Sun Dais from the owner's reference replaced the planned "Kurgan Dais".
+  Customising it per hero is future issue #31.
+- **Test switch:** `OTUKEN_PICK=<hero>` picks that hero on the home screen at 6 s.
+
+![hero intro](history/hero_intro.png)
+
 ### 2026-12-11: player statistics (#21)
 
 - **Storage:** `scripts/stats.gd` keeps the career totals, each hero's record and each mode's record in

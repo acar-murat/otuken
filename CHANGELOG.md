@@ -4,6 +4,7 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 
 ## Unreleased
 
+- Picking a hero plays a short intro: they rise onto the dais and turn to you in a flash of their colour, the fires flare, and they greet you with their signature move.
 - A STATISTICS page: your career numbers, each hero's record and each mode's, saved on your device after every match.
 - A tutorial for new players (offered on the home screen, replayable from Settings), a how-to-win note the first time you play each mode, and matchups on each hero's story page.
 - The score at the top has no dark plate any more, like the health bars.

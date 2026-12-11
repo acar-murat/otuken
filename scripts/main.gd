@@ -67,6 +67,7 @@ var _cast_i := -1
 var _picked_once := false
 var _vnote_once := false
 var _tut_once := false
+var _pick_once := false
 var lines: VoiceLines
 var tutorial: Tutorial          ## the practice round, while it runs (#37)
 var _tk_step := -1
@@ -1171,6 +1172,7 @@ func _set_showcase(h: Dictionary) -> void:
 	if _showcase_key == h.key:
 		return
 	_showcase_key = h.key
+	var first := _showcase_model == null
 	if _showcase_model != null:
 		_showcase_model.queue_free()
 	_showcase_model = Unit.build_model(h, h.side, GameData.kit_of(h).radius / GameData.M, _showcase)
@@ -1182,11 +1184,40 @@ func _set_showcase(h: Dictionary) -> void:
 	if not sks.is_empty():
 		var pose := ShowcasePose.new()
 		pose.hero = h.key
+		if not first:   # just picked: greet with their signature move half a second in
+			pose.intro = true
+			pose._next = 0.5
 		pose.move.connect(_on_showcase_move)
 		(sks[0] as Skeleton3D).add_child(pose)
 	var amb := Showcase.ambience(h.key)
 	if amb != null:
 		_showcase_model.add_child(amb)
+	if not first:
+		_showcase_intro(h)
+
+
+## A hero was picked (#30): they turn in to face you and rise onto the dais in a flash of their colour,
+## and the dais fires flare up. Two to three seconds, then the idle takes over.
+func _showcase_intro(h: Dictionary) -> void:
+	var m := _showcase_model
+	_spin = -PI * 0.55   # facing away; the drift back turns them toward the camera
+	_spin_idle = 5.0
+	m.scale = Vector3.ONE * 0.9
+	m.position.y = -0.35
+	var tw := create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(m, "scale", Vector3.ONE, 0.6)
+	tw.tween_property(m, "position:y", 0.073, 0.6)
+	var flash := OmniLight3D.new()
+	flash.light_color = Color(h.color).lerp(Color.WHITE, 0.3)
+	flash.omni_range = 5.0
+	flash.light_energy = 4.0
+	flash.position = Vector3(0, 1.0, 0.6)
+	_showcase.add_child(flash)
+	var tf := create_tween()
+	tf.tween_property(flash, "light_energy", 0.0, 1.4).set_ease(Tween.EASE_IN)
+	tf.tween_callback(flash.queue_free)
+	for f in _showcase.find_children("*", "FlameLight", true, false):
+		(f as FlameLight).flare = 1.0
 
 
 ## A showcase move started: Albastı flickers out of sight for a moment, as if changing shape.
@@ -1241,6 +1272,10 @@ func _auto_tick(dt: float) -> void:
 		if want_panel.contains(":"):
 			screen.on_panel_button("set:tab:" + want_panel.get_slice(":", 1))
 
+	# OTUKEN_PICK=<hero> (tests, #30): pick that hero on the home screen at 6 s, to see the intro
+	if OS.get_environment("OTUKEN_PICK") != "" and state == State.MENU and _auto_t > 6.0 and not _pick_once:
+		_pick_once = true
+		on_button("hero:" + OS.get_environment("OTUKEN_PICK"))
 	# OTUKEN_TUTORIAL=1|walk (tests, #37): start the practice round from the menu
 	if OS.get_environment("OTUKEN_TUTORIAL") != "" and state == State.MENU and _auto_t > 4.0 and not _tut_once:
 		_tut_once = true
