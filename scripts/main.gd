@@ -46,6 +46,9 @@ var _shake := 0.0
 var _demo_restart := -1.0
 var _end_delay := -1.0
 var _loading_t := 0.0
+var _build_step := -1          ## next World.build_step while loading a new map, -1 when built
+var chosen_map := "otuken"     ## the mode picked on the home screen; built when a match starts
+var load_progress := 0.0       ## 0..1, shown by the loading screen
 
 # Automated test mode (simulator/emulator/CI): export feature "autotest", env OTUKEN_AUTOTEST=1,
 # or `-- --autotest` on the command line. OTUKEN_SHOTS=<dir> saves screenshots
@@ -73,6 +76,7 @@ func _ready() -> void:
 	Maps.current = Maps.get_map(Settings.map).key
 	if OS.get_environment("OTUKEN_MAP") != "":
 		Maps.current = Maps.get_map(OS.get_environment("OTUKEN_MAP")).key
+	chosen_map = Maps.current
 	var args := OS.get_cmdline_user_args()
 	_autotest = OS.has_feature("autotest") or OS.get_environment("OTUKEN_AUTOTEST") == "1" or args.has("--autotest")
 	_shots_dir = OS.get_environment("OTUKEN_SHOTS")
@@ -249,14 +253,16 @@ func _reset_and_start(what: String) -> void:
 	if match_node != null:
 		match_node.queue_free()
 		match_node = null
-	if Steppe.map_key != Maps.current:
-		_rebuild_world()
-	else:
+	if what == "match":
+		Maps.current = chosen_map
+	_build_step = 0 if Steppe.map_key != Maps.current else -1
+	if _build_step < 0:
 		world.reset_ground()
 	fx.recording = false
 	fx.rec = []
 	_pending = what
 	_loading_t = 0.0
+	load_progress = 0.0
 	state = State.LOADING
 
 
@@ -264,7 +270,7 @@ func _reset_and_start(what: String) -> void:
 func _lobby_button(a: String) -> void:
 	net_msg = ""
 	if a == "host":
-		var err := net.host(chosen.key, screen.lobby_pass())
+		var err := net.host(chosen.key, screen.lobby_pass(), chosen_map)
 		if err != OK:
 			net_msg = Loc.t("net_cant_host") % error_string(err)
 	elif a.begins_with("join:"):
@@ -322,6 +328,7 @@ func _lobby_button(a: String) -> void:
 
 ## A different map: a whole new field (ground, mounds, cover, landmarks, navigation).
 func _rebuild_world() -> void:
+	world.finish_jobs()
 	world.name = "OldWorld"
 	world.queue_free()
 	world = World.new()
@@ -357,11 +364,10 @@ func on_button(id: String) -> void:
 		Loc.set_lang("en" if Loc.lang == "tr" else "tr")
 	elif id.begins_with("map:"):
 		var key := id.get_slice(":", 1)
-		if key != Maps.current:
-			Maps.current = key
+		if key != chosen_map:   # remembered only; the map is built when the match starts (no restart)
+			chosen_map = key
 			Settings.map = key
 			Settings.save()
-			_reset_and_start("demo")
 	elif id.begins_with("diff:"):
 		difficulty = int(id.get_slice(":", 1))
 	elif (id == "again" or id == "menu" or id == "quit") and net.active():
@@ -488,7 +494,24 @@ func _physics_process(dt: float) -> void:
 	dt = minf(dt, 0.05)
 	match state:
 		State.LOADING:
+			if _build_step >= 0:
+				# one build step per frame so the loading bar is drawn and moves
+				if _build_step == 0:
+					world.finish_jobs()
+					world.name = "OldWorld"
+					world.queue_free()
+					world = World.new()
+					world.name = "World"
+					add_child(world)
+				world.build_step(_build_step)
+				_build_step += 1
+				load_progress = 0.6 * _build_step / World.BUILD_STEPS
+				if _build_step >= World.BUILD_STEPS:
+					_build_step = -1
+					apply_settings()
+				return
 			_loading_t += dt
+			load_progress = maxf(load_progress, 0.6 + 0.4 * maxf(world.ground_progress(), minf(_loading_t / 12.0, 0.9)))
 			if world.ground_ready() or _loading_t > 12.0:
 				if _loading_t > 12.0:
 					push_warning("ground not reported ready after 12 s; starting anyway")
@@ -955,6 +978,8 @@ func _auto_tick(dt: float) -> void:
 			if h.key == OS.get_environment("OTUKEN_HERO"):
 				chosen = h
 		_set_showcase(chosen)
+		if OS.get_environment("OTUKEN_SWITCH_MAP") != "":   # tests: pick another mode on the home screen first
+			on_button("map:" + Maps.get_map(OS.get_environment("OTUKEN_SWITCH_MAP")).key)
 		_reset_and_start("match")
 		Log.i("autotest", "starting a match as " + chosen.name)
 	if state == State.PLAYING and match_node.player.ai == null:

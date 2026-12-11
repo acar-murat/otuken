@@ -307,9 +307,21 @@ func _draw_all() -> void:
 			_name_box.visible = false
 
 
+## Loading: a dark screen with the mode and map name and a progress bar, so the player never
+## watches the map being put together.
 func _draw_loading() -> void:
-	draw_rect(Rect2(0, 0, vw, vh), Color(NIGHT, 0.6))
-	text(Rect2(0, vh * 0.45, vw, 40), Loc.t("loading"), 26, BONE, HORIZONTAL_ALIGNMENT_CENTER, true)
+	draw_rect(Rect2(0, 0, vw, vh), NIGHT)
+	var m: Dictionary = Maps.get_map(Maps.current)
+	var cy := vh * 0.42
+	text(Rect2(0, cy - 70, vw, 40), Loc.upper(Maps.txt(m, "mode_name")), 30, BONE, HORIZONTAL_ALIGNMENT_CENTER, true)
+	text(Rect2(0, cy - 30, vw, 24), Maps.txt(m, "name"), 16, GOLD, HORIZONTAL_ALIGNMENT_CENTER, true)
+	var bw := minf(520.0, vw * 0.6)
+	var r := Rect2((vw - bw) * 0.5, cy + 20, bw, 10)
+	var p := clampf(main.load_progress, 0.0, 1.0)
+	draw_rect(r, Color(0.12, 0.16, 0.24))
+	draw_rect(Rect2(r.position, Vector2(r.size.x * p, r.size.y)), GOLD)
+	frame(r, LINE, 1.0)
+	text(Rect2(r.position.x, r.end.y + 10, bw, 18), "%s  %d%%" % [Loc.t("loading"), roundi(p * 100.0)], 13, ASH, HORIZONTAL_ALIGNMENT_CENTER, true)
 
 
 # ------------------------------------------------------------------------------ home screen
@@ -474,7 +486,7 @@ func _draw_home() -> void:
 	for i in range(Maps.LIST.size() - 1, -1, -1):
 		var m: Dictionary = Maps.LIST[i]
 		var r := Rect2(cx, my - 52, cw, 48)
-		var on: bool = Maps.current == m.key
+		var on: bool = main.chosen_map == m.key
 		draw_rect(r, Color(0.16, 0.2, 0.3, 0.92) if on else (Color(0.1, 0.13, 0.2, 0.86) if _hover(r) else Color(0.06, 0.09, 0.14, 0.78)))
 		draw_rect(Rect2(r.position, Vector2(4, r.size.y)), GOLD if on else Color(ASH, 0.4))
 		text(Rect2(r.position + Vector2(16, 6), Vector2(cw - 24, 20)), Loc.upper(Maps.txt(m, "mode_name")), 16, BONE if on else ASH, HORIZONTAL_ALIGNMENT_LEFT, true)

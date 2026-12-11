@@ -21,9 +21,44 @@ var _nav_mesh: NavigationMesh
 var _nav_dirty := false
 var _nav_baking := false
 var _nav_wait := 0.0
+var _bake_task := -1
 
 
+const BUILD_STEPS := 6
+
+
+## Builds everything at once (boot). The loading screen calls build_step(0..BUILD_STEPS-1) instead,
+## one per frame, so its progress bar moves while the map is put together.
 func build() -> void:
+	for i in BUILD_STEPS:
+		build_step(i)
+
+
+func build_step(i: int) -> void:
+	match i:
+		0: _build_ground()
+		1:
+			scenery = Scenery.new()
+			scenery.name = "Scenery"
+			add_child(scenery)
+			scenery.build()
+		2:
+			_build_obstacles()
+			_build_walls()
+		3:
+			if Maps.mode() == "control":
+				_build_tree()
+			_build_landmarks()
+			_build_camps()
+			_build_herd()
+		4:
+			# one mesh per kind of stone, wood and felt instead of hundreds of parts (draw calls, shadows)
+			var merged := Props.merge(self)
+			Log.i("world", "voxels=%s terrain3d=%s physics=%s merged=%d parts" % [uses_voxels, uses_terrain3d, ProjectSettings.get_setting("physics/3d/physics_engine"), merged])
+		5: _setup_navigation()
+
+
+func _build_ground() -> void:
 	Steppe.init()
 	Steppe.reset_craters()
 	var mat := ShaderMaterial.new()
@@ -49,21 +84,6 @@ func build() -> void:
 	add_child(backdrop)
 	backdrop.setup()  # Terrain3D setup is async (texture generation); it fills in when ready
 
-	scenery = Scenery.new()
-	scenery.name = "Scenery"
-	add_child(scenery)
-	scenery.build()
-	_build_obstacles()
-	_build_walls()
-	if Maps.mode() == "control":
-		_build_tree()
-	_build_landmarks()
-	_build_camps()
-	_build_herd()
-	# one mesh per kind of stone, wood and felt instead of hundreds of parts (draw calls, shadows)
-	var merged := Props.merge(self)
-	_setup_navigation()
-	Log.i("world", "voxels=%s terrain3d=%s physics=%s merged=%d parts" % [uses_voxels, uses_terrain3d, ProjectSettings.get_setting("physics/3d/physics_engine"), merged])
 
 
 ## Replaces the ground with fresh, unbroken ground (craters gone) and re-bakes navigation.
@@ -84,6 +104,18 @@ func reset_ground() -> void:
 ## Ground height (including craters) at x, z.
 func height_at(x: float, z: float) -> float:
 	return Steppe.height(x, z)
+
+
+## How much of the ground around the spawns and the centre is ready, 0..1 (loading bar).
+func ground_progress() -> float:
+	var pts: Array[Vector3] = [Vector3.ZERO]
+	for sp in Steppe.SPAWN:
+		pts.append(Vector3(sp.x, 0.0, sp.y))
+	var n := 0
+	for p in pts:
+		if ground.is_ready_at(p):
+			n += 1
+	return float(n) / pts.size()
 
 
 func ground_ready() -> bool:
@@ -191,7 +223,15 @@ func _bake_navigation() -> void:
 	_nav_dirty = false
 	_nav_baking = true
 	# the whole job runs on a worker thread: sampling the ground is ~40k points, too slow for a frame
-	WorkerThreadPool.add_task(_bake_job.bind(_nav_mesh.duplicate() as NavigationMesh, Steppe.obstacles.duplicate(), Steppe.walls.duplicate()))
+	_bake_task = WorkerThreadPool.add_task(_bake_job.bind(_nav_mesh.duplicate() as NavigationMesh, Steppe.obstacles.duplicate(), Steppe.walls.duplicate()))
+
+
+## Waits for a navigation bake still running on a worker thread. Call before freeing the world:
+## the job uses this node, and finishing on a freed world crashed (slow phones, quick map changes).
+func finish_jobs() -> void:
+	if _bake_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_bake_task)
+		_bake_task = -1
 
 
 func _bake_job(mesh: NavigationMesh, obstacles: Array, walls: Array) -> void:
@@ -247,6 +287,9 @@ func _on_baked(mesh: NavigationMesh) -> void:
 
 
 func _apply_nav(mesh: NavigationMesh) -> void:
+	if _bake_task >= 0 and WorkerThreadPool.is_task_completed(_bake_task):
+		WorkerThreadPool.wait_for_task_completion(_bake_task)   # releases the finished task
+		_bake_task = -1
 	nav_region.navigation_mesh = mesh
 	_nav_baking = false
 	nav_ready = mesh.get_polygon_count() > 0

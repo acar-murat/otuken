@@ -852,6 +852,7 @@ func add_hut(parent: Node3D, len: float, depth: float, h: float, seed_value: int
 		var mi := part as MeshInstance3D
 		var xf := mi.transform
 		model.remove_child(mi)
+		mi.owner = null
 		var mat := mi.mesh.surface_get_material(0)
 		if mat != null and mat.resource_name == "adobe":
 			mi.material_override = _adobe()
@@ -945,6 +946,7 @@ func _add_animal(parent: Node3D, file: String, at: Vector3, yaw: float, coat: Co
 		var mi := part as MeshInstance3D
 		var xf := mi.transform
 		model.remove_child(mi)
+		mi.owner = null
 		var mat := mi.mesh.surface_get_material(0)
 		if mat != null and mat.resource_name == "coat":
 			mi.material_override = coat_mat

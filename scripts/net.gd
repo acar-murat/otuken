@@ -83,7 +83,7 @@ func my_id() -> int:
 
 # ------------------------------------------------------------------------------ rooms
 
-func host(hero_key: String, pwd := "") -> Error:
+func host(hero_key: String, pwd := "", map := "") -> Error:
 	leave()
 	_peer = ENetMultiplayerPeer.new()
 	var err := _peer.create_server(PORT, MAX_PLAYERS - 1)
@@ -93,7 +93,7 @@ func host(hero_key: String, pwd := "") -> Error:
 	multiplayer.multiplayer_peer = _peer
 	role = Role.HOST
 	room_name = Loc.t("net_room_of") % my_name
-	map_key = Maps.current
+	map_key = map if map != "" else Maps.current
 	password = pwd.strip_edges()
 	locked = password != ""
 	players = { 1: { name = my_name, hero = hero_key, team = 0, ready = true, loaded = false, uid = Settings.my_id(), group = _my_group_tag() } }
