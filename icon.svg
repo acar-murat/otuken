@@ -8,38 +8,9 @@
   </defs>
 <rect width="512" height="512" rx="92" fill="url(#sky)"/>
 <g transform="translate(25.6 25.6) scale(0.9)">
-  <defs>
-    <clipPath id="disc"><circle cx="256" cy="256" r="231"/></clipPath>
-  </defs>
-  <!-- crescent and star, as on the flag: white, the crescent opening to the right -->
-  <path fill="#ffffff" fill-rule="evenodd" d="M 250 62 A 142 142 0 1 0 250 346 A 142 142 0 1 0 250 62 Z M 284 86 A 114 114 0 1 1 284 314 A 114 114 0 1 1 284 86 Z"/>
-  <polygon fill="#ffffff" transform="translate(366 190) rotate(-18)" points="0,-44 10.3,-14.2 41.8,-13.6 16.7,5.4 25.9,35.6 0,17.6 -25.9,35.6 -16.7,5.4 -41.8,-13.6 -10.3,-14.2"/>
-  <g clip-path="url(#disc)" fill="#0a1e2a">
-    <!-- the Ötüken ridge -->
-    <path d="M 0 512 L 0 404 L 96 384 L 150 396 L 238 364 L 300 380 L 360 372 L 420 384 L 512 366 L 512 512 Z"/>
-    <!-- a grey wolf sitting on the ridge, head raised, howling at the crescent -->
-    <path d="M 118 396 C 90 394 86 344 120 322 C 136 300 142 270 146 246 C 148 236 150 228 152 222
-             L 144 194 L 158 211 L 161 192 L 171 211
-             C 180 206 190 200 200 192 L 226 170 L 230 177 L 213 194 L 224 194 L 207 208
-             C 201 214 195 220 191 226 L 198 232 L 190 236 L 199 244 L 192 248
-             C 199 270 201 290 201 310 L 205 386 L 218 392 L 218 397 L 186 397 L 188 334
-             C 182 342 176 347 170 351 L 172 388 L 184 392 L 184 397 Z"/>
-    <path d="M 122 394 C 96 398 68 390 56 370 C 74 380 94 382 120 380 Z"/>
-    <!-- a Göktürk warrior: pointed helmet, kaftan, bow on his back, holding a tuğ -->
-    <path fill="none" stroke="#0a1e2a" stroke-width="5" stroke-linecap="round" d="M 334 232 Q 300 276 326 324"/>
-    <path d="M 336 222 L 350 176 L 364 222 Z"/>
-    <rect x="333" y="219" width="34" height="5" rx="2"/>
-    <circle cx="350" cy="232" r="12"/>
-    <path d="M 340 240 L 362 240 L 364 248 L 338 248 Z"/>
-    <path d="M 330 252 C 336 246 366 246 372 252 L 378 262 L 398 246 L 404 254 L 382 276 L 380 296
-             L 388 344 L 368 348 L 366 392 L 356 392 L 352 350 L 348 350 L 344 392 L 334 392 L 332 348
-             L 312 344 L 320 296 L 322 270 Z"/>
-    <rect x="320" y="292" width="62" height="7" rx="2" fill="#e8b84a"/>
-    <rect x="399" y="150" width="6" height="244"/>
-    <path d="M 402 156 C 392 172 388 196 392 222 C 396 206 398 190 400 176 C 402 196 406 214 414 226 C 416 204 412 178 402 156 Z"/>
-    <path d="M 402 132 L 408 152 L 396 152 Z" fill="#e8b84a"/>
-  </g>
-  <!-- the gold ring of the steppe -->
-  <circle cx="256" cy="256" r="236" fill="none" stroke="#e8b84a" stroke-width="10"/>
+  <!-- Simple mark: a white crescent and star over one dark ridge line (the Ötüken mountains). -->
+  <path fill="#ffffff" fill-rule="evenodd" d="M 240 104 A 128 128 0 1 0 240 360 A 128 128 0 1 0 240 104 Z M 272 126 A 102 102 0 1 1 272 330 A 102 102 0 1 1 272 126 Z"/>
+  <polygon fill="#ffffff" transform="translate(350 214) rotate(-18)" points="0,-40 9.4,-12.9 38,-12.4 15.2,4.9 23.5,32.4 0,16 -23.5,32.4 -15.2,4.9 -38,-12.4 -9.4,-12.9"/>
+  <path fill="#0a1e2a" d="M 96 404 L 176 330 L 220 366 L 286 300 L 352 370 L 384 346 L 432 404 Z"/>
 </g>
 </svg>
