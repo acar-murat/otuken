@@ -122,9 +122,9 @@ func setup(w: World, effects: Fx, is_demo: bool, player_hero: Dictionary, diffic
 		var foes := _pick_heroes(TEAM_SIZE, [])
 		for i in foes.size():
 			_spawn(foes[i], 1, false, i, GameData.DIFFICULTY[difficulty])
-	else:
+	else:   # the menu's demo: 2 v 2 is enough scenery, and a fifth of the work of a real match (#53)
 		for t in 2:
-			var team := _pick_heroes(TEAM_SIZE, [])
+			var team := _pick_heroes(2, [])
 			for i in team.size():
 				_spawn(team[i], t, false, i, GameData.DIFFICULTY[1])
 	world.set_point_owner(-1)
@@ -227,6 +227,9 @@ func _ffa_spot(u: Unit) -> Vector2:
 var _team_rids: Array = [[], [], [], [], [], [], [], []]   ## per team: body RIDs, so shots pass through allies
 
 
+const BRAIN_EVERY := 3   ## bots think every third tick (20 Hz at 60 ticks)
+var _tick := 0
+var _brain_last := {}    ## Unit -> its last decision
 var prof := {}   ## OTUKEN_PERF: worst microseconds per step section
 var _profiling := OS.get_environment("OTUKEN_PERF") == "1"
 var _pt := 0
@@ -245,6 +248,7 @@ func _mark(name: String) -> void:
 func step(dt: float, pc: Dictionary) -> void:
 	_mark("")
 	time += dt
+	_tick += 1
 	for t in 2:
 		_team_rids[t].clear()
 	for u in units:
@@ -340,10 +344,18 @@ func _update_unit(u: Unit, dt: float, pc: Dictionary) -> void:
 	elif practice and not u.is_player:
 		raw = {}   # practice dummies: they stand and take it
 	else:
-		var t0 := Time.get_ticks_usec() if _profiling else 0
-		raw = Brain.think(self, u, dt)
-		if _profiling:
-			_acc["brain"] = _acc.get("brain", 0) + Time.get_ticks_usec() - t0
+		# Bots decide at 20 Hz, staggered so a third of them think each tick (#52); in between they
+		# keep moving and firing on their last decision, and one-shot presses are not repeated.
+		var slot := (_tick + units.find(u)) % BRAIN_EVERY
+		if slot == 0 or not _brain_last.has(u):
+			var t0 := Time.get_ticks_usec() if _profiling else 0
+			raw = Brain.think(self, u, dt * BRAIN_EVERY)
+			_brain_last[u] = raw
+			if _profiling:
+				_acc["brain"] = _acc.get("brain", 0) + Time.get_ticks_usec() - t0
+		else:
+			var last: Dictionary = _brain_last[u]
+			raw = { move = last.get("move", Vector2.ZERO), fire = last.get("fire", false), alt = last.get("alt", false) }
 	var c := { move = raw.get("move", Vector2.ZERO), jump = raw.get("jump", false), fire = raw.get("fire", false),
 		alt = raw.get("alt", false), skill = raw.get("skill", false), skill2 = raw.get("skill2", false), ult = raw.get("ult", false) }
 	if not u.can_act() or u.status("under"):

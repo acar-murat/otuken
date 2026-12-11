@@ -4,6 +4,8 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 
 ## Unreleased
 
+- Fixed: installed builds (phone and PC) did not include the online settings, so they skipped sign-in and could not send feedback.
+- Smoother play: the menu's background match is 2 v 2 instead of 5 v 5, bots decide 20 times a second instead of every frame, and a slow frame can no longer pile up more than 4 physics steps.
 - Sign up and sign in with email and password too. After signing up you confirm your email (click the link, or type the code once emails carry one), then press I CONFIRMED, SIGN IN. Forgot your password? A code by email sets a new one.
 - You sign in to play: a new login page over the night steppe, with Google (Apple coming soon), runes drifting along the edges and embers rising. Your first sign-in makes your account; a sign-up page then asks for the name other riders see and your avatar.
 - Fixed: the Google, Apple and Sign out buttons, and picking an avatar, did nothing when pressed.

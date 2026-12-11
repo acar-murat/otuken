@@ -102,6 +102,19 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: exports carry backend.cfg; first performance steps (#50–#58)
+
+- **Why the phone build let you play without signing in:** exports only pack resources plus the
+  preset's `include_filter`, and `backend.cfg` was not in it, so `Backend.configured()` was false
+  and the login gate stood aside (offline mode). All four presets now include it.
+- **Performance research** (report in the maister repo, issues #50–#58). Measured on the dev PC
+  (debug, 1600×900, bot match): 16–27 FPS; process 26–57 ms even with HUD, shadows and grass off,
+  so much of the frame is outside the timed game steps (rendering CPU and node processing).
+- **Done now:** the menu demo is 2 v 2 (#53); `max_physics_steps_per_frame=4` (#54); bots run
+  `Brain.think` every third tick, staggered, keeping move/fire in between (#52); far lights fade
+  at 40–48 m; HUD fonts cache 1024 lines. Shadows were already off for grass, VFX and rings, and
+  the sun uses at most 2 splits (#55).
+
 ### 2026-12-11: email sign-up and sign-in
 
 ![Login with the email option](history/2026-12-11-login-email.png)
