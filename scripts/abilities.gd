@@ -134,6 +134,8 @@ static func _skill(m: Match, u: Unit) -> bool:
 	match String(u.hero.key):
 		"alp":   # Felt Shield
 			u.shield_t = 3.0
+			if u.is_player:
+				m.sound.emit("shield")
 			m.vfx.glow(u.chest() + Vector3(cos(u.ang), 0, sin(u.ang)) * 0.7, GOLD, 1.4, 0.3)
 		"asena":   # Sirius: starlight blinds the foes in front of her
 			var eye := u.eye() + u.aim_dir() * 0.6
@@ -259,6 +261,8 @@ static func _skill2(m: Match, u: Unit) -> bool:
 
 static func _dash(u: Unit, kind: String, dir: Vector2, speed: float, t: float, dmg: float) -> void:
 	u.dashing = true
+	if u.is_player and u.get_parent() is Match:
+		(u.get_parent() as Match).sound.emit("dash")
 	u.dash_kind = kind
 	u.dash_t = t
 	u.dash_vel = dir.normalized() * speed

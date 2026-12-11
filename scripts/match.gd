@@ -68,6 +68,7 @@ var fx: Fx
 var vfx: Vfx
 var units: Array[Unit] = []
 var player: Unit
+var _heal_snd_t := -10.0
 var _dmg_log := OS.get_environment("OTUKEN_DMGLOG") == "1"
 var next_hero := {}            ## picked by the player while dead; used at their next respawn
 var hero_changed := false      ## set when the player respawned as another hero (main rebuilds the view)
@@ -388,6 +389,9 @@ func heal(src: Unit, t: Unit, amt: float) -> void:
 		return
 	# health first, then armour, then shields
 	var a := minf(amt, t.max_hp - t.hp)
+	if t.is_player and a >= 15.0 and time - _heal_snd_t > 1.5:   # a real heal, not the aura's trickle
+		_heal_snd_t = time
+		sound.emit("heal")
 	t.hp += a
 	var rest := amt - a
 	var b := minf(rest, t.armor_max - t.armor)
@@ -514,6 +518,8 @@ func _kill(t: Unit, src: Unit) -> void:
 		vfx.smoke(t.chest(), Color(0.3, 0.28, 0.26, 0.7), 1.0, 10, 1.2)
 	vfx.shockwave(t.global_position, 2.0, GameData.TEAM_COLOR[t.team], 0.5)
 	t.set_alive(false)
+	if t.is_player:
+		sound.emit("death")
 	if _dmg_log:   # tests: time from the first hit to the death (balance)
 		Log.i("ttk", "%s killed %s in %.2f s%s" % [src.hero.key, t.hero.key, time - float(t.get_meta("hit0", time)), " (player)" if src.is_player else ""])
 		t.remove_meta("hit0")
@@ -1047,6 +1053,8 @@ func _respawn(u: Unit, slot: int) -> void:
 	u.saved_used = false
 	u.respawn = 0.0
 	_place_at_spawn(u, slot)
+	if u.is_player:
+		sound.emit("respawn")
 	if u.ai != null:
 		u.ai.tgt = null
 

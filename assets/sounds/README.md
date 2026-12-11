@@ -21,6 +21,19 @@ to mono Ogg Vorbis.
 | boom.ogg | [BODY FALL - V HVY - DIRT](https://freesound.org/s/504626/) | leonelmail | slams, craters, comet |
 | howl.ogg | [Wolf howl](https://freesound.org/s/398430/) | NaturesTemper | spirit wolves |
 | fire.ogg | [Bonfire.wav](https://freesound.org/s/364992/) | forfie | ember fire zone |
+| menu_music.ogg | [Throat Singing in a Cave](https://freesound.org/s/816640/) | ItsThatRoboGuy | throat singing |
+| wind.ogg | [countryside distand birds light wind](https://freesound.org/s/422578/) | Martin.Sadoux | steppe wind |
+| ui_click.ogg | [SFX UI Button Click](https://freesound.org/s/253168/) | suntemple | ui click |
+| horn.ogg | [Dark Cave Horns Fantasy Creatures War Thriller Scary Atmo Ambience Atmosphere Surround.wav](https://freesound.org/s/609422/) | szegvari | war horn |
+| win.ogg | [Fanfare 3 - Rpg](https://freesound.org/s/607407/) | colorsCrimsonTears | victory fanfare |
+| lose.ogg | [Sad video game music atmosphere [LOOP]](https://freesound.org/s/832382/) | DAN2008 | defeat sad |
+| jump.ogg | [Woosh - Metal Skimmer 1 (slowed)](https://freesound.org/s/742955/) | Sadiquecat | jump whoosh |
+| shield.ogg | [magicShield_block.wav](https://freesound.org/s/570853/) | rafaelzimrp | shield block |
+| heal.ogg | [Healing Spell](https://freesound.org/s/880761/) | Qvantor | heal spell |
+| death.ogg | [Medium Male Pain Grunts](https://freesound.org/s/610998/) | unfa | death grunt |
+| respawn.ogg | [Magic, Spell, Sorcery, Enchant, Appear, Ghost](https://freesound.org/s/522694/) | julianmateo_ | magic appear |
+| dash.ogg | [Whoosh / Dash](https://freesound.org/s/521999/) | Kastenfrosch | dash whoosh |
+| gong.ogg | [Gong with flute](https://freesound.org/s/213096/) | SoundsExciting | gong |
 
 Licences were checked on each sound's page on 2026-12-09. The UI tones (tap, cap, win, lose) are
 still synthesised in `scripts/sfx.gd`.

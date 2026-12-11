@@ -102,6 +102,15 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: sounds and home music (#6, #9)
+
+- **What:** 13 CC0 clips from Freesound in `assets/sounds/` (menu_music, wind, ui_click, horn, win, lose, jump, shield, heal, death, respawn, dash, gong). Every source and author is listed in `assets/sounds/README.md`.
+- **Tool:** `tools/freesound_fetch.py <name> "<query>" <max_s> [--music] [--skip N]`. It searches Freesound, opens the sound page to confirm the CC0 licence, downloads the public HQ preview (no API key needed), trims it, runs ffmpeg loudnorm, writes .ogg and adds a README row. Needs ffmpeg on PATH.
+- **Code:** `sfx.gd` has MIX entries per sound and a `FILE` alias map (`tap`→ui_click, `cap`→gong). `set_music(menu)` plays the looping menu music plus wind on the home screen; in a match the music stops and the wind gets quieter. `Settings.music_volume` (default 0.6) has a slider in the Sound tab (`set:mvol` → `sfx.refresh_music()`).
+- **Hooks:** main.gd calls `set_music(true)` when the demo scene starts (home) and `set_music(false)` + `play("horn")` when a match starts. match.gd emits `death`/`respawn` for the player; `heal` when the player gets ≥15 HP in one heal with a 1.5 s gap (so the healing aura's trickle stays silent). abilities.gd emits `shield` and `dash` for the player.
+- **Problem:** `dash` was first emitted through a variable that does not exist in that function; it now goes through `u.get_parent() as Match`.
+- **Why not an MCP:** no sound MCP was safer or simpler than Freesound's CC0 filter plus a licence check per clip. Other CC0 sources if more are needed: Kenney audio packs, OpenGameArt (filter CC0), Sonniss GDC bundles (royalty-free licence, read it first).
+
 ### 2026-12-11: Android crash (#13) found and fixed
 
 - **Cause:** the game's own logs on the phone (`adb exec-out run-as com.otuken.arena cat files/logs/<file>`)

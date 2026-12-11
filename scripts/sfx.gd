@@ -36,7 +36,16 @@ const MIX := {
 	"orb": [-6.0, 0.05], "strike": [-6.0, 0.05], "skill": [-5.0, 0.04], "ult": [-2.0, 0.0],
 	"kill": [-7.0, 0.0], "hurt": [-4.0, 0.08], "boom": [-1.0, 0.06], "howl": [-6.0, 0.05],
 	"fire": [-6.0, 0.05], "sparkle": [-6.0, 0.0], "tick": [-9.0, 0.0], "headshot": [-3.0, 0.0],
+	"tap": [-8.0, 0.03], "win": [-4.0, 0.0], "lose": [-5.0, 0.0], "cap": [-6.0, 0.0], "horn": [-5.0, 0.0],
+	"death": [-4.0, 0.05], "respawn": [-7.0, 0.0], "shield": [-5.0, 0.05], "dash": [-5.0, 0.06],
+	"heal": [-9.0, 0.03], "jump": [-9.0, 0.08],
 }
+## Clips whose file has another name (CC0 sounds fetched by tools/freesound_fetch.py).
+const FILE := { "tap": "ui_click", "cap": "gong" }
+
+var _music: AudioStreamPlayer
+var _wind: AudioStreamPlayer
+var _music_on := false
 
 
 func _ready() -> void:
@@ -61,7 +70,7 @@ func _ready() -> void:
 	_make("headshot", 1760, 1660, 0.16, Wave.SINE, 0.45)
 	_clips["headshot"] = _mix2(_clips["headshot"], _clips["tick"])
 	for clip_name in MIX:
-		var path: String = DIR + clip_name + ".ogg"
+		var path: String = DIR + String(FILE.get(clip_name, clip_name)) + ".ogg"
 		if ResourceLoader.exists(path):
 			_clips[clip_name] = load(path)
 	for i in 12:
@@ -172,6 +181,46 @@ func _mix2(a: AudioStreamWAV, b: AudioStreamWAV) -> AudioStreamWAV:
 	var s := a.duplicate() as AudioStreamWAV
 	s.data = d
 	return s
+
+
+## Home screen: throat singing over the steppe wind. In a match: only the wind, quieter.
+## Both loop and follow Settings.music_volume (sound effects follow the master volume).
+func set_music(menu: bool) -> void:
+	if _music == null:
+		_music = AudioStreamPlayer.new()
+		_wind = AudioStreamPlayer.new()
+		for pair in [[_music, "menu_music"], [_wind, "wind"]]:
+			var path: String = DIR + String(pair[1]) + ".ogg"
+			if ResourceLoader.exists(path):
+				var st: AudioStreamOggVorbis = load(path)
+				st.loop = true
+				(pair[0] as AudioStreamPlayer).stream = st
+			add_child(pair[0])
+	_music_on = menu
+	_apply_music()
+
+
+func _apply_music() -> void:
+	if _music == null:
+		return
+	var v := Settings.music_volume
+	var off := muted or v <= 0.001
+	_music.volume_db = linear_to_db(maxf(v, 0.001)) - 8.0
+	_wind.volume_db = linear_to_db(maxf(v, 0.001)) - (14.0 if _music_on else 20.0)
+	if _music_on and not off and _music.stream != null:
+		if not _music.playing:
+			_music.play()
+	elif _music.playing:
+		_music.stop()
+	if not off and _wind.stream != null:
+		if not _wind.playing:
+			_wind.play()
+	elif _wind.playing:
+		_wind.stop()
+
+
+func refresh_music() -> void:
+	_apply_music()
 
 
 func play(clip_name: String) -> void:

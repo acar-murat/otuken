@@ -227,6 +227,7 @@ func _start_pending() -> void:
 	if _pending == "demo":
 		match_node.setup(world, fx, true, {}, 1)
 		state = State.MENU
+		sfx.set_music(true)
 		_showcase.visible = true
 		_demo_restart = -1.0
 	else:
@@ -252,6 +253,8 @@ func _start_pending() -> void:
 		match_node.shake.connect(func(_a: float) -> void: screen.show_hurt())
 		match_node.hurt_from.connect(screen.add_hit_dir)
 		state = State.PLAYING
+		sfx.set_music(false)
+		sfx.play("horn")   # the war horn: the fight begins
 		capture_mouse()
 	_pending = ""
 

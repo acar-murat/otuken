@@ -10,6 +10,7 @@ static var third_person := true   ## default view; first person is an option
 static var sensitivity := 1.0     ## look speed multiplier, 0.4 .. 2.0
 static var invert_y := false
 static var volume := 0.8          ## 0 .. 1
+static var music_volume := 0.6    ## home music and wind, 0 .. 1
 static var quality: int = Quality.HIGH
 static var show_fps := false
 static var map := "otuken"
@@ -124,6 +125,7 @@ static func load_all() -> void:
 	sensitivity = clampf(cfg.get_value("game", "sensitivity", sensitivity), 0.4, 2.0)
 	invert_y = cfg.get_value("game", "invert_y", invert_y)
 	volume = clampf(cfg.get_value("game", "volume", volume), 0.0, 1.0)
+	music_volume = clampf(cfg.get_value("game", "music_volume", music_volume), 0.0, 1.0)
 	set_preset(clampi(cfg.get_value("game", "quality", quality), Quality.LOW, Quality.CUSTOM))
 	render_scale = clampf(cfg.get_value("game", "render_scale", render_scale), 0.5, 1.0)
 	shadows = clampi(cfg.get_value("game", "shadows", shadows), 0, 2)
@@ -160,6 +162,7 @@ static func save() -> void:
 	cfg.set_value("game", "sensitivity", sensitivity)
 	cfg.set_value("game", "invert_y", invert_y)
 	cfg.set_value("game", "volume", volume)
+	cfg.set_value("game", "music_volume", music_volume)
 	cfg.set_value("game", "quality", quality)
 	cfg.set_value("game", "render_scale", render_scale)
 	cfg.set_value("game", "shadows", shadows)
