@@ -204,7 +204,7 @@ const OVER_COL := Color(0.45, 1.0, 0.72)
 ## points (50 on the small bars over heads) floating over the game. Health first (white, or the
 ## team colour over heads), then armour (yellow), then shields (turquoise), then overhealth (green)
 ## past the end. Missing points show as dim blocks; `ghost` (the PC panel) lights the points just
-## lost for a moment. Small bars get a faint 1 px shadow so they stay readable over the sky.
+## lost for a moment. Each block casts a faint 1-2 px shadow so it stays readable over sky and grass.
 func health_bar(r: Rect2, u: Unit, health_col: Color, big: bool, ghost := -1.0) -> void:
 	var full := u.total_max()
 	var span := maxf(full + u.over, 1.0)
@@ -228,8 +228,8 @@ func health_bar(r: Rect2, u: Unit, health_col: Color, big: bool, ghost := -1.0) 
 		var b := minf(span, a + step)
 		var x0 := r.position.x + i * (bw + gap)
 		var w := bw * (b - a) / step
-		if not big:
-			_block(Rect2(x0 + 1.0, r.position.y + 1.0, w, r.size.y), skew, Color(0, 0, 0, 0.45))
+		var sh := 1.5 if big else 1.0   # a faint drop shadow under each block, not a backing plate
+		_block(Rect2(x0 + sh, r.position.y + sh, w, r.size.y), skew, Color(0, 0, 0, 0.3 if big else 0.45))
 		_block(Rect2(x0, r.position.y, w, r.size.y), skew, Color(1, 1, 1, 0.2 if big else 0.28))   # empty
 		if ghost > tot and ghost > a and tot < b:
 			var g0 := maxf(a, tot)

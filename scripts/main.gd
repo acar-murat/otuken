@@ -63,6 +63,7 @@ var _auto_t := 0.0
 var _stuck_last := -1
 var _auto_next := 0.0
 var _pit_t := -1.0
+var _cast_i := -1
 var _auto_dug := false
 var _auto_nav_seen := 0
 var _shots_dir := ""
@@ -1124,6 +1125,18 @@ func _auto_tick(dt: float) -> void:
 		if OS.get_environment("OTUKEN_PIT") != "":
 			match_node.player.place(Vector2(-6.0, 1.5))
 			_pit_t = match_node.time
+	# OTUKEN_CAST=1 (tests): the player casts alt, skill, skill2 and ult in turn every 2 s, ignoring
+	# cooldowns, so screenshots catch every effect from the player's own view
+	if OS.get_environment("OTUKEN_CAST") != "" and state == State.PLAYING and match_node.player.alive and match_node.time > 3.0:
+		var slot_i := int((match_node.time - 3.0) / 2.0)
+		if slot_i != _cast_i:
+			_cast_i = slot_i
+			var slot: String = ["alt", "skill", "skill2", "ult"][slot_i % 4]
+			if slot == "ult":
+				Abilities.ult(match_node, match_node.player)
+			else:
+				Abilities.use(match_node, match_node.player, slot)
+			Log.i("autotest", "cast %s at %.1f s" % [slot, match_node.time])
 	if _pit_t > 0.0 and match_node.time - _pit_t > 0.5:
 		var pp: Vector2 = match_node.player.pos2()
 		if pp.distance_to(Vector2(-6.0, 1.5)) > 4.5:
