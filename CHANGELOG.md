@@ -4,6 +4,9 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 
 ## Unreleased
 
+- Change hero any time in a match: the hero button next to pause (H on PC) or CHANGE HERO in the pause menu. In your spawn area the change is instant, elsewhere you come back as the new hero at your next respawn.
+- Pick your hero right on the play page before starting.
+- Skill effects are calmer: they fade when right in front of the camera and glow less white, so your own skills no longer wash out the screen.
 - Changing hero and reading their story moved to the HEROES page (top bar): pick a hero, then press STORY next to SELECT. The home screen keeps only the hero and PLAY.
 - Craters can't become death pits any more: blasting the same spot again widens the hole instead of digging deeper (at most 1.2 m), and anyone stuck in a hole hops out by moving toward the edge.
 - The dais banners are richer: ram's horns, a rhombus border, Orkhon runes, a pointed hem with tassels. The star emblem is replaced by the Kut tree (tree of life).

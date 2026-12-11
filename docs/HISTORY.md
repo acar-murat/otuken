@@ -102,6 +102,31 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: easy hero choice before and during a match; skill effects toned down
+
+![Hero picker in a match, play page with the hero row, phone HUD with the hero button](history/hero_pick.png)
+
+- **Owner feedback:** choosing a hero before a match and changing it in a match must be easy ("couldn't
+  find the change in game"). It was only on the death screen, offline.
+- **In a match:** a hero button next to pause (and the mic): your portrait, `H` on PC; also CHANGE HERO in
+  the pause menu. Both open `_draw_hero_pick()` (big cards of your side's heroes, over the pause
+  screen; `screen.hero_pick`). `main.can_change_now()`: alive and within 10 m of your spawn point →
+  the change is instant (`Unit.change_hero`, as in Overwatch's spawn room); otherwise the pick waits
+  for the next respawn (`match.next_hero`) and "Next: X" shows beside the button. Online matches say
+  it is coming soon (the net code does not sync a hero change yet). Picking returns to the match.
+- **Before a match:** the play page shows a row of all eight heroes ("YOUR HERO") under the modes.
+- **Skill brightness (owner: "some skills so bright they nearly cover half the screen"):** `vfx.gd`.
+  All particle sprites fade out within 0.8–3.2 m of the camera (`distance_fade_mode` PIXEL_ALPHA on
+  the shared additive material), and the shockwave, beam and dome shaders fade by `length(VERTEX)`
+  the same way; less white-hot (ramps 0.5 → 0.25, ring 1.7 white → tinted), particles 25% dimmer,
+  beams 0.6 → 0.4, glow cores 0.7 → 0.5, fire zones start orange not white. Measured with a new
+  test hook `OTUKEN_CAST=1` (the player casts alt/skill/skill2/ult in turn every 2 s) and a screen
+  wash metric: Umay's light pillars, the worst case, went from white flares to pale shafts. Effects
+  as relevant objects (real arrows, wolf spirits) are a bigger art job, still to do.
+- **Also filed (owner's list):** #37 new-player guide, #38 proximity chat notice and mic icons,
+  #39 noise cancelling, #40 voice lines and a full Sound settings page; #4 (photo to hero) closed
+  for now.
+
 ### 2026-12-11: health bars exactly like Overwatch / Marvel Rivals, no plate (#32 redone)
 
 ![PC](history/ow_health_pc.png) ![Phone](history/ow_health_phone.png)

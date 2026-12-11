@@ -64,6 +64,7 @@ var _stuck_last := -1
 var _auto_next := 0.0
 var _pit_t := -1.0
 var _cast_i := -1
+var _picked_once := false
 var _auto_dug := false
 var _auto_nav_seen := 0
 var _shots_dir := ""
@@ -376,16 +377,38 @@ func on_button(id: String) -> void:
 	sfx.play("tap")
 	if id in ["resume", "quit", "menu", "ride", "again", "pause", "pause_toggle"]:
 		screen.close_panel()
+		screen.hero_pick = false
 	if id.begins_with("side:"):
 		side = int(id.get_slice(":", 1))
 		if chosen.side != side:
 			chosen = GameData.side(side)[0]
 		_set_showcase(chosen)
+	elif id == "hero_pick":   # in a match: the hero picker (over the pause screen)
+		if state == State.PLAYING and not match_node.over:
+			state = State.PAUSED
+			screen.reset_input()
+			release_mouse()
+		screen.hero_pick = state == State.PAUSED
+	elif id == "hero_back":
+		screen.hero_pick = false
 	elif id.begins_with("dead_hero:"):   # pick the hero to come back as
 		for h in GameData.HEROES:
 			if h.key == id.get_slice(":", 1) and match_node != null:
-				match_node.next_hero = h
 				chosen = h
+				var p := match_node.player
+				if p.alive and can_change_now() and h.key != p.hero.key:
+					p.change_hero(h)   # in the spawn area: right away, as in Overwatch
+					match_node.hero_changed = true
+					match_node.next_hero = {}
+					Log.i("match", "player changed to %s in the spawn area" % h.key)
+				else:
+					match_node.next_hero = h if h.key != p.hero.key else {}
+		if screen.hero_pick:   # picked from the in-match picker: back into the match
+			screen.hero_pick = false
+			if state == State.PAUSED:
+				state = State.PLAYING
+				screen.reset_input()
+				capture_mouse()
 	elif id.begins_with("hero:"):
 		for h in GameData.HEROES:
 			if h.key == id.get_slice(":", 1):
@@ -969,6 +992,15 @@ func _apply_dusk(dt: float) -> void:
 	sun.light_color = Color(1.0, 0.92, 0.8).lerp(Color(0.62, 0.72, 1.0), k)
 
 
+## The player may swap hero on the spot while standing in their own spawn area (or when there is
+## no match running); elsewhere the pick waits for the next respawn.
+func can_change_now() -> bool:
+	if match_node == null or match_node.player == null:
+		return true
+	var p := match_node.player
+	return p.alive and p.pos2().distance_to(p.home) < 10.0
+
+
 func _showcase_pos() -> Vector3:
 	return Vector3(0, Steppe.base_height(0.0, Steppe.HZ + 5.5), Steppe.HZ + 5.5)   # on the north bank
 
@@ -1125,6 +1157,10 @@ func _auto_tick(dt: float) -> void:
 		if OS.get_environment("OTUKEN_PIT") != "":
 			match_node.player.place(Vector2(-6.0, 1.5))
 			_pit_t = match_node.time
+	# OTUKEN_HEROPICK=1 (tests): opens the in-match hero picker 6 s in, for screenshots
+	if OS.get_environment("OTUKEN_HEROPICK") != "" and state == State.PLAYING and match_node.time > 6.0 and not screen.hero_pick and not _picked_once:
+		_picked_once = true
+		on_button("hero_pick")
 	# OTUKEN_CAST=1 (tests): the player casts alt, skill, skill2 and ult in turn every 2 s, ignoring
 	# cooldowns, so screenshots catch every effect from the player's own view
 	if OS.get_environment("OTUKEN_CAST") != "" and state == State.PLAYING and match_node.player.alive and match_node.time > 3.0:

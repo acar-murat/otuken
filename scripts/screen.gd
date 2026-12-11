@@ -47,6 +47,7 @@ var _move_cur := Vector2.ZERO
 var _look_id := -1
 var _look_last := Vector2.ZERO
 var _fire_id := -1
+var hero_pick := false   ## the in-match hero picker is open (over the pause screen)
 var _spin_id := -1        ## the finger turning the hero on the dais
 var _spin_mouse := false
 var _fire_last := Vector2.ZERO
@@ -641,6 +642,18 @@ func _draw_play_page() -> void:
 		text(Rect2(r.position + Vector2(18, rh * 0.56), Vector2(colw - 28, rh * 0.34)), Maps.txt(m, "name"), int(12 * ts), GOLD if on else Color(ASH, 0.8), HORIZONTAL_ALIGNMENT_LEFT, true)
 		hit(r, "map:" + m.key)
 		my += rh + 8.0
+	# your hero, picked right here before the match (the same list as the HEROES page)
+	_label(Vector2(lx, my + 18), Loc.t("your_hero"))
+	var hs := minf(64.0 * ts, (colw - 7.0 * 6.0) / 8.0)
+	for i in GameData.HEROES.size():
+		var h: Dictionary = GameData.HEROES[i]
+		var r := Rect2(lx + i * (hs + 6.0), my + 28.0, hs, hs)
+		var sel: bool = h == main.chosen
+		draw_rect(r, FELT2 if sel else (Color(0.100, 0.204, 0.220, 0.94) if _hover(r) else FELT))
+		frame(r, GOLD if sel else LINE, 2.0 if sel else 1.0)
+		token(h.key, r.get_center(), hs * 0.36, h.color if sel else GameData.TEAM_COLOR[h.side])
+		hit(r, "hero:%s" % h.key)
+	text(Rect2(lx, my + 34.0 + hs, colw, 18), Loc.upper(String(main.chosen.name)) + "  ·  " + Loc.upper(GameData.txt(GameData.kit_of(main.chosen), "role")), int(13 * ts), GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
 	# right: vs bots (rival strength + the big button), then vs players
 	_label(Vector2(rx, top + 14), Loc.t("rival"))
 	var dy := top + 24.0
@@ -969,6 +982,17 @@ func _draw_hud() -> void:
 			draw_circle(Vector2(safe.position.x + 22, sy + 9), 5.0, Color(0.45, 0.95, 0.5))
 			text(Rect2(safe.position.x + 32, sy, 200, 18), String(pl.name), 13, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
 			sy += 20.0
+
+	_mark("Hero button")
+	if not main.match_node.demo:
+		var hr := hero_rect()
+		draw_rect(hr, Color(0, 0, 0, 0.35) if not _hover(hr) else Color(1, 1, 1, 0.12))
+		frame(hr, Color(GOLD, 0.7))
+		token(u.hero.key, hr.get_center(), 19, u.hero.color, 1.5)
+		if not touch_mode:
+			text(Rect2(hr.position + Vector2(36, 34), Vector2(14, 14)), "H", 11, GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
+		if u.alive and not main.match_node.next_hero.is_empty():
+			stext(Rect2(hr.end.x + 8, hr.position.y + 18, 260, 16), Loc.t("next_hero") % String(main.match_node.next_hero.name), 12, GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
 
 	_mark("Player panel")
 	if touch_mode:
@@ -1457,18 +1481,56 @@ func _alive_counter(m: Match, u: Unit, top_right: Vector2) -> void:
 
 func _draw_pause() -> void:
 	draw_rect(Rect2(0, 0, vw, vh), Color(0.030, 0.065, 0.070, 0.8))
-	var p := Rect2((vw - 420.0) / 2.0, (vh - 362.0) / 2.0, 420, 362)
+	if hero_pick:
+		_draw_hero_pick()
+		return
+	var p := Rect2((vw - 420.0) / 2.0, (vh - 424.0) / 2.0, 420, 424)
 	draw_rect(p, FELT)
 	frame(p, LINE)
 	text(Rect2(p.position + Vector2(24, 18), Vector2(p.size.x - 48, 60)), Loc.t("paused"), 40, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
 	var y := p.position.y + 96.0
 	button(Rect2(p.position.x + 24, y, p.size.x - 48, 52), Loc.t("resume"), "resume", true, 20)
 	y += 62.0
+	button(Rect2(p.position.x + 24, y, p.size.x - 48, 52), Loc.t("change_hero"), "hero_pick", false, 18)
+	y += 62.0
 	var hb := (p.size.x - 56.0) / 2.0
 	button(Rect2(p.position.x + 24, y, hb, 52), Loc.t("settings"), "panel:settings", false, 17)
 	button(Rect2(p.position.x + 32 + hb, y, hb, 52), Loc.t("feedback"), "panel:feedback", false, 17)
 	y += 62.0
 	button(Rect2(p.position.x + 24, y, p.size.x - 48, 52), Loc.t("leave"), "quit", false, 18)
+
+
+## The in-match hero picker: your side's heroes as big cards. In the spawn area the change is
+## instant; elsewhere it waits for the next respawn (the card says which).
+func _draw_hero_pick() -> void:
+	var m: Match = main.match_node
+	var u := m.player
+	text(Rect2(0, vh * 0.12, vw, 44), Loc.t("change_hero"), 34, BONE, HORIZONTAL_ALIGNMENT_CENTER, true)
+	var note := Loc.t("pick_online") if main.net.active() else (Loc.t("pick_dead") if not u.alive else (Loc.t("pick_now") if main.can_change_now() else Loc.t("pick_next")))
+	text(Rect2(0, vh * 0.12 + 48, vw, 20), note, 14, GOLD, HORIZONTAL_ALIGNMENT_CENTER)
+	if not main.net.active():
+		var heroes := GameData.side(main.side)
+		var cw := minf(180.0, (vw - 80.0 - (heroes.size() - 1) * 14.0) / heroes.size())
+		var ch := cw * 1.25
+		var x0 := (vw - (heroes.size() * cw + (heroes.size() - 1) * 14.0)) / 2.0
+		var y0 := vh * 0.12 + 90.0
+		var nxt: Dictionary = m.next_hero if not m.next_hero.is_empty() else u.hero
+		for i in heroes.size():
+			var h: Dictionary = heroes[i]
+			var r := Rect2(x0 + i * (cw + 14.0), y0, cw, ch)
+			var sel: bool = h.key == nxt.key
+			draw_rect(r, FELT2 if sel else (Color(0.100, 0.204, 0.220, 0.94) if _hover(r) else FELT))
+			frame(r, GOLD if sel else LINE, 3.0 if sel else 1.0)
+			token(h.key, r.position + Vector2(cw / 2.0, ch * 0.4), cw * 0.3, h.color, 2.5)
+			text(Rect2(r.position + Vector2(0, ch * 0.72), Vector2(cw, 24)), Loc.upper(String(h.name)), int(clampf(cw * 0.1, 12, 18)), BONE, HORIZONTAL_ALIGNMENT_CENTER, true)
+			text(Rect2(r.position + Vector2(0, ch * 0.72 + 24), Vector2(cw, 16)), Loc.upper(GameData.txt(GameData.kit_of(h), "role")), 11, GOLD, HORIZONTAL_ALIGNMENT_CENTER, true)
+			hit(r, "dead_hero:" + String(h.key))
+	button(Rect2((vw - 200.0) / 2.0, vh - safe.position.y - 90.0, 200, 50), Loc.t("back_pause"), "hero_back", false, 17)
+
+
+## The hero button in a match, next to pause (and the mic): your hero's portrait; opens the picker.
+func hero_rect() -> Rect2:
+	return Rect2(safe.position + Vector2(132.0 if _mic_shown() else 72.0, 10), Vector2(52, 52))
 
 
 func _draw_end() -> void:
@@ -1544,6 +1606,8 @@ func _in_game() -> bool:
 func _game_region(p: Vector2) -> String:
 	if pause_rect().has_point(p):
 		return "pause"
+	if hero_rect().has_point(p):
+		return "hero"
 	if _mic_shown() and mic_rect().has_point(p):
 		return "mic"
 	if not touch_mode:
@@ -1607,6 +1671,8 @@ func _input(event: InputEvent) -> void:
 			if event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 				if pause_rect().has_point(event.position):
 					main.on_button("pause")
+				elif hero_rect().has_point(event.position):
+					main.on_button("hero_pick")
 				else:
 					main.capture_mouse()
 		else:
@@ -1640,6 +1706,7 @@ func _input(event: InputEvent) -> void:
 			KEY_Q: ult_q = true
 			KEY_SPACE: jump_q = true
 			KEY_ESCAPE, KEY_P: main.on_button("pause_toggle")
+			KEY_H: main.on_button("hero_pick")
 
 
 func _on_touch(index: int, p: Vector2, pressed: bool) -> void:
@@ -1664,6 +1731,7 @@ func _on_touch(index: int, p: Vector2, pressed: bool) -> void:
 	if pressed:
 		match _game_region(p):
 			"pause": main.on_button("pause")
+			"hero": main.on_button("hero_pick")
 			"mic": main.voice.ptt_down = not main.voice.ptt_down   # phones: tap to talk, tap to stop
 			"fire":
 				_fire_id = index
