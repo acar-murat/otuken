@@ -459,7 +459,7 @@ func _top_bar() -> void:
 		x += bw + 24.0
 	else:
 		if _emblem == null:
-			_emblem = load("res://icon.svg")
+			_emblem = load("res://assets/app_icon/logo_256.png")
 		draw_texture_rect(_emblem, Rect2(x, T + 9, 38, 38), false)
 		text(Rect2(x + 46, T + 12, 160, 34), "ÖTÜKEN", 30, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
 		x += 46.0 + bold.get_string_size("ÖTÜKEN", HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + 30.0
