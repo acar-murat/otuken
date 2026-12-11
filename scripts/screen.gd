@@ -810,6 +810,11 @@ func _draw_hud() -> void:
 		var g := cam.unproject_position(wp)
 		var bw := clampf(v.total_max() / 5.0, 36.0, 64.0)
 		health_bar(Rect2(g.x - bw / 2.0, g.y - 5, bw, 6), v, GameData.TEAM_COLOR[team_shown], false)
+		# names: allies always, enemies only up close (a disguised Albastı shows a made-up ally name)
+		if not foe or cam.global_position.distance_to(wp) < 22.0:
+			var shown := GameData.bot_name(v.get_instance_id() % 41, 5) if v.status("disguise") and foe else v.display_name()
+			text(Rect2(g.x - 89, g.y - 21, 180, 15), shown, 11, Color(0, 0, 0, 0.75), HORIZONTAL_ALIGNMENT_CENTER, true)   # shadow: readable on sky and grass
+			text(Rect2(g.x - 90, g.y - 22, 180, 15), shown, 11, Color(GameData.TEAM_COLOR[team_shown].lightened(0.35), 0.95), HORIZONTAL_ALIGNMENT_CENTER, true)
 		if seen_through:
 			var dg := g + Vector2(0, -14)
 			draw_colored_polygon(PackedVector2Array([dg + Vector2(0, -7), dg + Vector2(6, 0), dg + Vector2(0, 7), dg + Vector2(-6, 0)]),
@@ -953,14 +958,14 @@ func _draw_hud() -> void:
 				draw_rect(r, Color(GOLD, 0.8), false, 1.0)
 			# Right to left: victim, arrow, killer, each name in its own team colour.
 			var x := r.end.x - 12.0
-			for part in [[f.b, GameData.TEAM_COLOR[f.bt], true], ["  ▸  ", BONE, false], [f.a, GameData.TEAM_COLOR[f.at], true]]:
+			for part in [[f.b, GameData.TEAM_COLOR[f.bt], true, f.get("bh", f.b)], ["  ▸  ", BONE, false, ""], [f.a, GameData.TEAM_COLOR[f.at], true, f.get("ah", f.a)]]:
 				var fnt: Font = bold if part[2] else font
 				var w := fnt.get_string_size(part[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 				x -= w
 				text(Rect2(x, r.position.y, w + 2.0, r.size.y), part[0], 12, part[1], HORIZONTAL_ALIGNMENT_LEFT, part[2], true)
 				if part[2]:
 					var mine := String(part[0]).ends_with(Loc.t("you_lower"))
-					var hk := _key_of(String(part[0]).trim_suffix(Loc.t("you_lower")))
+					var hk := _key_of(String(part[3]).trim_suffix(Loc.t("you_lower")))
 					if hk != "":
 						x -= 14.0
 						token(hk, Vector2(x + 2.0, r.position.y + r.size.y * 0.5), 9, part[1], 1.5, mine)
@@ -1469,7 +1474,10 @@ func _draw_end() -> void:
 		draw_rect(Rect2(x, y + 4, 3, row_h - 8), GameData.TEAM_COLOR[r.team])
 		var c := GOLD if r.is_player else BONE
 		token(r.hero.key, Vector2(x + 20, y + row_h * 0.5), minf(10.0, row_h * 0.4), GameData.TEAM_COLOR[r.team], 1.5, r.is_player)
-		text(Rect2(x + 36, y, w * 0.5 - 26, row_h), r.hero.name + (Loc.t("you_lower") if r.is_player else ""), 14, c, HORIZONTAL_ALIGNMENT_LEFT, r.is_player, true)
+		var nm: String = r.display_name() + (Loc.t("you_lower") if r.is_player else "")
+		text(Rect2(x + 36, y, w * 0.5 - 26, row_h), nm, 14, c, HORIZONTAL_ALIGNMENT_LEFT, r.is_player, true)
+		var nw := bold.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x if r.is_player else font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+		text(Rect2(x + 44 + nw, y, maxf(0.0, w * 0.5 - 34 - nw), row_h), String(r.hero.name), 11, ASH, HORIZONTAL_ALIGNMENT_LEFT, false, true)
 		text(Rect2(x + w * cols[1], y, w * 0.08, row_h), str(r.kills), 14, c, HORIZONTAL_ALIGNMENT_RIGHT, false, true)
 		text(Rect2(x + w * cols[2], y, w * 0.08, row_h), str(r.deaths), 14, c, HORIZONTAL_ALIGNMENT_RIGHT, false, true)
 		text(Rect2(x + w * cols[3], y, w * 0.13, row_h), str(roundi(r.dealt)), 14, c, HORIZONTAL_ALIGNMENT_RIGHT, false, true)
@@ -2181,7 +2189,7 @@ func _name_row(p: Rect2, y: float) -> void:
 		_name_box.add_theme_font_size_override("font_size", 16)
 		_name_box.text = Settings.player_name
 		_name_box.text_changed.connect(func(t: String) -> void:
-			var clean := t.strip_edges()
+			var clean := GameData.clean_name(t)
 			if clean != "":
 				Settings.player_name = clean
 				main.net.my_name = clean

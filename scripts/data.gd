@@ -134,6 +134,33 @@ static func txt(d: Dictionary, field: String) -> String:
 	return String(d[field])
 
 
+## Bot names: old Turkic personal names (Orkhon inscriptions, Dede Korkut, common Turkic names).
+## 41 of them, so stepping by 7 through the list never repeats within a match.
+const BOT_NAMES: Array[String] = ["Bilge", "Kutlug", "Tonyukuk", "Kültigin", "Bumin", "Istemi", "Tardu", "Ilteriş",
+	"Köl", "Bögü", "Tegin", "Ayaz", "Toygar", "Kaya", "Tonga", "Oguz", "Kıyan", "Bamsı", "Beyrek", "Kazan", "Uruz",
+	"Selcan", "Banuçiçek", "Burla", "Ayhan", "Tomris", "Börte", "Alaca", "Sançar", "Yağmur", "Kunduz", "Çağrı",
+	"Arslan", "Böri", "Turna", "Doğan", "Ulaş", "Atilla", "Tuğrul", "Kayra", "Umut"]
+
+
+## The name of the bot in seat `i` of a match; `seed` shifts the whole list so matches differ.
+static func bot_name(i: int, seed: int) -> String:
+	return BOT_NAMES[(seed + i * 7) % BOT_NAMES.size()]
+
+
+## Player names: 3-16 letters, digits, spaces, _ or -, Turkish letters included, nothing rude.
+static func clean_name(s: String) -> String:
+	var out := ""
+	for ch in s.strip_edges():
+		if ch.to_lower() != ch.to_upper() or ch in "0123456789 _-":
+			out += ch
+	out = out.strip_edges().left(16)
+	var low := out.to_lower().replace("ı", "i").replace("ş", "s").replace("ç", "c").replace("ğ", "g").replace("ö", "o").replace("ü", "u")
+	for bad in ["amk", "orospu", "yarrak", "siktir", "sikis", "pic", "fuck", "shit", "bitch", "nigg", "pussy", "whore", "cunt"]:
+		if low.contains(bad):
+			return ""
+	return out if out.length() >= 3 else ""
+
+
 static func team_name(t: int) -> String:
 	t = clampi(t, 0, 1)   # Free-for-all sides 2..7 are foes too
 	return TEAM_NAME_TR[t] if Loc.lang == "tr" else TEAM_NAME[t]

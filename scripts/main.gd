@@ -99,9 +99,13 @@ func _ready() -> void:
 	sfx = Sfx.new()
 	sfx.name = "Sfx"
 	add_child(sfx)
-	if Settings.player_name == "":
+	if Settings.player_name == "":   # first launch: a name to start with, and the box to change it
 		Settings.player_name = "%s%d" % [["Alp", "Bögü", "Kaya", "Tonga", "Bilge", "Ilteriş", "Toygar", "Ayaz"][randi() % 8], 10 + randi() % 90]
 		Settings.save()
+		if not _autotest and OS.get_environment("OTUKEN_PANEL") == "":
+			(func() -> void:
+				screen._set_tab = "game"
+				screen.open_panel("settings")).call_deferred()
 	net = Net.new()
 	net.name = "Net"
 	add_child(net)
@@ -494,14 +498,15 @@ func _on_feed(text: String, team: int) -> void:
 		feed_items.pop_back()
 
 
-func _on_kill_feed(killer: String, killer_team: int, victim: String, victim_team: int, by_player: bool, of_player: bool) -> void:
+func _on_kill_feed(killer: String, killer_team: int, victim: String, victim_team: int, by_player: bool, of_player: bool, killer_name := "", victim_name := "") -> void:
 	if match_node == null or match_node.demo:
 		return
 	if net.is_host() and not match_node.replica:
-		net.send_event("kill", [killer, killer_team, victim, victim_team])
+		net.send_event("kill", [killer, killer_team, victim, victim_team, killer_name, victim_name])
 	feed_items.push_front({ text = "", team = killer_team, born = Time.get_ticks_msec() / 1000.0,
-		a = killer + (Loc.t("you_lower") if by_player else ""), at = killer_team,
-		b = victim + (Loc.t("you_lower") if of_player else ""), bt = victim_team, mine = by_player or of_player })
+		a = (killer_name if killer_name != "" else killer) + (Loc.t("you_lower") if by_player else ""), at = killer_team, ah = killer,
+		b = (victim_name if victim_name != "" else victim) + (Loc.t("you_lower") if of_player else ""), bt = victim_team, bh = victim,
+		mine = by_player or of_player })
 	if feed_items.size() > 5:
 		feed_items.pop_back()
 
@@ -763,7 +768,7 @@ func _on_net_event(kind: String, args: Array) -> void:
 				return
 			var by: bool = args[0] == String(p.hero.name) and args[1] == p.team
 			var of: bool = args[2] == String(p.hero.name) and args[3] == p.team
-			_on_kill_feed(args[0], args[1], args[2], args[3], by, of)
+			_on_kill_feed(args[0], args[1], args[2], args[3], by, of, String(args[4]) if args.size() > 4 else "", String(args[5]) if args.size() > 5 else "")
 			if by:
 				sfx.play("kill")
 		"fx":

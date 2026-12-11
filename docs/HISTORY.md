@@ -102,6 +102,15 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: usernames (#25)
+
+- **Data:** `GameData.BOT_NAMES` (41 old Turkic names) and `bot_name(i, seed)`, which steps by 7 so names don't repeat in a match. `GameData.clean_name()` keeps letters (Turkish included), digits, space, `_` and `-`, needs 3-16 characters and rejects a short list of rude words. It is used by the Settings name box.
+- **Units:** `Unit.player_name` is now set for everyone and `display_name()` falls back to the hero name. `Match._name_units(seed)` gives the player `Settings.player_name` and gives bots names. Offline the seed is random; online it is the sum of the roster's hero-key hashes, so every peer computes the same bot names without sending them. A player who leaves mid-match is replaced by a named bot.
+- **Kill feed:** the `kill_feed` signal gained `killer_name` and `victim_name`, and the network event `kill` carries them as args 4 and 5 (older peers simply don't send them). Feed items keep the hero name in `ah`/`bh` for the portrait lookup (`_key_of`) and show the person's name.
+- **End table:** the name, then the hero name in grey.
+- **Over heads:** the name with a 1 px shadow above the health bar; allies always, enemies within 22 m. A disguised Albastı shows a made-up ally name.
+- **First launch:** when no name is saved yet, the game makes one up and opens Settings → Game so it can be changed (not during autotests or when `OTUKEN_PANEL` is set).
+
 ### 2026-12-11: new logo, phone controls rework (#24), gyro aiming
 
 ![Phone HUD in mm](history/phone_hud_mm.png) ![Layout editor](history/layout_editor.png)

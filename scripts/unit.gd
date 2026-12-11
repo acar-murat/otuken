@@ -32,7 +32,12 @@ var kit: Dictionary
 var team := 0
 var is_player := false
 var peer := 0                 ## a remote human's network id (host only); 0 for the local player and bots
-var player_name := ""         ## a human player's name, for the kill feed
+var player_name := ""         ## the name shown in the kill feed, the end table and over the head (players and bots)
+
+
+## The name to show: the player's or bot's name, or the hero's if it has none.
+func display_name() -> String:
+	return player_name if player_name != "" else String(hero.name)
 var ghost_code := 0           ## 0 in the world, 1 sunk into the ground, 2 hidden (for network replicas)
 var disguise_key := ""        ## the hero shape worn (Albastı), for network replicas
 var attack_n := 0             ## attacks played, so a network replica can play them too

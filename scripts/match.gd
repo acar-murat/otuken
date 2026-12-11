@@ -7,7 +7,7 @@ extends Node3D
 signal hurt_from(from: Vector2, frac: float)   ## the player was hit from `from` (x, z) for `frac` of their health
 signal feed(text: String, team: int)
 ## A kill, for the feed: each side is drawn in its own team colour so mirror picks stay clear.
-signal kill_feed(killer: String, killer_team: int, victim: String, victim_team: int, by_player: bool, of_player: bool)
+signal kill_feed(killer: String, killer_team: int, victim: String, victim_team: int, by_player: bool, of_player: bool, killer_name: String, victim_name: String)
 signal banner(title: String, sub: String)
 signal ended(winner: int)
 signal sound(clip: String)
@@ -124,6 +124,7 @@ func setup(w: World, effects: Fx, is_demo: bool, player_hero: Dictionary, diffic
 			for i in team.size():
 				_spawn(team[i], t, false, i, GameData.DIFFICULTY[1])
 	world.set_point_owner(-1)
+	_name_units(randi())
 	match mode:
 		"ctf": rules = ModeCtf.new()
 		"escort": rules = ModeEscort.new()
@@ -176,6 +177,18 @@ func _place_at_spawn(u: Unit, slot: int) -> void:
 
 
 var _ffa_spots: Array[Vector2] = []
+
+
+## Names for everyone: the player keeps their own, bots get old Turkic names (no repeats).
+## Network matches pass the same seed to every peer, so everyone sees the same bot names.
+func _name_units(seed: int) -> void:
+	var i := 0
+	for u in units:
+		if u.is_player and u.peer <= 0 and not replica:
+			u.player_name = Settings.player_name
+		elif u.player_name == "":
+			u.player_name = GameData.bot_name(i, seed)
+		i += 1
 
 
 ## Free-for-all: of a ring of spots spread over the field (snapped onto the navigation mesh),
@@ -573,7 +586,7 @@ func _kill(t: Unit, src: Unit) -> void:
 	for e in units:
 		if e.alive and e.hero.key == "erlik" and e.pos2().distance_to(t.pos2()) < 15.0:
 			e.ult = minf(100.0, e.ult + 8.0)   # Tribute
-	kill_feed.emit(src.hero.name, src.team, t.hero.name, t.team, src.is_player, t.is_player)
+	kill_feed.emit(src.hero.name, src.team, t.hero.name, t.team, src.is_player, t.is_player, src.display_name(), t.display_name())
 	if src.is_player:
 		sound.emit("kill")
 		Settings.buzz(45, 0.8)
@@ -1197,6 +1210,10 @@ func setup_roster(w: World, effects: Fx, roster: Array, my_peer: int, is_replica
 			u.dmg_mul = 1.0
 			u.peer = r.peer if (human and not replica) else 0
 	world.set_point_owner(-1)
+	var seed := 0
+	for r: Dictionary in roster:
+		seed += String(r.hero).hash() & 0xffff
+	_name_units(seed)
 	mode = Maps.mode()
 	match mode:
 		"ctf": rules = ModeCtf.new()
@@ -1212,7 +1229,7 @@ func seat_to_bot(peer_id: int) -> void:
 	for u in units:
 		if u.peer == peer_id:
 			u.peer = 0
-			u.player_name = ""
+			u.player_name = GameData.bot_name(units.find(u), 0)
 			u.ai = BotState.new()
 			u.ai.strafe = 1.0
 

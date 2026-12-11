@@ -4,6 +4,7 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 
 ## Unreleased
 
+- Names: everyone in a match has a name. You play under your own name (asked once on first launch; 3-16 letters, rude words refused) and bots get old Turkic names such as Bilge, Tonyukuk and Tomris. Names show in the kill feed with the hero's portrait, in the end-of-match table next to the hero, and above heads: allies always, enemies up close.
 - New logo: a howling wolf on a turquoise crescent with a star, used for the app icon, the splash screen and the top bar.
 - Phone controls: smaller buttons sized for the real screen (fire 13 mm, skills, alt fire and jump 9 mm, ultimate 10.5 mm) in a tight cluster in the bottom-right corner, so the right side is free for looking. A button layout editor in Settings → Controls lets you drag buttons, resize each one, switch to large buttons or reset; buttons too close to each other turn red. New settings: button opacity, and gyro aiming (turn the view by turning the phone) with its own speed. On phones your health panel moved to the bottom-left corner, and its portrait is no longer cut off.
 - New mode: Herkes Herkese (Free-for-all) on the Ötüken plain. Eight heroes, everyone on their own, first to 20 takedowns in 7 minutes. You respawn at the spot furthest from the fighting, the score bar shows your takedowns against the leader's with your rank, and bots hunt the nearest hero. Bots only for now.
