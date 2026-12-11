@@ -102,6 +102,16 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: the HEROES page sees the hero from the front again
+
+- **Owner report: "character view changed in podium ... we should see from in front, not top of chars".**
+  - **Problem:** the steeper menu camera from the change below also applied to the HEROES page close-up,
+    so the hero was seen from above.
+  - **Fix:** the camera's height now depends on its distance. Close-ups (HEROES page, 3.4 m) use the
+    old eye-level factor of 1.4. The wide home view blends up to 2.4, so its scenery still reaches the tabs.
+
+![HEROES page from the front](history/heroes_front_view.png)
+
 ### 2026-12-11: the menu scene fills the screen, the readout moves under Settings
 
 - **Owner report: "there is a gap between tabs and background ... whole background should be covered".**

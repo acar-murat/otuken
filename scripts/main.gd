@@ -1162,7 +1162,10 @@ func _place_menu_camera(snap: bool, dt := 0.016) -> void:
 	var tan_h := tan(deg_to_rad(camera.fov) * 0.5) * get_viewport().get_visible_rect().size.aspect()
 	var shift := (2.0 * menu_hero_vx - 1.0) * tan_h * dist
 	var focus := (_showcase.global_position if _showcase != null else _showcase_pos()) + Vector3(-shift, 1.25 * minf(k, 1.6), 0)
-	var want := focus + Vector3(0, 3.0 * clampf(dist / 6.6, 0.3, 1.3), dist)   # closer views come down to the hero's level
+	# close-ups (HEROES page) stay at the hero's eye level, seen from the front; the wide home view looks
+	# down a little more, so the scenery fills the screen up to the tabs
+	var tilt := lerpf(1.4, 2.4, clampf((dist - 4.0) / 4.0, 0.0, 1.0))
+	var want := focus + Vector3(0, tilt * clampf(dist / 6.6, 0.4, 1.3), dist)
 	camera.global_position = want if snap else camera.global_position.lerp(want, 1.0 - exp(-dt * 5.0))
 	camera.look_at(camera.global_position + (focus - want), Vector3.UP)
 
