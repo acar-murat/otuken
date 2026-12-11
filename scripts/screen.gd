@@ -710,7 +710,8 @@ func _draw_home() -> void:
 	var pr := Rect2(cx, B - ph, cw, ph)
 	_play_button(pr, Loc.t("play_big"), "tab:play", now)
 	var mp := Maps.get_map(main.chosen_map)
-	text(Rect2(pr.position + Vector2(0, ph * 0.72), Vector2(cw, ph * 0.22)), "%s  ·  %s" % [Maps.txt(mp, "mode_name"), Maps.txt(mp, "name")], int(12 * ts), Color(INK, 0.75), HORIZONTAL_ALIGNMENT_CENTER, true)
+	# the mode and map sit just above the button, so OYNA can fill the button itself
+	stext(Rect2(pr.position + Vector2(0, -22.0 * ts), Vector2(cw, 18.0 * ts)), "%s  ·  %s" % [Maps.txt(mp, "mode_name"), Maps.txt(mp, "name")], int(13 * ts), BONE, HORIZONTAL_ALIGNMENT_CENTER, true)
 	if not touch_mode:
 		text(Rect2(pr.end.x - 70, pr.position.y + 6, 60, 14), Loc.t("play_hint"), 10, Color(INK, 0.55), HORIZONTAL_ALIGNMENT_RIGHT, true)
 
@@ -724,7 +725,7 @@ func _draw_home() -> void:
 	main.menu_hero_dist = 6.6
 
 
-## The big gold slanted button with a soft pulse and a shine; the label sits in its top part.
+## The big gold slanted button with a soft pulse and a shine; the label nearly fills it.
 func _play_button(pr: Rect2, label: String, id: String, now: float) -> void:
 	var pulse := 0.5 + 0.5 * sin(now * 2.4)
 	_slant(pr.grow(3.0 + pulse * 2.0), Color(GOLD, 0.18 + pulse * 0.1), 16.0)
@@ -733,12 +734,12 @@ func _play_button(pr: Rect2, label: String, id: String, now: float) -> void:
 	var sx := pr.position.x + fmod(now * 260.0, pr.size.x + 400.0) - 200.0   # a shine sweeping across
 	if sx > pr.position.x + 16.0 and sx < pr.end.x - 40.0:
 		_slant(Rect2(sx, pr.position.y, 26, pr.size.y), Color(1, 1, 1, 0.18), 16.0)
-	# the label nearly fills the top of the button: as tall as fits, but never wider than it
-	var fs := pr.size.y * 0.62
+	# the label nearly fills the button: capitals about 70% of its height, never wider than it
+	var fs := pr.size.y * 1.2
 	var lw := title.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, int(fs * TITLE_SCALE)).x
-	if lw > pr.size.x - 48.0:
-		fs *= (pr.size.x - 48.0) / lw
-	text(Rect2(pr.position + Vector2(0, pr.size.y * 0.02), Vector2(pr.size.x, pr.size.y * 0.7)), label, int(fs), INK, HORIZONTAL_ALIGNMENT_CENTER, true)
+	if lw > pr.size.x - 40.0:
+		fs *= (pr.size.x - 40.0) / lw
+	text(Rect2(pr.position + Vector2(0, pr.size.y * 0.04), pr.size), label, int(fs), INK, HORIZONTAL_ALIGNMENT_CENTER, true, true)
 
 
 ## After PLAY: pick the game mode and how to play: against bots (with their strength) or

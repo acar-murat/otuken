@@ -102,6 +102,16 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: OYNA fills the PLAY button
+
+- **Owner:** "OYNA must nearly fill the button".
+- **Fix:** the mode and map line ("Tuğ Kapma · Orhun Yazıtları") moved out of the button to just above it,
+  as shadowed text. The label is now centred in the whole button at 1.2 × its height, which Cinzel draws
+  at 82%. That puts the capitals at about 70% of the button's height, shrunk only if they would be wider
+  than the button minus 40 px.
+
+![OYNA fills the button](history/oyna_fills.png)
+
 ### 2026-12-11: stone buttons rolled back
 
 - Owner: "didnt like the new play button rollback". Commit fd72a2d is reverted (`git revert`). PLAY and

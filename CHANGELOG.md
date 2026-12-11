@@ -7,7 +7,7 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 - Erlik's shade is now the fallen hero themself, risen as a see-through ghost, in place of a dark capsule.
 - Zoom on the hero on the home screen and HEROES page: mouse wheel on PC, pinch with two fingers on phones.
 - New fonts: carved Cinzel capitals for titles and hero names, angular Rajdhani for buttons and tabs, Inter with even-width numbers for text and stats.
-- Bigger PLAY label that nearly fills the button.
+- OYNA / PLAY nearly fills the gold button; the mode and map line moved just above it.
 - Feedback now reaches us: it goes to the online backend, or, until that is switched on, opens a filled-in GitHub issue in your browser.
 - Photo upload is gone; pick one of 48 built-in avatars (8 hero portraits, 40 Orkhon rune emblems).
 - New ACCOUNT settings tab: name, avatar, and Google / Apple sign-in (switched on once the Supabase project is set up).
