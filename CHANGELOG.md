@@ -4,6 +4,7 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 
 ## Unreleased
 
+- Ötüken's own display font, Otuken Orkhon: tall chisel-cut capitals after the Orkhon and Yenisey runes, with the Turkish letters and the real Orkhon runes. Used for titles, hero names, the logo and OYNA.
 - Erlik's shade is now the fallen hero themself, risen as a see-through ghost, in place of a dark capsule.
 - Zoom on the hero on the home screen and HEROES page: mouse wheel on PC, pinch with two fingers on phones.
 - New fonts: carved Cinzel capitals for titles and hero names, angular Rajdhani for buttons and tabs, Inter with even-width numbers for text and stats.

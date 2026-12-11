@@ -32,7 +32,7 @@ var main: Node
 var font: Font
 var _icons := {}
 var bold: FontVariation
-var title: FontVariation   ## Cinzel: titles and names, size 26 and up (_font_for)
+var title: FontVariation   ## Otuken Orkhon: titles and names, size 26 and up (_font_for)
 var safe := Rect2()
 var vw := 1280.0
 var vh := 720.0
@@ -89,13 +89,14 @@ func _ready() -> void:
 	touch_mode = OS.get_environment("OTUKEN_TOUCH") == "1" or OS.has_feature("mobile")
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Fonts (#42), all SIL Open Font License (assets/fonts/OFL-*.txt), all with Turkish letters:
-	#   Cinzel, carved serif capitals: big titles, the logo and hero names (size 26 and up)
+	#   Otuken Orkhon (our own, tools/font/build_orkhon_display.py): chisel-cut capitals after the
+	#   Orkhon and Yenisey runes, for big titles, the logo and hero names (size 26 and up)
 	#   Rajdhani Bold, angular and narrow: buttons, tabs, labels
 	#   Inter with tabular figures: body text and numbers that must not jitter
 	# Symbols they lack (✓ …) come from the engine font.
 	var body: FontFile = load("res://assets/fonts/Inter-Variable.ttf")
 	var head: FontFile = load("res://assets/fonts/Rajdhani-Bold.ttf")
-	var carved: FontFile = load("res://assets/fonts/Cinzel-Variable.ttf")
+	var carved: FontFile = load("res://assets/fonts/OtukenOrkhon-Display.ttf")
 	for f: FontFile in [body, head, carved]:
 		f.fallbacks = [ThemeDB.fallback_font]
 		f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_AUTO
@@ -110,7 +111,6 @@ func _ready() -> void:
 	bold.opentype_features = {ts.name_to_tag("tnum"): 1}
 	title = FontVariation.new()
 	title.base_font = carved
-	title.variation_opentype = {ts.name_to_tag("wght"): 700}
 	title.spacing_glyph = 1
 
 
@@ -351,7 +351,7 @@ func _layout() -> void:
 
 # ------------------------------------------------------------------------------ drawing helpers
 
-const TITLE_SCALE := 0.82   ## Cinzel is wide and tall: titles draw at this share of the asked size
+const TITLE_SCALE := 0.95   ## titles draw at this share of the asked size (the display face runs tall)
 
 ## Bold text of 26 and up is a title, in the carved serif; smaller bold text is a label.
 func _font_for(is_bold: bool, size: int) -> Font:

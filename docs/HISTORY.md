@@ -102,6 +102,36 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: our own display font, Otuken Orkhon
+
+- **Owner request:** a clean, geometric display face inspired by the Orkhon and Yenisey runes. Tall and
+  narrow, uniform cap height, monoline chisel-cut strokes with sharp 45° angles, forked terminals,
+  minimal curves, medium-bold. Latin capitals with the Turkish letters, plus the real runes.
+- `tools/font/build_orkhon_display.py` (fontTools + shapely) builds `assets/fonts/OtukenOrkhon-Display.ttf`:
+  - **Latin:** every letter is polylines on a 6 × 14 grid (cap height 14 = 700 units). Strokes are
+    2.1 steps wide, with mitred joins bevelled past 1.6 (a chisel cut, never a spike) and a small
+    V notch cut into each stroke end (the forked terminal).
+  - **Curves** are 45° chamfers. Diagonals are squared off at the baseline and cap height.
+  - **Turkish letters:** Ö Ü İ get solid marks above the cap; Ğ gets an angular breve; Ç and Ş get an
+    angular cedilla.
+  - **Lowercase** maps to the capitals (i → İ, ı → I). It is a display face, not for body text.
+  - **Also included:** digits and common punctuation.
+  - **Runes:** all 73 Orkhon runes (U+10C00–10C48) are taken from Noto Sans Old Turkic (SIL OFL) and
+    scaled to the same cap height.
+  - **Spacing:** T, Y, V, W, A and L sit closer to their neighbours.
+- `screen.gd` uses it as the title font (bold 26 and up), in place of Cinzel, drawn at 95%. Licence:
+  `assets/fonts/OFL-OtukenOrkhon.txt`.
+- **Problems found while building it:**
+  - mitre joins poked below the baseline on N, V and W;
+  - double-notched dots looked like crumbs;
+  - the space was too narrow;
+  - T left gaps.
+  
+  All four are fixed in the builder.
+
+![The font](history/orkhon_display_font.png)
+![In the menu](history/orkhon_display_ui.png)
+
 ### 2026-12-11: OYNA fills the PLAY button
 
 - **Owner:** "OYNA must nearly fill the button".
