@@ -638,11 +638,16 @@ func _gate_backdrop() -> void:
 	# the emblem, large and quiet, on the right
 	if _emblem == null:
 		_emblem = load("res://assets/app_icon/logo_256.png")
-	var es := minf(vh * 0.42, vw * 0.28)
-	var ec := Vector2(vw * 0.74, vh * 0.52)
-	for g in 14:   # a soft halo: many faint rings read as one glow
-		draw_circle(ec, es * (0.5 + g * 0.045), Color(0.45, 0.75, 0.8, 0.012))
-	draw_texture_rect(_emblem, Rect2(ec - Vector2(es, es) * 0.5, Vector2(es, es)), false, Color(1, 1, 1, 0.92))
+	# centred in the space right of the card (same sums as _draw_gate), sized to fit any screen shape
+	var ts := 1.12 if touch_mode else 1.0
+	var card_r := safe.position.x + maxf(40.0, safe.size.x * 0.06) + minf(470.0 * ts, safe.size.x * 0.5)
+	var free := Rect2(card_r + 40.0, safe.position.y + 110.0, safe.end.x - 40.0 - (card_r + 40.0), safe.size.y - 170.0)
+	var es := minf(minf(free.size.x, free.size.y) * 0.82, 520.0)
+	if es >= 140.0:
+		var ec := free.get_center()
+		for g in 14:   # a soft halo: many faint rings read as one glow
+			draw_circle(ec, es * (0.5 + g * 0.045), Color(0.45, 0.75, 0.8, 0.012))
+		draw_texture_rect(_emblem, Rect2(ec - Vector2(es, es) * 0.5, Vector2(es, es)), false, Color(1, 1, 1, 0.92))
 	# shade under the card so its text reads (a smooth gradient, no edges)
 	_grad(Rect2(0, 0, vw * 0.62, vh), Color(0.0, 0.02, 0.03, 0.55), Color(0.0, 0.02, 0.03, 0.0), false)
 	# embers

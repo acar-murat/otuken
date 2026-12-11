@@ -102,6 +102,14 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-11: login emblem fits beside the card on any screen
+
+![Login on a 3:2 PC screen](history/2026-12-11-login-emblem-pc.png)
+
+- **Emblem:** on a 3:2 laptop screen (3000×2000) the big emblem ran off the right edge.
+  `_gate_backdrop()` now centres it in the free space right of the card and sizes it to fit
+  (at most 520 px, skipped when narrower than 140 px). Checked at 1500×1000 and 1560×720 (phone).
+
 ### 2026-12-11: painted login backdrop, subtitles off, 3D capped at 1080 rows
 
 ![Login over the painted night](history/2026-12-11-login-night.png)
