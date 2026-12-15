@@ -1684,7 +1684,7 @@ func _draw_hud() -> void:
 		elif m.time < 15.0:
 			draw_arc(safe.position + Vector2(1, -1) * 22.0 * _pxmm + Vector2(0, safe.size.y), stick_r(), 0, TAU, 48, Color(1, 1, 1, 0.18), 3.0)
 		_round_button(fire_centre(), btn_r("fire"), icon(m.player.hero.key, "fire"), _fire_id >= 0, RED)
-		_round_button(jump_centre(), btn_r("jump"), icon("any", "jump"), Input.is_physical_key_pressed(KEY_SPACE), BONE)
+		_round_button(jump_centre(), btn_r("jump"), icon("any", "jump"), Input.is_physical_key_pressed(Settings.key("jump")), BONE)
 
 	_mark("Score panel")
 	# Score panel
@@ -2613,6 +2613,12 @@ func _input(event: InputEvent) -> void:
 					main.on_button(id)
 				_pressed_id = ""
 	elif event is InputEventKey and event.pressed and not event.echo:
+		if panel == "keys" and _rebind != "":
+			if event.keycode != KEY_ESCAPE:
+				Settings.keys[_rebind] = event.physical_keycode
+				Settings.save()
+			_rebind = ""
+			return
 		if panel != "":
 			if event.keycode == KEY_ESCAPE:
 				close_panel()
@@ -2629,13 +2635,14 @@ func _input(event: InputEvent) -> void:
 					else:
 						menu_tab = "home"
 			return
+		var pk: Key = event.physical_keycode
+		if pk == Settings.key("skill"): skill_q = true
+		elif pk == Settings.key("skill2"): skill2_q = true
+		elif pk == Settings.key("ult"): ult_q = true
+		elif pk == Settings.key("jump"): jump_q = true
+		elif pk == Settings.key("hero"): main.on_button("hero_pick")
 		match event.keycode:
-			KEY_E: skill_q = true
-			KEY_SHIFT: skill2_q = true
-			KEY_Q: ult_q = true
-			KEY_SPACE: jump_q = true
 			KEY_ESCAPE, KEY_P: main.on_button("pause_toggle")
-			KEY_H: main.on_button("hero_pick")
 			KEY_F1: if main.tutorial != null: main.on_button("tut:skip")
 			KEY_F9: if admin_allowed(): main.on_button("adm:open")
 
@@ -2713,10 +2720,10 @@ func reset_input() -> void:
 ## y = forward), and buttons.
 func read_player() -> Dictionary:
 	var mv := Vector2.ZERO
-	if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT): mv.x -= 1.0
-	if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT): mv.x += 1.0
-	if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP): mv.y += 1.0
-	if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN): mv.y -= 1.0
+	if Input.is_physical_key_pressed(Settings.key("left")) or Input.is_physical_key_pressed(KEY_LEFT): mv.x -= 1.0
+	if Input.is_physical_key_pressed(Settings.key("right")) or Input.is_physical_key_pressed(KEY_RIGHT): mv.x += 1.0
+	if Input.is_physical_key_pressed(Settings.key("fwd")) or Input.is_physical_key_pressed(KEY_UP): mv.y += 1.0
+	if Input.is_physical_key_pressed(Settings.key("back")) or Input.is_physical_key_pressed(KEY_DOWN): mv.y -= 1.0
 	if _move_id >= 0:
 		var d := _move_cur - _move_origin
 		if d.length() > stick_r() * 0.12:   # dead zone: 12% of the stick
@@ -2727,7 +2734,7 @@ func read_player() -> Dictionary:
 	var fire := _fire_id >= 0 or (mouse_down and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED)
 	# Alt fire repeats while held (right mouse button or the ALT button).
 	var alt := alt_q or _alt_id >= 0 or (mouse_right and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED)
-	var cmd := { move = mv, yaw = look_yaw, pitch = look_pitch, fire = fire, jump = jump_q or Input.is_physical_key_pressed(KEY_SPACE),
+	var cmd := { move = mv, yaw = look_yaw, pitch = look_pitch, fire = fire, jump = jump_q or Input.is_physical_key_pressed(Settings.key("jump")),
 		alt = alt, skill = skill_q, skill2 = skill2_q, ult = ult_q }
 	for slot in ["skill", "skill2", "ult"]:
 		if cmd[slot]:
@@ -2790,6 +2797,7 @@ func _draw_panel() -> void:
 		"lobby": _draw_lobby()
 		"avatar": _draw_avatar_picker()
 		"admin": _draw_admin()
+		"keys": _draw_keys()
 	if panel != "feedback" and _fb_box != null:
 		_fb_box.visible = false
 	if _ip_box != null and (panel != "lobby" or main.net.active()):
@@ -3370,6 +3378,9 @@ func _draw_settings() -> void:
 			y += step
 			_step_row(p, y, Loc.t("set_hud"), Loc.pct(roundi(Settings.hud_scale * 100.0)), "set:hud")
 			y += step
+			if not OS.has_feature("mobile"):
+				button(Rect2(p.position.x + 24, y, p.size.x - 48, 40), Loc.t("keys_edit"), "panel:keys", false, 15)
+				y += step
 			if OS.has_feature("mobile") or touch_mode:
 				_step_row(p, y, Loc.t("set_bop"), Loc.pct(roundi(Settings.button_opacity * 100.0)), "set:bop")
 				y += step
@@ -3535,9 +3546,36 @@ func _draw_story() -> void:
 	button(Rect2(x, p.end.y - 64, w, 48), Loc.t("close"), "panel:close", true, 18)
 
 
-## Admin and test menu (#59): developers and up, or any debug build. Switches work only offline.
+var _rebind := ""   ## the action waiting for its new key, "" when none
+
+
+## Settings → Controls → Key bindings (#60): click an action, press the new key (Esc cancels).
+func _draw_keys() -> void:
+	var acts := ["fwd", "back", "left", "right", "jump", "skill", "skill2", "ult", "hero", "talk"]
+	var p := _panel_rect(520, 120 + acts.size() * 44 + 70)
+	draw_rect(p, FELT)
+	frame(p, LINE)
+	hit(p, "panel:none")
+	var x := p.position.x + 24.0
+	var w := p.size.x - 48.0
+	text(Rect2(x, p.position.y + 14, w, 40), Loc.t("keys_title"), 28, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+	text(Rect2(x, p.position.y + 52, w, 20), Loc.t("keys_hint"), 12, ASH)
+	var y := p.position.y + 82.0
+	for a in acts:
+		text(Rect2(x, y, w * 0.5, 38), Loc.t("key_" + a), 15, BONE, HORIZONTAL_ALIGNMENT_LEFT, true, true)
+		var waiting: bool = _rebind == a
+		var lbl := "…" if waiting else OS.get_keycode_string(Settings.key(a))
+		button(Rect2(x + w * 0.55, y, w * 0.45, 38), lbl, "keys:" + a, false, 15, waiting)
+		y += 44.0
+	var hw := (w - 8.0) / 2.0
+	button(Rect2(x, p.end.y - 56, hw, 42), Loc.t("keys_reset"), "keys:reset", false, 15)
+	button(Rect2(x + hw + 8.0, p.end.y - 56, hw, 42), Loc.t("close"), "panel:settings", true, 15)
+
+
+## Admin and test menu (#59): only signed-in accounts with the developer role or higher (from the
+## profiles table). Switches work only offline.
 func admin_allowed() -> bool:
-	return OS.is_debug_build() or Accounts.has_role("developer")
+	return Accounts.signed_in() and Accounts.has_role("developer")
 
 
 func _admin_match() -> Match:
@@ -3617,6 +3655,14 @@ func _admin_button(id: String) -> void:
 
 
 func on_panel_button(id: String) -> void:
+	if id.begins_with("keys:"):
+		var a := id.get_slice(":", 1)
+		if a == "reset":
+			Settings.keys = Settings.KEY_DEFAULTS.duplicate()
+			Settings.save()
+		else:
+			_rebind = a
+		return
 	if id.begins_with("adm:"):
 		if admin_allowed():
 			_admin_button(id)
@@ -3626,7 +3672,7 @@ func on_panel_button(id: String) -> void:
 		"panel":
 			match parts[1]:
 				"close": close_panel()
-				"settings", "feedback", "story", "layout", "avatar": open_panel(parts[1])
+				"settings", "feedback", "story", "layout", "avatar", "keys": open_panel(parts[1])
 		"set":
 			match parts[1]:
 				"view": Settings.third_person = parts[2] == "tps"

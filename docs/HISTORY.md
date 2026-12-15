@@ -102,6 +102,17 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-15: key bindings (#60); admin menu only for permitted accounts
+
+![Key bindings](history/2026-12-15-key-bindings.png)
+
+- **Keys:** Settings → Controls → Key bindings (PC): move, jump, both skills, ultimate, change hero and
+  push to talk can be rebound (click, press a key, Esc cancels), saved under `controls/keys`, with
+  Reset to defaults. Arrow keys always move too. Phones already had sensitivity, button opacity and
+  dragging buttons (Edit layout).
+- **Admin menu:** `admin_allowed()` now needs a signed-in account with the developer role or higher;
+  debug builds no longer open it.
+
 ### 2026-12-15: admin / test menu (#59)
 
 ![Admin menu](history/2026-12-15-admin-menu.png)

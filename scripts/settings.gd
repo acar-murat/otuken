@@ -25,6 +25,16 @@ static var map := "otuken"
 static var player_name := ""      ## shown to other players; made up once if empty
 static var last_hero := "alp"        ## the battlefield last chosen
 static var damage_numbers := true   ## numbers over enemies you hit
+## Key bindings (#60): action -> physical keycode. Arrow keys always move as well.
+const KEY_DEFAULTS := { fwd = KEY_W, back = KEY_S, left = KEY_A, right = KEY_D, jump = KEY_SPACE,
+	skill = KEY_E, skill2 = KEY_SHIFT, ult = KEY_Q, hero = KEY_H, talk = KEY_V }
+static var keys := KEY_DEFAULTS.duplicate()
+
+
+static func key(action: String) -> Key:
+	return keys.get(action, KEY_DEFAULTS[action])
+
+
 static var vibration := true       ## a short buzz on headshots and kills (phones only)
 ## A random id made once on this device, so friends and groups know you again in another room.
 ## It says nothing about the player.
@@ -130,6 +140,7 @@ static func load_all() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://face.png"))
 	last_hero = cfg.get_value("game", "last_hero", last_hero)
 	vibration = cfg.get_value("game", "vibration", vibration)
+	keys = KEY_DEFAULTS.merged(cfg.get_value("controls", "keys", {}), true)
 	if OS.get_environment("OTUKEN_PID") != "":
 		return   # tests: each player starts with no friends and no group
 	player_id = cfg.get_value("game", "player_id", player_id)
@@ -180,6 +191,7 @@ static func save() -> void:
 	cfg.set_value("game", "avatar", avatar)
 	cfg.set_value("game", "last_hero", last_hero)
 	cfg.set_value("game", "vibration", vibration)
+	cfg.set_value("controls", "keys", keys)
 	cfg.set_value("game", "player_id", player_id)
 	cfg.set_value("game", "friends", friends)
 	cfg.set_value("game", "group_leader", group_leader)

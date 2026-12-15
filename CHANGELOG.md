@@ -4,7 +4,8 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 
 ## Unreleased
 
-- Admins and testers get a test menu (F9, or under Pause): god mode, no cooldowns, full ultimate, FPS overlay, game speed, map and mode, how many ally and enemy bots, kill all foes, restart.
+- Rebind your keys on PC: Settings → Controls → Key bindings.
+- Accounts with an admin or developer role get a test menu (F9, or under Pause): god mode, no cooldowns, full ultimate, FPS overlay, game speed, map and mode, how many ally and enemy bots, kill all foes, restart.
 - On phones your health is shown top left, where thumbs don't cover it.
 - Fixed: Tepegöz and other heroes sometimes sank into the ground.
 - Fixed: a light blue band across the top of the home screen on wide phones; the home screen has no sky now, just the dark night behind the scene.

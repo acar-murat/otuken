@@ -533,7 +533,7 @@ func on_button(id: String) -> void:
 	elif id == "sound":
 		sfx.muted = not sfx.muted
 	elif id.begins_with("set:") or id.begins_with("panel:") or id.begins_with("fb:") or id.begins_with("acc:") \
-			or id.begins_with("avatar:") or id.begins_with("login:") or id.begins_with("signup:") or id.begins_with("gate:") or id.begins_with("adm:"):
+			or id.begins_with("avatar:") or id.begins_with("login:") or id.begins_with("signup:") or id.begins_with("gate:") or id.begins_with("adm:") or id.begins_with("keys:"):
 		screen.on_panel_button(id)
 
 
@@ -772,7 +772,7 @@ func _process_main(dt: float) -> void:
 		voice.listener_pos = camera.global_position
 	if not OS.has_feature("mobile") and Settings.voice_mode == "ptt":
 		var typing := get_viewport().gui_get_focus_owner() is LineEdit
-		voice.ptt_down = Input.is_physical_key_pressed(KEY_V) and not typing
+		voice.ptt_down = Input.is_physical_key_pressed(Settings.key("talk")) and not typing
 	notes = notes.filter(func(n: Dictionary) -> bool: return net.players.has(n.from))
 
 
