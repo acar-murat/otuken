@@ -91,14 +91,28 @@ func sign_in(p: String) -> void:
 	var challenge := Marshalls.raw_to_base64(_verifier.sha256_buffer()).replace("+", "-").replace("/", "_").trim_suffix("=").trim_suffix("=")
 	if _server != null:
 		_server.stop()
+		_server = null
+	_wait_until = Time.get_ticks_msec() / 1000.0 + 300.0
+	if OS.has_feature("mobile") or OS.get_environment("OTUKEN_RELAY") == "1":
+		# Phones: the OS pauses the game while the browser is open, so nothing can listen on
+		# 127.0.0.1. Google's answer goes to the auth-relay function instead, which keeps the code
+		# under a one-time nonce; the game fetches it (take_code) once it is back in front. The code
+		# alone is useless: the PKCE verifier never leaves the game.
+		_relay = _random(32).replace(".", "a").replace("~", "b")
+		_relay_next = 0.0
+		var rd := "%s/functions/v1/auth-relay?n=%s" % [Backend.url, _relay]
+		_open_authorize(p, rd, challenge)
+		return
 	_server = TCPServer.new()
 	if _server.listen(PORT, "127.0.0.1") != OK:
 		_server = null
 		status = Loc.t("acc_failed")
 		changed.emit()
 		return
-	_wait_until = Time.get_ticks_msec() / 1000.0 + 300.0
-	var redirect := "http://127.0.0.1:%d/cb" % PORT
+	_open_authorize(p, "http://127.0.0.1:%d/cb" % PORT, challenge)
+
+
+func _open_authorize(p: String, redirect: String, challenge: String) -> void:
 	var url := "%s/auth/v1/authorize?provider=%s&redirect_to=%s&code_challenge=%s&code_challenge_method=s256" % [
 		Backend.url, p, redirect.uri_encode(), challenge]
 	if OS.get_environment("OTUKEN_NO_BROWSER") == "1":   # tests: print the page instead of opening it
@@ -111,6 +125,7 @@ func sign_in(p: String) -> void:
 
 ## Stops waiting for the browser.
 func cancel() -> void:
+	_relay = ""
 	if _server != null:
 		_server.stop()
 		_server = null
@@ -135,7 +150,38 @@ func sign_out() -> void:
 	changed.emit()
 
 
+var _relay := ""          ## phones: the nonce Google's code is waiting under ("" when not waiting)
+var _relay_next := 0.0
+var _relay_busy := false
+
+
+## Phones: asks the relay every 1.5 s whether the code has arrived.
+func _poll_relay() -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	if now > _wait_until:
+		cancel()
+		return
+	if _relay_busy or now < _relay_next:
+		return
+	_relay_next = now + 1.5
+	_relay_busy = true
+	var rq := HTTPRequest.new()
+	add_child(rq)
+	rq.request_completed.connect(func(_r: int, code: int, _h: PackedStringArray, body: PackedByteArray) -> void:
+		rq.queue_free()
+		_relay_busy = false
+		if _relay == "" or code != 200:
+			return
+		var got = JSON.parse_string(body.get_string_from_utf8())
+		if got is String and got != "":
+			_relay = ""
+			_token("pkce", {auth_code = got, code_verifier = _verifier}))
+	rq.request(Backend.url + "/rest/v1/rpc/take_code", PackedStringArray(["apikey: " + Backend.anon_key, "Content-Type: application/json"]), HTTPClient.METHOD_POST, JSON.stringify({n = _relay}))
+
+
 func _process(_dt: float) -> void:
+	if _relay != "":
+		_poll_relay()
 	if _server == null:
 		return
 	if Time.get_ticks_msec() / 1000.0 > _wait_until:

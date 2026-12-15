@@ -77,3 +77,28 @@ grant select on public.profiles to anon, authenticated;
 grant update (username, avatar) on public.profiles to authenticated;
 grant insert (kind, rating, text, info) on public.feedback to anon, authenticated;
 grant select on public.feedback to authenticated;
+
+-- Phones' Google sign-in relay: the auth-relay function stores the PKCE code under a one-time
+-- nonce; the game takes it (and it is deleted) with take_code. Codes are useless without the
+-- verifier that stays in the game; anything older than 10 minutes is dropped.
+create table if not exists public.auth_relay (
+  nonce text primary key,
+  code text not null,
+  at timestamptz not null default now()
+);
+alter table public.auth_relay enable row level security;
+grant insert on public.auth_relay to anon;
+drop policy if exists relay_insert on public.auth_relay;
+create policy relay_insert on public.auth_relay for insert to anon
+  with check (length(nonce) between 16 and 64 and length(code) < 200);
+
+create or replace function public.take_code(n text) returns text
+language plpgsql security definer set search_path = public as $$
+declare c text;
+begin
+  delete from auth_relay where at < now() - interval '10 minutes';
+  delete from auth_relay where nonce = n returning code into c;
+  return c;
+end $$;
+revoke all on function public.take_code(text) from public;
+grant execute on function public.take_code(text) to anon, authenticated;

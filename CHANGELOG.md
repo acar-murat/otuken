@@ -4,6 +4,7 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 
 ## Unreleased
 
+- Fixed: Continue with Google did nothing on iPhone. After choosing your account, go back to the game and it signs you in.
 - Rebind your keys on PC: Settings → Controls → Key bindings.
 - Accounts with an admin or developer role get a test menu (F9, or under Pause): god mode, no cooldowns, full ultimate, FPS overlay, game speed, map and mode, how many ally and enemy bots, kill all foes, restart.
 - On phones your health is shown top left, where thumbs don't cover it.

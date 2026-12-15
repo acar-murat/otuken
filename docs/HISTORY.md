@@ -102,6 +102,17 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-15: Google sign-in on phones through a relay
+
+- **Why:** on iOS the game is paused while Safari is open, so the `127.0.0.1:53682` listener never
+  got Google's answer. Phones (`OS.has_feature("mobile")`, or `OTUKEN_RELAY=1`) now send
+  `redirect_to` to the `auth-relay` Edge Function (JWT check off) with a one-time nonce. It stores the
+  PKCE code in `auth_relay` (anon may only insert), and the game polls `rpc/take_code` every 1.5 s,
+  which returns the code once and deletes it (and anything older than 10 minutes). The code is
+  useless without the verifier that never leaves the game. The relay URL is in the Supabase
+  redirect allow-list. Tested with curl: stored, taken once, table not readable. Sources in
+  `backend/supabase/functions/auth-relay` and `schema.sql`.
+
 ### 2026-12-15: key bindings (#60); admin menu only for permitted accounts
 
 ![Key bindings](history/2026-12-15-key-bindings.png)
