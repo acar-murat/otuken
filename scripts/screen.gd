@@ -2358,6 +2358,8 @@ func _draw_pause() -> void:
 	button(Rect2(p.position.x + 32 + hb, y, hb, 52), Loc.t("feedback"), "panel:feedback", false, 17)
 	y += 62.0
 	button(Rect2(p.position.x + 24, y, p.size.x - 48, 52), Loc.t("leave"), "quit", false, 18)
+	if admin_allowed():
+		button(Rect2(p.position.x + 24, p.end.y + 10, p.size.x - 48, 40), "ADMIN / TEST  (F9)", "adm:open", false, 15)
 	_draw_voices(p)
 
 
@@ -2635,6 +2637,7 @@ func _input(event: InputEvent) -> void:
 			KEY_ESCAPE, KEY_P: main.on_button("pause_toggle")
 			KEY_H: main.on_button("hero_pick")
 			KEY_F1: if main.tutorial != null: main.on_button("tut:skip")
+			KEY_F9: if admin_allowed(): main.on_button("adm:open")
 
 
 func _on_touch(index: int, p: Vector2, pressed: bool) -> void:
@@ -2786,6 +2789,7 @@ func _draw_panel() -> void:
 		"story": _draw_story()
 		"lobby": _draw_lobby()
 		"avatar": _draw_avatar_picker()
+		"admin": _draw_admin()
 	if panel != "feedback" and _fb_box != null:
 		_fb_box.visible = false
 	if _ip_box != null and (panel != "lobby" or main.net.active()):
@@ -3531,7 +3535,74 @@ func _draw_story() -> void:
 	button(Rect2(x, p.end.y - 64, w, 48), Loc.t("close"), "panel:close", true, 18)
 
 
+## Admin and test menu (#59): developers and up, or any debug build. Switches work only offline.
+func admin_allowed() -> bool:
+	return OS.is_debug_build() or Accounts.has_role("developer")
+
+
+func _admin_match() -> Match:
+	if main.match_node == null or main.match_node.demo or main.net.active():
+		return null
+	return main.match_node
+
+
+func _draw_admin() -> void:
+	var p := _panel_rect(460, 470)
+	draw_rect(p, FELT)
+	frame(p, LINE)
+	hit(p, "panel:none")
+	var x := p.position.x + 24.0
+	var w := p.size.x - 48.0
+	text(Rect2(x, p.position.y + 14, w, 40), "ADMIN / TEST", 28, BONE, HORIZONTAL_ALIGNMENT_LEFT, true)
+	var m := _admin_match()
+	var note := "Role: %s" % (Accounts.inst.role if Accounts.inst != null else "-")
+	if m == null:
+		note += "  ·  match switches need an offline match"
+	text(Rect2(x, p.position.y + 52, w, 20), note, 12, ASH)
+	var rows := [
+		["God mode", "adm:god", m != null and m.cheat_god],
+		["No cooldowns", "adm:cd", m != null and m.cheat_cd],
+		["Full ultimate", "adm:ult", m != null and m.cheat_ult],
+		["FPS / perf overlay", "adm:fps", Settings.perf > 0],
+	]
+	var y := p.position.y + 82.0
+	for r in rows:
+		button(Rect2(x, y, w, 40), "%s:  %s" % [r[0], "ON" if r[2] else "off"], r[1], r[2], 15)
+		y += 48.0
+	button(Rect2(x, y, w, 40), "Game speed:  %sx" % str(Engine.time_scale), "adm:speed", Engine.time_scale != 1.0, 15)
+	y += 48.0
+	var hw := (w - 8.0) / 2.0
+	button(Rect2(x, y, hw, 40), "Kill all foes", "adm:kill", false, 15)
+	button(Rect2(x + hw + 8.0, y, hw, 40), "Restart match", "adm:restart", false, 15)
+	button(Rect2(x, p.end.y - 54, w, 40), "CLOSE", "panel:close", false, 15)
+
+
+func _admin_button(id: String) -> void:
+	var m := _admin_match()
+	match id:
+		"adm:open": open_panel("admin")
+		"adm:god": if m != null: m.cheat_god = not m.cheat_god
+		"adm:cd": if m != null: m.cheat_cd = not m.cheat_cd
+		"adm:ult": if m != null: m.cheat_ult = not m.cheat_ult
+		"adm:kill": if m != null: m.admin_kill_foes()
+		"adm:fps":
+			Settings.perf = 0 if Settings.perf > 0 else 2
+			Settings.show_fps = Settings.perf > 0
+		"adm:speed":
+			if m != null:
+				Engine.time_scale = {1.0: 0.5, 0.5: 2.0}.get(Engine.time_scale, 1.0)
+		"adm:restart":
+			if m != null:
+				Engine.time_scale = 1.0
+				close_panel()
+				main.on_button("again")
+
+
 func on_panel_button(id: String) -> void:
+	if id.begins_with("adm:"):
+		if admin_allowed():
+			_admin_button(id)
+		return
 	var parts := id.split(":")
 	match parts[0]:
 		"panel":

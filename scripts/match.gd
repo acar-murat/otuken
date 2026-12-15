@@ -302,7 +302,26 @@ func tick_visuals(dt: float) -> void:
 		w.node.rotation.y = atan2(-cos(w.ang), -sin(w.ang))
 
 
+## Admin test switches (#59), offline matches only: the player takes no damage, has no cooldowns,
+## keeps a full ultimate.
+var cheat_god := false
+var cheat_cd := false
+var cheat_ult := false
+
+
+func admin_kill_foes() -> void:
+	for u in units:
+		if u.alive and u.team != player.team:
+			_kill(u, player)
+
+
 func _update_unit(u: Unit, dt: float, pc: Dictionary) -> void:
+	if u == player:
+		if cheat_cd:
+			u.skill_t = 0.0
+			u.skill2_t = 0.0
+		if cheat_ult:
+			u.ult = 100.0
 	if not u.alive:
 		u.respawn -= dt
 		if u.respawn <= 0.0:
@@ -485,7 +504,7 @@ func heal(src: Unit, t: Unit, amt: float) -> void:
 ## All damage goes through here, with every passive and status that changes it. `quiet` is for
 ## damage over time (no hit marker or burst), `pure` ignores untouchability (inside Tepegöz).
 func damage(src: Unit, t: Unit, amt: float, from: Vector2, headshot := false, quiet := false, pure := false) -> void:
-	if not t.alive or t.team == src.team:
+	if not t.alive or t.team == src.team or (cheat_god and t == player):
 		return
 	if src.is_player:
 		t.set_meta("player_hit_t", time)   # for assists

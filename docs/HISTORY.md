@@ -102,6 +102,15 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-15: admin / test menu (#59)
+
+![Admin menu](history/2026-12-15-admin-menu.png)
+
+- F9 in a match, or ADMIN / TEST under the pause menu, for developer+ roles or any debug build.
+  God mode, no cooldowns, full ultimate (offline matches only: `Match.cheat_*`), FPS/perf overlay,
+  game speed 1x/0.5x/2x (reset on leaving), kill all foes, restart. Map/mode pick and bot count
+  are still to do.
+
 ### 2026-12-15: phone health top left, heroes kept above the ground
 
 - **Phone HUD:** with touch controls the health block (hero name, number, bar) sits top left under

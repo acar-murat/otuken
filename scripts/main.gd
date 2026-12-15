@@ -420,6 +420,8 @@ func _rebuild_world() -> void:
 
 
 func on_button(id: String) -> void:
+	if id == "quit" or id == "menu" or id == "again":
+		Engine.time_scale = 1.0   # the admin menu's game speed ends with the match
 	sfx.play("tap")
 	if id in ["resume", "quit", "menu", "ride", "again", "pause", "pause_toggle"]:
 		screen.close_panel()
@@ -531,7 +533,7 @@ func on_button(id: String) -> void:
 	elif id == "sound":
 		sfx.muted = not sfx.muted
 	elif id.begins_with("set:") or id.begins_with("panel:") or id.begins_with("fb:") or id.begins_with("acc:") \
-			or id.begins_with("avatar:") or id.begins_with("login:") or id.begins_with("signup:") or id.begins_with("gate:"):
+			or id.begins_with("avatar:") or id.begins_with("login:") or id.begins_with("signup:") or id.begins_with("gate:") or id.begins_with("adm:"):
 		screen.on_panel_button(id)
 
 
