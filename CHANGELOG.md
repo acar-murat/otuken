@@ -4,6 +4,8 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 
 ## Unreleased
 
+- On phones your health is shown top left, where thumbs don't cover it.
+- Fixed: Tepegöz and other heroes sometimes sank into the ground.
 - Fixed: a light blue band across the top of the home screen on wide phones; the home screen has no sky now, just the dark night behind the scene.
 - Fixed: on 3:2 laptop screens the emblem on the login page was cut off at the right edge; it now fits beside the sign-in card on every screen.
 - The login pages have their own painted night steppe that fills every screen: no horizon line or dark strip showing through.

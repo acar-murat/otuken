@@ -102,6 +102,14 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 ## 5. History (newest first)
 
+### 2026-12-15: phone health top left, heroes kept above the ground
+
+- **Phone HUD:** with touch controls the health block (hero name, number, bar) sits top left under
+  the pause/mic/hero buttons, since thumbs covered it at the bottom left. PC keeps it bottom left.
+- **Under the ground:** units more than 0.35 m below the ground (was 1.5 m) are put back on top
+  (`Unit.move_ground`), and network replicas are never drawn below the ground (`step_replica`).
+  Tepegöz and others sometimes sank into slopes. Not yet checked in a screenshot of a match.
+
 ### 2026-12-11: home screen night sky without the light band
 
 ![Home on a wide phone screen](history/2026-12-11-home-night-sky.png)

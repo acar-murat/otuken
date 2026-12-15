@@ -1486,6 +1486,7 @@ func step_replica(dt: float, pc: Dictionary) -> void:
 		if o + SNAP_F > _snap_units.size() or not u.alive:
 			continue
 		var want := Vector3(_snap_units[o], _snap_units[o + 1], _snap_units[o + 2]) + Vector3(u.vel2.x, 0, u.vel2.y) * 0.05
+		want.y = maxf(want.y, Steppe.height(want.x, want.z))   # never drawn under the ground
 		u.global_position = u.global_position.lerp(want, minf(1.0, dt * 14.0))
 		if u == player:
 			u.ang = pc.get("yaw", u.ang)

@@ -371,11 +371,12 @@ func move_ground(h_vel: Vector2, dt: float, jump := false) -> void:
 	if p != pos2():
 		global_position.x = p.x
 		global_position.z = p.y
-	# Never fall through the world if the ground under us was rebuilt.
+	# Never sink into the world (ground rebuilt, a big hero's collider pushed through a slope, a fast
+	# fall): the feet are put back on top as soon as they are clearly under the ground.
 	var g := Steppe.height(global_position.x, global_position.z)
-	if global_position.y < g - 1.5:
-		global_position.y = g + 0.2
-		velocity.y = 0.0
+	if global_position.y < g - 0.35:
+		global_position.y = g + 0.1
+		velocity.y = maxf(velocity.y, 0.0)
 	vel2 = Vector2(velocity.x, velocity.z)
 
 

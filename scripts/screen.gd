@@ -2308,6 +2308,8 @@ func _pc_health(u: Unit, now: float) -> void:
 		_ghost_hp = tot
 		_ghost_t = 0.0
 	var base := Vector2(safe.position.x + 24.0 * k, safe.end.y - 26.0 * k)
+	if touch_mode:   # phones: thumbs cover the bottom left, so health sits top left under the buttons
+		base.y = safe.position.y + 72.0 + 92.0 * k
 	# no backing plate (Overwatch style): shadowed text and blocks straight over the game
 	token(u.hero.key, base + Vector2(28, -44) * k, 28.0 * k, u.hero.color, 2.5, true)
 	var x := base.x + 66.0 * k
