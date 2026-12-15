@@ -108,8 +108,8 @@ problems hit and how they were fixed, and screenshots (in `docs/history/`). A ne
 
 - F9 in a match, or ADMIN / TEST under the pause menu, for developer+ roles or any debug build.
   God mode, no cooldowns, full ultimate (offline matches only: `Match.cheat_*`), FPS/perf overlay,
-  game speed 1x/0.5x/2x (reset on leaving), kill all foes, restart. Map/mode pick and bot count
-  are still to do.
+  game speed 1x/0.5x/2x (reset on leaving), kill all foes, restart. Map / mode (cycles `Maps.LIST`) and ally
+  0–4 / enemy 1–5 bot counts (`Match.admin_allies/admin_foes`) apply on Restart match.
 
 ### 2026-12-15: phone health top left, heroes kept above the ground
 

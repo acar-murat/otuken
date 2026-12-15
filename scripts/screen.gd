@@ -3547,7 +3547,7 @@ func _admin_match() -> Match:
 
 
 func _draw_admin() -> void:
-	var p := _panel_rect(460, 470)
+	var p := _panel_rect(460, 590)
 	draw_rect(p, FELT)
 	frame(p, LINE)
 	hit(p, "panel:none")
@@ -3572,6 +3572,16 @@ func _draw_admin() -> void:
 	button(Rect2(x, y, w, 40), "Game speed:  %sx" % str(Engine.time_scale), "adm:speed", Engine.time_scale != 1.0, 15)
 	y += 48.0
 	var hw := (w - 8.0) / 2.0
+	var mp := Maps.get_map(main.chosen_map)
+	button(Rect2(x, y, w, 40), "Map / mode:  %s · %s" % [Maps.txt(mp, "name") if mp.has("name") and mp.name is Dictionary else str(mp.key), Maps.txt(mp, "mode_name")], "adm:map", false, 15)
+	y += 48.0
+	var na := Match.TEAM_SIZE - 1 if Match.admin_allies < 0 else Match.admin_allies
+	var nf := Match.TEAM_SIZE if Match.admin_foes < 0 else Match.admin_foes
+	button(Rect2(x, y, hw, 40), "Ally bots:  %d" % na, "adm:allies", false, 15)
+	button(Rect2(x + hw + 8.0, y, hw, 40), "Enemy bots:  %d" % nf, "adm:foes", false, 15)
+	y += 48.0
+	text(Rect2(x, y - 6, w, 16), "map and bots apply on Restart match", 11, ASH)
+	y += 14.0
 	button(Rect2(x, y, hw, 40), "Kill all foes", "adm:kill", false, 15)
 	button(Rect2(x + hw + 8.0, y, hw, 40), "Restart match", "adm:restart", false, 15)
 	button(Rect2(x, p.end.y - 54, w, 40), "CLOSE", "panel:close", false, 15)
@@ -3591,6 +3601,14 @@ func _admin_button(id: String) -> void:
 		"adm:speed":
 			if m != null:
 				Engine.time_scale = {1.0: 0.5, 0.5: 2.0}.get(Engine.time_scale, 1.0)
+		"adm:map":
+			var i := 0
+			for j in Maps.LIST.size():
+				if Maps.LIST[j].key == main.chosen_map:
+					i = j
+			main.on_button("map:" + String(Maps.LIST[(i + 1) % Maps.LIST.size()].key))
+		"adm:allies": Match.admin_allies = ((Match.TEAM_SIZE - 1 if Match.admin_allies < 0 else Match.admin_allies) + 1) % Match.TEAM_SIZE
+		"adm:foes": Match.admin_foes = (Match.TEAM_SIZE if Match.admin_foes < 0 else Match.admin_foes) % Match.TEAM_SIZE + 1
 		"adm:restart":
 			if m != null:
 				Engine.time_scale = 1.0

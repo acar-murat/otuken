@@ -116,10 +116,10 @@ func setup(w: World, effects: Fx, is_demo: bool, player_hero: Dictionary, diffic
 			_spawn(rivals[i], i + 1, false, 0, GameData.DIFFICULTY[difficulty])
 	elif not demo:
 		player = _spawn(player_hero, 0, true, 0, Vector3.ZERO)
-		var allies := _pick_heroes(TEAM_SIZE - 1, [player_hero])
+		var allies := _pick_heroes(TEAM_SIZE - 1 if admin_allies < 0 else admin_allies, [player_hero])
 		for i in allies.size():
 			_spawn(allies[i], 0, false, i + 1, GameData.ALLY)
-		var foes := _pick_heroes(TEAM_SIZE, [])
+		var foes := _pick_heroes(TEAM_SIZE if admin_foes < 0 else admin_foes, [])
 		for i in foes.size():
 			_spawn(foes[i], 1, false, i, GameData.DIFFICULTY[difficulty])
 	else:   # the menu's demo: 2 v 2 is enough scenery, and a fifth of the work of a real match (#53)
@@ -305,6 +305,9 @@ func tick_visuals(dt: float) -> void:
 ## Admin test switches (#59), offline matches only: the player takes no damage, has no cooldowns,
 ## keeps a full ultimate.
 var cheat_god := false
+## Admin bot counts for the next offline team match (-1: the normal 4 allies and 5 foes).
+static var admin_allies := -1
+static var admin_foes := -1
 var cheat_cd := false
 var cheat_ult := false
 
