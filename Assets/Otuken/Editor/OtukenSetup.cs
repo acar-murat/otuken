@@ -7,19 +7,16 @@ using UnityEngine;
 
 namespace Otuken.EditorTools
 {
-    /// <summary>One-click project configuration and mobile builds, under the "Otuken" menu.</summary>
+    /// <summary>One-click project configuration, mobile & Windows PC builds, and headless smoke verification under the "Otuken" menu.</summary>
     public static class OtukenSetup
     {
         const string ScenePath = "Assets/Otuken/Otuken.unity";
         const string BundleId = "com.otuken.arena";
+        const string IconAssetPath = "Assets/Otuken/Resources/AppIcon/icon_1024.png";
 
-        /// <summary>
-        /// Reads the semantic version (MAJOR.MINOR.PATCH) from the VERSION file at the project root.
-        /// The integer build number used by the stores is MAJOR*10000 + MINOR*100 + PATCH.
-        /// </summary>
         public static string ReadVersion(out int buildNumber)
         {
-            string v = File.Exists("VERSION") ? File.ReadAllText("VERSION").Trim() : "0.0.0";
+            string v = File.Exists("VERSION") ? File.ReadAllText("VERSION").Trim() : "0.5.0";
             var m = System.Text.RegularExpressions.Regex.Match(v, @"^(\d+)\.(\d+)\.(\d+)$");
             if (!m.Success) throw new System.Exception($"VERSION must look like 1.2.3, found '{v}'.");
             int major = int.Parse(m.Groups[1].Value), minor = int.Parse(m.Groups[2].Value), patch = int.Parse(m.Groups[3].Value);
@@ -37,11 +34,24 @@ namespace Otuken.EditorTools
             PlayerSettings.bundleVersion = version;
             PlayerSettings.Android.bundleVersionCode = build;
             PlayerSettings.iOS.buildNumber = build.ToString();
+            PlayerSettings.iOS.microphoneUsageDescription = "Proximity voice chat in player matches.";
             Debug.Log($"Ötüken: version {version} (build {build}).");
+
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, BundleId);
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, BundleId);
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, BundleId);
 
-            // C# is compiled ahead of time to native ARM64 through IL2CPP (required by Google Play and iOS).
+            // PC opens borderless fullscreen by default (commit c9d85ab)
+            PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
+            PlayerSettings.resizableWindow = true;
+
+            // Configure app icon from Resources/AppIcon/icon_1024.png
+            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(IconAssetPath);
+            if (icon != null)
+            {
+                PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
+            }
+
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
 
@@ -51,26 +61,25 @@ namespace Otuken.EditorTools
             PlayerSettings.allowedAutorotateToLandscapeLeft = true;
             PlayerSettings.allowedAutorotateToLandscapeRight = true;
 
-            // Everything is created from code at runtime with an empty scene, so the build cannot see
-            // which engine parts are used. Keep engine code and make sure the shaders we look up ship.
             PlayerSettings.stripEngineCode = false;
             PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.Android, ManagedStrippingLevel.Minimal);
             PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.iOS, ManagedStrippingLevel.Minimal);
+            PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.Standalone, ManagedStrippingLevel.Minimal);
 
             EnsureScene();
-            AlwaysInclude("Sprites/Default"); // ground rings and effect lines
-            AlwaysInclude("Standard");        // fallback lit shader (built-in pipeline)
+            AlwaysInclude("Sprites/Default");
+            AlwaysInclude("Standard");
             AlwaysInclude("Legacy Shaders/Diffuse");
-            AlwaysInclude("Universal Render Pipeline/Lit"); // only exists in URP projects
+            AlwaysInclude("Universal Render Pipeline/Lit");
             AssetDatabase.SaveAssets();
-            Debug.Log("Ötüken: project set up. Press Play to test, or use Otuken > Build Android APK.");
+            Debug.Log("Ötüken: project set up. Press Play to test, or use Otuken > Build Windows PC / Build Android APK.");
         }
 
         static void EnsureScene()
         {
             if (!File.Exists(ScenePath))
             {
-                if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+                if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
                 var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
                 EditorSceneManager.SaveScene(scene, ScenePath);
             }
@@ -91,6 +100,14 @@ namespace Otuken.EditorTools
             list.InsertArrayElementAtIndex(list.arraySize);
             list.GetArrayElementAtIndex(list.arraySize - 1).objectReferenceValue = shader;
             so.ApplyModifiedProperties();
+        }
+
+        [MenuItem("Otuken/Build Windows PC", priority = 19)]
+        public static void BuildWindows()
+        {
+            SetUp();
+            string v = ReadVersion(out _);
+            Build(BuildTarget.StandaloneWindows64, $"Builds/Windows/Otuken-{v}/Otuken.exe");
         }
 
         [MenuItem("Otuken/Build Android APK (test on phone)", priority = 20)]
@@ -116,7 +133,105 @@ namespace Otuken.EditorTools
             Build(BuildTarget.iOS, "Builds/iOS");
         }
 
-        /// <summary>Entry point for cloud builds (GitHub Actions / GameCI): exits with 0 on success, 1 on failure.</summary>
+        [MenuItem("Otuken/Run Headless Smoke Test", priority = 40)]
+        public static void VerifyHeadlessSmoke()
+        {
+            SetUp();
+            int failures = 0;
+            Loc.Load();
+            Settings.Load();
+            Stats.Load();
+
+            Debug.Log($"[OTUKEN-SMOKE] Backend configured={Backend.Configured} url={Backend.Url}");
+
+            // 1. Verify all 8 hero GLBs and 3 prop GLBs parse cleanly
+            foreach (var h in HeroDb.Heroes)
+            {
+                var tpl = GlbLoader.LoadTemplate("Heroes/" + h.Key);
+                if (tpl == null || tpl.Nodes == null || tpl.Nodes.Length == 0 || tpl.Clips.Count < 3)
+                {
+                    Debug.LogError($"[OTUKEN-SMOKE] Hero GLB failed: {h.Key}");
+                    failures++;
+                }
+                else
+                {
+                    Debug.Log($"[OTUKEN-SMOKE] Hero GLB ok: {h.Key} nodes={tpl.Nodes.Length} meshes={tpl.Meshes.Length} clips={tpl.Clips.Count}");
+                }
+            }
+            foreach (var prop in new[] { "cow", "horse", "hut" })
+            {
+                var tpl = GlbLoader.LoadTemplate("Models/" + prop);
+                if (tpl == null || tpl.Meshes == null || tpl.Meshes.Length == 0)
+                {
+                    Debug.LogError($"[OTUKEN-SMOKE] Prop GLB failed: {prop}");
+                    failures++;
+                }
+                else
+                {
+                    Debug.Log($"[OTUKEN-SMOKE] Prop GLB ok: {prop} nodes={tpl.Nodes.Length} meshes={tpl.Meshes.Length}");
+                }
+            }
+
+            // 2. Verify Sun Dais Showcase instantiation
+            var daisRoot = new GameObject("SmokeDais");
+            var sc = new Showcase(daisRoot.transform, Vector3.zero);
+            foreach (var h in HeroDb.Heroes)
+            {
+                sc.SetHero(h, true);
+                sc.Tick(0.05f, 1.0f);
+            }
+            Object.DestroyImmediate(daisRoot);
+
+            // 3. Simulate all 5 maps & game modes (otuken, orhun, ergenekon, olum, herkes) + craters + abilities
+            for (int mi = 0; mi < Maps.List.Length; mi++)
+            {
+                var mapDef = Maps.List[mi];
+                Maps.Current = mapDef.Key;
+                var hero = HeroDb.Heroes[mi % HeroDb.Heroes.Length];
+
+                var simRoot = new GameObject("SmokeSim_" + mapDef.Key);
+                var world = World.Build(simRoot.transform);
+                var fx = new Fx(world.Root);
+                var match = new Match();
+                match.Setup(world.Root, world, fx, false, hero, 1);
+
+                // Exercise combat, bot AI, crater digging, and abilities over 120 ticks (2 s simulated)
+                if (match.Player != null) match.Player.Ult = 100f;
+                for (int step = 0; step < 120; step++)
+                {
+                    var inp = new PlayerInput
+                    {
+                        Move = new Vector2(0f, 1f),
+                        Yaw = step * 0.03f,
+                        Pitch = 0f,
+                        HasAngles = true,
+                        Fire = step % 15 == 0,
+                        Alt = step == 10,
+                        Skill = step == 25,
+                        Skill2 = step == 40,
+                        Ult = step == 55,
+                        Jump = step == 5
+                    };
+                    match.Step(1f / 60f, inp, null);
+                }
+                world.Dig(0f, 0f, 3.0f);
+                var hud = match.Hud(0);
+                Debug.Log($"[OTUKEN-SMOKE] Simulated {mapDef.Key} ({mapDef.Mode}): units={match.Units.Count} status='{hud.Status}' craters={Steppe.Craters.Count}");
+                Object.DestroyImmediate(simRoot);
+            }
+
+            Debug.Log($"[OTUKEN-SMOKE] Completed with failures={failures}");
+            if (Application.isBatchMode)
+                EditorApplication.Exit(failures == 0 ? 0 : 1);
+        }
+
+        public static void BuildWindowsCi()
+        {
+            SetUp();
+            string v = ReadVersion(out _);
+            EditorApplication.Exit(Build(BuildTarget.StandaloneWindows64, $"Builds/Windows/Otuken-{v}/Otuken.exe") ? 0 : 1);
+        }
+
         public static void BuildAndroidCi()
         {
             SetUp();
@@ -131,12 +246,10 @@ namespace Otuken.EditorTools
             EditorApplication.Exit(Build(BuildTarget.iOS, "Builds/iOS") ? 0 : 1);
         }
 
-        /// <summary>Test build for the iOS Simulator on Apple-silicon Macs.</summary>
         public static void BuildIosSimCi()
         {
             SetUp();
             PlayerSettings.iOS.sdkVersion = iOSSdkVersion.SimulatorSDK;
-            // Set by reflection so the editor script still compiles if this setting is renamed.
             var prop = typeof(PlayerSettings.iOS).GetProperty("simulatorSdkArchitecture");
             if (prop != null && prop.CanWrite) prop.SetValue(null, System.Enum.Parse(prop.PropertyType, "ARM64"));
             bool ok = Build(BuildTarget.iOS, "Builds/iOS-Sim");
@@ -144,7 +257,6 @@ namespace Otuken.EditorTools
             EditorApplication.Exit(ok ? 0 : 1);
         }
 
-        /// <summary>Test APK that also runs on x86_64 Android emulators.</summary>
         public static void BuildAndroidTestCi()
         {
             SetUp();
