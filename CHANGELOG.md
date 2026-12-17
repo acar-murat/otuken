@@ -6,6 +6,9 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH. Wh
 
 The Unity version catches up with the Godot version's game (0.5.0):
 
+- Four new heroes, 12 in all (6 a side). Tengri's Host: Bozkurt, the grey wolf of Ergenekon (scout: howl marks and reveals, a dash that leaves a haste trail), and Ülgen, lord of the sky (lightning, overhealth shields, a sky-wrath ultimate). Erlik's Horde: Şahmaran, queen of serpents (poison pools, a rooting gaze, a healing lair), and Kara Kam, a black shaman (drum heals and haste, a blinding trance, a shield that makes allies untouchable). For now they borrow other heroes' models.
+- The home screen opens on Bozkurt.
+- No Unity splash screen at start-up.
 - Five-a-side matches with the 8 heroes as real 3D models, on the Ötüken steppe with its terrain, camps and cover.
 - All maps and modes from the Godot version: Kut Tree control, capture the flag, escort, team deathmatch and free-for-all.
 - Each hero's full kit (weapon, two skills, ultimate) and the smarter bots.

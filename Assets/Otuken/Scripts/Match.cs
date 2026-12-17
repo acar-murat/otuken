@@ -794,6 +794,10 @@ namespace Otuken
             else if (src.HasStatus("lament")) amt *= 1.25f;
             if (src.HasStatus("nightmare")) amt *= 0.7f;
             if (t.HasStatus("mark")) amt *= 1.25f;
+            var hsS = HeroScripts.Get(src.Hero.Key);
+            if (hsS != null) amt = hsS.DamageDealt(this, src, t, amt);
+            var hsT = HeroScripts.Get(t.Hero.Key);
+            if (hsT != null) amt = hsT.DamageTaken(this, src, t, amt);
             if (src.Hero.Key == "mergen" && src.transform.position.y - t.transform.position.y > 1.0f) amt *= 1.2f;
             if (src.Hero.Key == "albasti" && src.Team >= 0 && src.Team < t.Guilty.Length && t.Guilty[src.Team] > Time) amt *= 1.3f;
 

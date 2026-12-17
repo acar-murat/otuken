@@ -43,7 +43,7 @@ namespace Otuken
         public static string Map = "otuken";
         public static string PlayerName = "";
         public static int Avatar;
-        public static string LastHero = "alp";
+        public static string LastHero = "bozkurt";   // the home screen opens on Bozkurt
         public static string PlayerId = "";
         public static string GroupLeader = "";
         public static readonly Dictionary<string, string> Friends = new Dictionary<string, string>();
@@ -155,7 +155,7 @@ namespace Otuken
                         Map = GetS(d, "map", Map);
                         PlayerName = GetS(d, "player_name", PlayerName);
                         Avatar = Mathf.Clamp(GetI(d, "avatar", Avatar), 0, Avatars.Count - 1);
-                        LastHero = GetS(d, "last_hero", LastHero);
+                        LastHero = GetS(d, "last_hero2", LastHero);
                         PlayerId = GetS(d, "player_id", PlayerId);
                         GroupLeader = GetS(d, "group_leader", GroupLeader);
                         VoiceMode = GetS(d, "voice_mode", VoiceMode);
@@ -213,7 +213,7 @@ namespace Otuken
                     ["window_mode_v2"] = WindowMode, ["resolution"] = Resolution, ["vsync"] = VSync,
                     ["hud_scale"] = HudScale, ["button_opacity"] = ButtonOpacity, ["gyro"] = Gyro, ["gyro_sens"] = GyroSens,
                     ["perf"] = Perf, ["damage_numbers"] = DamageNumbers, ["vibration"] = Vibration,
-                    ["map"] = Map, ["player_name"] = PlayerName, ["avatar"] = Avatar, ["last_hero"] = LastHero,
+                    ["map"] = Map, ["player_name"] = PlayerName, ["avatar"] = Avatar, ["last_hero2"] = LastHero,
                     ["player_id"] = PlayerId, ["group_leader"] = GroupLeader, ["voice_mode"] = VoiceMode,
                     ["noise_sup"] = NoiseSup, ["mic_sens"] = MicSens, ["voice_volume"] = VoiceVolume,
                     ["keys"] = keysObj, ["friends"] = friendsObj, ["touch_layout"] = tlObj,
@@ -393,6 +393,20 @@ namespace Otuken
             int i = Mathf.Max(0, id - Heroes.Length);
             int codepoint = 0x10C00 + (i * 7) % 73;
             return char.ConvertFromUtf32(codepoint);
+        }
+
+        /// <summary>A hero's portrait, or their initials in their colour when they have no portrait yet.
+        /// Avatar ids stay the original 8 heroes + 40 runes, so saved avatars keep meaning the same.</summary>
+        public static void DrawHero(Rect r, Hero h, Color ringCol)
+        {
+            int id = System.Array.IndexOf(Heroes, h.Key);
+            if (id >= 0) { Draw(r, id, ringCol); return; }
+            Vector2 c = r.center;
+            float rad = Mathf.Min(r.width, r.height) * 0.5f;
+            Ui.Disc(c, rad + 2f, ringCol);
+            Ui.Disc(c, rad, new Color(0.10f, 0.14f, 0.15f));
+            Ui.Disc(c, rad * 0.86f, Color.Lerp(h.Color, new Color(0.06f, 0.08f, 0.09f), 0.55f));
+            Ui.Text(r, h.Name.Substring(0, 2).ToUpperInvariant(), Mathf.RoundToInt(rad * 0.85f), h.Color, TextAnchor.MiddleCenter, true);
         }
 
         public static void Draw(Rect r, int id, Color ringCol)

@@ -22,6 +22,7 @@ namespace Otuken
     public sealed class Hero
     {
         public string Key, Name, Mark;
+        public string Model;   // GLB under Resources/Heroes/ when the hero borrows another's model (null: Key)
         public int Side;
         public KitId Kit;
         public Color Color;
@@ -138,6 +139,22 @@ namespace Otuken
                 Title = "Lord of Tamag", TitleTr = "Tamu'nun Efendisi", Weapon = "Tamu Fire", WeaponTr = "Tamu Ateşi", Skill = "Judge of the Dead", SkillTr = "Ölülerin Yargıcı", Ult = "Copper Palace", UltTr = "Bakır Saray",
                 Lore = "Brother and rival of Ülgen, ruler of the underworld. He keeps the dead and mends his own with black fire.",
                 LoreTr = "Ülgen'in kardeşi ve rakibi, yeraltının hükümdarı. Ölüleri tutar, kendi adamlarını kara ateşle iyileştirir." },
+            new Hero { Key = "bozkurt", Name = "Bozkurt", Side = 0, Kit = KitId.Wolf, Color = Hex(0x8FA9BC), Mark = "", Model = "asena",
+                Title = "Guide of Ergenekon", TitleTr = "Ergenekon'un Kılavuzu",
+                Lore = "The grey wolf who led the Turks out of Ergenekon after the iron mountain was melted. He finds the way, and the prey.",
+                LoreTr = "Demir dağ eritildikten sonra Türkleri Ergenekon'dan çıkaran boz kurt. Yolu da avı da o bulur." },
+            new Hero { Key = "ulgen", Name = "Ülgen", Side = 0, Kit = KitId.Archer, Color = Hex(0x8FD6FF), Mark = "", Model = "mergen",
+                Title = "Lord of the Sky", TitleTr = "Göğün Efendisi",
+                Lore = "The creator god of the Altai, enthroned on the sixteenth floor of the sky. He strikes Erlik's servants with lightning.",
+                LoreTr = "Göğün on altıncı katında oturan Altay'ın yaratıcı tanrısı. Erlik'in hizmetkârlarını yıldırımla çarpar." },
+            new Hero { Key = "sahmaran", Name = "Şahmaran", Side = 1, Kit = KitId.Archer, Color = Hex(0x5FD38A), Mark = "hair", Model = "albasti",
+                Title = "Queen of Serpents", TitleTr = "Yılanların Şahı",
+                Lore = "Half woman, half serpent, queen of the snakes beneath the earth. Her wisdom heals; her venom does not.",
+                LoreTr = "Yarı kadın yarı yılan, yer altındaki yılanların şahı. Bilgeliği iyileştirir, zehri iyileştirmez." },
+            new Hero { Key = "kam", Name = "Kara Kam", Side = 1, Kit = KitId.Healer, Color = Hex(0xD9A441), Mark = "horns", Model = "umay",
+                Title = "Shaman of the Lower World", TitleTr = "Alt Dünyanın Kamı",
+                Lore = "A black shaman whose drum carries him down to Erlik's realm. He bargains with spirits for his allies' lives.",
+                LoreTr = "Davulu onu Erlik'in diyarına indiren kara kam. Dostlarının canı için ruhlarla pazarlık eder." },
         };
 
         public static Hero Find(string key)
@@ -157,6 +174,7 @@ namespace Otuken
         public static Kit KitFor(Hero h)
         {
             var k = BaseKits[(int)h.Kit].Clone();
+            HeroScripts.Get(h.Key)?.TuneKit(k);
             switch (h.Key)
             {
                 case "tepegoz": k.Hp = 700f; k.Damage = 48f; k.FireCd = 0.65f; k.Range = 0.8f * M; k.Arc = 1.9f; break;
@@ -168,6 +186,8 @@ namespace Otuken
 
         public static Vector2 PoolsFor(string key)
         {
+            var hs = HeroScripts.Get(key);
+            if (hs != null) return hs.Pools;
             switch (key)
             {
                 case "alp": return new Vector2(150f, 0f);
@@ -233,7 +253,7 @@ namespace Otuken
 
         public static float Cooldown(string heroKey, string slot)
         {
-            if (!Cooldowns.TryGetValue(heroKey, out var cd)) cd = Cooldowns["alp"];
+            if (!Cooldowns.TryGetValue(heroKey, out var cd)) cd = HeroScripts.Get(heroKey)?.Cooldowns ?? Cooldowns["alp"];
             switch (slot)
             {
                 case "alt": return cd[0];
@@ -305,13 +325,13 @@ namespace Otuken
 
         public static string NameOf(string heroKey, string slot)
         {
-            if (Text.TryGetValue(heroKey + ":" + slot, out var e)) return Loc.Lang == "tr" ? e[2] : e[0];
+            if (Text.TryGetValue(heroKey + ":" + slot, out var e) || (HeroScripts.Get(heroKey)?.Texts.TryGetValue(slot, out e) ?? false)) return Loc.Lang == "tr" ? e[2] : e[0];
             return slot;
         }
 
         public static string TextOf(string heroKey, string slot)
         {
-            if (Text.TryGetValue(heroKey + ":" + slot, out var e)) return Loc.Lang == "tr" ? e[3] : e[1];
+            if (Text.TryGetValue(heroKey + ":" + slot, out var e) || (HeroScripts.Get(heroKey)?.Texts.TryGetValue(slot, out e) ?? false)) return Loc.Lang == "tr" ? e[3] : e[1];
             return "";
         }
     }
@@ -378,6 +398,11 @@ namespace Otuken
                 StrongAgainst = new[] { "alp", "tepegoz" }, WeakAgainst = new[] { "asena", "albasti" } },
         };
 
-        public static Entry Get(string key) => Data.TryGetValue(key, out var e) ? e : Data["alp"];
+        public static Entry Get(string key)
+        {
+            if (Data.TryGetValue(key, out var e)) return e;
+            var hs = HeroScripts.Get(key);
+            return hs != null && hs.Story.StoryEn != null ? hs.Story : Data["alp"];
+        }
     }
 }

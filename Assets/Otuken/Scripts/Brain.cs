@@ -158,6 +158,8 @@ namespace Otuken
             int hurtAllies = m.CountNear(u, 15f, false, 0.5f);
             int foesNear = m.CountNear(u, 6f, true);
             A.WantAlt = A.WantSkill = A.WantSkill2 = A.WantUlt = false;
+            var hs = HeroScripts.Get(u.Hero.Key);
+            if (hs != null) { hs.Bot(m, u, A, t, dist, hpR, ready); return; }
 
             switch (u.Hero.Key)
             {

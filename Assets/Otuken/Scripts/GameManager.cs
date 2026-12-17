@@ -1168,7 +1168,8 @@ namespace Otuken
                 {
                     var h = list[i];
                     Kit k = HeroDb.KitFor(h);
-                    Rect hr = new Rect(leftX, topY, rosterW, 48f);
+                    float rowH = list.Count > 4 ? 40f : 48f;   // 6 a side since 12 heroes
+                    Rect hr = new Rect(leftX, topY, rosterW, rowH);
                     bool sel = h == chosenHero;
                     if (Ui.Button(hr, "", false, 16, sel))
                     {
@@ -1176,10 +1177,10 @@ namespace Otuken
                         chosenHero = h;
                         showcase?.SetHero(h, true);
                     }
-                    Avatars.Draw(new Rect(hr.x + 8f, hr.y + 6f, 36f, 36f), HeroDb.IndexOf(h), sel ? Ui.Gold : Ui.Hairline);
-                    Ui.Text(new Rect(hr.x + 54f, hr.y + 5f, 190f, 22f), h.Name, 17, sel ? Ui.Gold : Ui.Bone, TextAnchor.UpperLeft, true);
-                    Ui.Text(new Rect(hr.x + 54f, hr.y + 25f, 190f, 18f), $"{k.GetRole()}  ·  {k.Hp:0} HP", 12, Ui.Ash);
-                    topY += 54f;
+                    Avatars.DrawHero(new Rect(hr.x + 8f, hr.y + 4f, rowH - 8f, rowH - 8f), h, sel ? Ui.Gold : Ui.Hairline);
+                    Ui.Text(new Rect(hr.x + rowH + 6f, hr.y + 2f, 190f, 22f), h.Name, list.Count > 4 ? 15 : 17, sel ? Ui.Gold : Ui.Bone, TextAnchor.UpperLeft, true);
+                    Ui.Text(new Rect(hr.x + rowH + 6f, hr.y + rowH - 19f, 190f, 18f), $"{k.GetRole()}  ·  {k.Hp:0} HP", 12, Ui.Ash);
+                    topY += rowH + 4f;
                 }
                 topY += 10f;
             }
@@ -1245,11 +1246,12 @@ namespace Otuken
             // Hero quick-pick strip (#18)
             Ui.Text(new Rect(x, y, 300f, 20f), Loc.T("choose"), 13, Ui.Turquoise, TextAnchor.UpperLeft, true);
             y += 24f;
-            float hw = (Ui.Safe.width - 56f - 7f * 8f) / 8f;
+            int perRow = Mathf.CeilToInt(HeroDb.Heroes.Length / 2f);   // two rows
+            float hw = (Ui.Safe.width - 56f - (perRow - 1) * 8f) / perRow;
             for (int i = 0; i < HeroDb.Heroes.Length; i++)
             {
                 var h = HeroDb.Heroes[i];
-                Rect hr = new Rect(x + i * (hw + 8f), y, hw, 56f);
+                Rect hr = new Rect(x + (i % perRow) * (hw + 8f), y + (i / perRow) * 62f, hw, 56f);
                 bool sel = h == chosenHero;
                 if (Ui.Button(hr, "", false, 14, sel))
                 {
@@ -1257,10 +1259,10 @@ namespace Otuken
                     chosenHero = h;
                     showcase?.SetHero(h, false);
                 }
-                Avatars.Draw(new Rect(hr.x + 6f, hr.y + 8f, 40f, 40f), i, sel ? Ui.Gold : Ui.Hairline);
+                Avatars.DrawHero(new Rect(hr.x + 6f, hr.y + 8f, 40f, 40f), h, sel ? Ui.Gold : Ui.Hairline);
                 Ui.Text(new Rect(hr.x + 50f, hr.y + 8f, hr.width - 54f, 40f), h.Name, 14, sel ? Ui.Gold : Ui.Bone, TextAnchor.MiddleLeft, true);
             }
-            y += 74f;
+            y += 74f + 62f;   // two rows of heroes
 
             // Rival strength + launch buttons
             Ui.Text(new Rect(x, y, 220f, 20f), Loc.T("rival"), 13, Ui.Turquoise, TextAnchor.UpperLeft, true);
@@ -1424,7 +1426,7 @@ namespace Otuken
 
             // Bottom-left Overwatch-style segmented health block (#19)
             float hx = Ui.Safe.x + 26f, hy = Ui.Safe.yMax - 92f;
-            Avatars.Draw(new Rect(hx, hy + 8f, 58f, 58f), HeroDb.IndexOf(p.Hero), HeroDb.TeamColor[0]);
+            Avatars.DrawHero(new Rect(hx, hy + 8f, 58f, 58f), p.Hero, HeroDb.TeamColor[0]);
             Ui.Title(new Rect(hx + 70f, hy, 140f, 38f), Mathf.CeilToInt(p.Total).ToString(), 34, Ui.Bone);
             Ui.Text(new Rect(hx + 148f, hy + 12f, 150f, 22f), $"/ {Mathf.RoundToInt(p.TotalMax)}   {Loc.Upper(p.Hero.Name)}", 13, Ui.Ash, TextAnchor.MiddleLeft, true, false, UiFont.Button, true);
             Ui.SegmentedHealth(new Rect(hx + 70f, hy + 42f, 250f, 18f), p);
@@ -1468,7 +1470,7 @@ namespace Otuken
 
             // Commit 4c11fde: Phone health block sits TOP LEFT under pause/mic/hero buttons where thumbs don't cover it!
             float hx = topX, hy = topY + 48f;
-            Avatars.Draw(new Rect(hx, hy + 4f, 44f, 44f), HeroDb.IndexOf(p.Hero), HeroDb.TeamColor[0]);
+            Avatars.DrawHero(new Rect(hx, hy + 4f, 44f, 44f), p.Hero, HeroDb.TeamColor[0]);
             Ui.Title(new Rect(hx + 52f, hy - 2f, 110f, 30f), Mathf.CeilToInt(p.Total).ToString(), 26, Ui.Bone);
             Ui.Text(new Rect(hx + 114f, hy + 6f, 140f, 20f), Loc.Upper(p.Hero.Name), 12, Ui.Ash, TextAnchor.MiddleLeft, true, false, UiFont.Button, true);
             Ui.SegmentedHealth(new Rect(hx + 52f, hy + 28f, 195f, 14f), p);
@@ -2404,7 +2406,7 @@ namespace Otuken
         {
             if (match?.Player == null) { panel = ModalPanel.None; return; }
             Ui.Fill(new Rect(0f, 0f, Ui.VW, Ui.VH), new Color(0.02f, 0.05f, 0.06f, 0.85f));
-            float w = 640f, h = 340f;
+            float w = 640f, h = 340f + Mathf.Max(0, Mathf.CeilToInt(HeroDb.Heroes.Length / 4f) - 2) * 104f;
             Rect box = new Rect((Ui.VW - w) * 0.5f, (Ui.VH - h) * 0.5f, w, h);
             Ui.Panel(box);
             float x = box.x + 22f, y = box.y + 16f, cw = w - 44f;
@@ -2440,7 +2442,7 @@ namespace Otuken
                     panel = ModalPanel.None;
                     if (state == GameState.Playing && !touchMode) LockCursor();
                 }
-                Avatars.Draw(new Rect(hr.center.x - 22f, hr.y + 10f, 44f, 44f), i, cur ? Ui.Gold : Ui.Hairline);
+                Avatars.DrawHero(new Rect(hr.center.x - 22f, hr.y + 10f, 44f, 44f), hero, cur ? Ui.Gold : Ui.Hairline);
                 Ui.Text(new Rect(hr.x + 4f, hr.y + 58f, hr.width - 8f, 28f), hero.Name, 14, cur ? Ui.Gold : Ui.Bone, TextAnchor.MiddleCenter, true);
             }
         }

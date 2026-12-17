@@ -58,7 +58,7 @@ namespace Otuken
             return best;
         }
 
-        static List<Unit> FoesIn(Match m, Unit u, Vector2 at, float radius)
+        public static List<Unit> FoesIn(Match m, Unit u, Vector2 at, float radius)
         {
             var list = new List<Unit>();
             foreach (var e in m.Units)
@@ -67,7 +67,7 @@ namespace Otuken
             return list;
         }
 
-        static List<Unit> AlliesIn(Match m, Unit u, Vector2 at, float radius)
+        public static List<Unit> AlliesIn(Match m, Unit u, Vector2 at, float radius)
         {
             var list = new List<Unit>();
             foreach (var a in m.Units)
@@ -88,7 +88,7 @@ namespace Otuken
             return list;
         }
 
-        static Vector3 GroundAt(Vector2 p, float lift = 0.05f) => new Vector3(p.x, Steppe.Height(p.x, p.y) + lift, p.y);
+        public static Vector3 GroundAt(Vector2 p, float lift = 0.05f) => new Vector3(p.x, Steppe.Height(p.x, p.y) + lift, p.y);
 
         public static bool Use(Match m, Unit u, string slot)
         {
@@ -103,6 +103,8 @@ namespace Otuken
 
         static bool DoAlt(Match m, Unit u)
         {
+            var hs = HeroScripts.Get(u.Hero.Key);
+            if (hs != null) return hs.Alt(m, u);
             switch (u.Hero.Key)
             {
                 case "alp":
@@ -170,6 +172,8 @@ namespace Otuken
 
         static bool DoSkill(Match m, Unit u)
         {
+            var hs = HeroScripts.Get(u.Hero.Key);
+            if (hs != null) return hs.Skill(m, u);
             switch (u.Hero.Key)
             {
                 case "alp":
@@ -250,6 +254,8 @@ namespace Otuken
 
         static bool DoSkill2(Match m, Unit u)
         {
+            var hs = HeroScripts.Get(u.Hero.Key);
+            if (hs != null) return hs.Skill2(m, u);
             switch (u.Hero.Key)
             {
                 case "alp":
@@ -318,7 +324,7 @@ namespace Otuken
             return true;
         }
 
-        static void StartDash(Match m, Unit u, string kind, Vector2 dir, float speed, float t, float dmg)
+        public static void StartDash(Match m, Unit u, string kind, Vector2 dir, float speed, float t, float dmg)
         {
             u.Dashing = true;
             if (u.IsPlayer) m.OnSound?.Invoke("dash");
@@ -390,6 +396,8 @@ namespace Otuken
 
         public static void Ult(Match m, Unit u)
         {
+            var hs = HeroScripts.Get(u.Hero.Key);
+            if (hs != null) { hs.Ult(m, u); return; }
             switch (u.Hero.Key)
             {
                 case "alp":
@@ -473,6 +481,7 @@ namespace Otuken
 
         public static void Impact(Match m, Unit src, string kind, Vector3 at, Unit hitUnit)
         {
+            HeroScripts.Get(src.Hero.Key)?.Impact(m, src, kind, at, hitUnit);
             switch (kind)
             {
                 case "snare":

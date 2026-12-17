@@ -31,6 +31,8 @@ namespace Otuken
 
         static GaitDef GetGait(string key)
         {
+            var hs = HeroScripts.Get(key);
+            if (hs != null) return new GaitDef { Pace = hs.GaitPace, Lean = hs.GaitLean, Steps = hs.GaitSteps, Hover = hs.GaitHover };
             switch (key)
             {
                 case "alp": return new GaitDef { Pace = 2.6f, Lean = 0.45f, Steps = "armored" };
@@ -488,7 +490,7 @@ namespace Otuken
 
             if (System.Environment.GetEnvironmentVariable("OTUKEN_NO_HEROES") != "1")
             {
-                var glb = GlbLoader.Instantiate("Heroes/" + h.Key, m, 2);
+                var glb = GlbLoader.Instantiate("Heroes/" + (h.Model ?? h.Key), m, 2);
                 if (glb != null)
                 {
                     glb.transform.localScale = Vector3.one / HeroDb.M;
