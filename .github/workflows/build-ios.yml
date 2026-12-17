@@ -1,8 +1,11 @@
 name: Build iOS (unsigned, for Sideloadly)
 
 # Manual only: the second job runs on a macOS runner, which costs 10x Linux minutes.
+# Push a tag like ios-0.5.0-1 to build from a branch that isn't the default one.
 on:
   workflow_dispatch:
+  push:
+    tags: ['ios-*']
 
 concurrency:
   group: ios-${{ github.ref }}
