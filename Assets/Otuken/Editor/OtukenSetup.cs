@@ -30,6 +30,9 @@ namespace Otuken.EditorTools
         {
             PlayerSettings.companyName = "Otuken";
             PlayerSettings.productName = "Ötüken";
+            // No Unity splash at start-up (allowed on every Unity 6 plan); the game shows its own logo.
+            PlayerSettings.SplashScreen.show = false;
+            PlayerSettings.SplashScreen.showUnityLogo = false;
             string version = ReadVersion(out int build);
             PlayerSettings.bundleVersion = version;
             PlayerSettings.Android.bundleVersionCode = build;

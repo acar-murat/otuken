@@ -3,6 +3,8 @@ name: Device test (simulator + emulator)
 # Runs the game on an iPhone Simulator and an Android emulator in autotest mode (the player's hero is
 # driven by the bot AI), and uploads screenshots and logs. Free on a public repository.
 on:
+  push:
+    branches: [unity]
   workflow_dispatch:
     inputs:
       only_ios:
