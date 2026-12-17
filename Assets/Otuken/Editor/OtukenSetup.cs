@@ -4,6 +4,8 @@ using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace Otuken.EditorTools
 {
@@ -70,10 +72,11 @@ namespace Otuken.EditorTools
             PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.Standalone, ManagedStrippingLevel.Minimal);
 
             EnsureScene();
+            SetUpUrp();
             AlwaysInclude("Sprites/Default");
-            AlwaysInclude("Standard");
-            AlwaysInclude("Legacy Shaders/Diffuse");
             AlwaysInclude("Universal Render Pipeline/Lit");
+            AlwaysInclude("Universal Render Pipeline/Unlit");
+            AlwaysInclude("Hidden/Otuken/DenseGrass");
             AssetDatabase.SaveAssets();
             Debug.Log("Ötüken: project set up. Press Play to test, or use Otuken > Build Windows PC / Build Android APK.");
         }
@@ -87,6 +90,83 @@ namespace Otuken.EditorTools
                 EditorSceneManager.SaveScene(scene, ScenePath);
             }
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+        }
+
+        const string UrpDir = "Assets/Otuken/Settings";
+        const string UrpAssetPath = UrpDir + "/OtukenURP.asset";
+        const string UrpRendererPath = UrpDir + "/OtukenURP_Renderer.asset";
+
+        /// <summary>
+        /// Creates the URP pipeline asset and renderer (with the volumetric light feature) and makes it the
+        /// project's render pipeline. Idempotent: CI runs it on a fresh project every build.
+        /// Quality (render scale, shadows, MSAA, HDR) is set at runtime by Look.Apply from the player's preset.
+        /// </summary>
+        static void SetUpUrp()
+        {
+            if (!AssetDatabase.IsValidFolder(UrpDir)) AssetDatabase.CreateFolder("Assets/Otuken", "Settings");
+
+            var rd = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(UrpRendererPath);
+            if (rd == null)
+            {
+                rd = ScriptableObject.CreateInstance<UniversalRendererData>();
+                AssetDatabase.CreateAsset(rd, UrpRendererPath);
+            }
+            if (rd.postProcessData == null)
+                rd.postProcessData = AssetDatabase.LoadAssetAtPath<PostProcessData>(
+                    "Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset");
+
+            bool hasFog = false;
+            foreach (var f in rd.rendererFeatures) if (f is VolumetricFogRendererFeature) hasFog = true;
+            if (!hasFog)
+            {
+                var feature = ScriptableObject.CreateInstance<VolumetricFogRendererFeature>();
+                feature.name = "VolumetricFog";
+                AssetDatabase.AddObjectToAsset(feature, rd);
+                rd.rendererFeatures.Add(feature);
+                feature.Create(); // in the editor this finds and stores its shaders, so the build includes them
+                EditorUtility.SetDirty(feature);
+                var so = new SerializedObject(rd);
+                var map = so.FindProperty("m_RendererFeatureMap");
+                if (map != null && AssetDatabase.TryGetGUIDAndLocalFileIdentifier(feature, out string _, out long localId))
+                {
+                    map.InsertArrayElementAtIndex(map.arraySize);
+                    map.GetArrayElementAtIndex(map.arraySize - 1).longValue = localId;
+                    so.ApplyModifiedPropertiesWithoutUndo();
+                }
+            }
+            rd.SetDirty();
+            EditorUtility.SetDirty(rd);
+
+            var asset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(UrpAssetPath);
+            if (asset == null)
+            {
+                asset = UniversalRenderPipelineAsset.Create(rd);
+                AssetDatabase.CreateAsset(asset, UrpAssetPath);
+            }
+            asset.supportsHDR = true;
+            asset.msaaSampleCount = 2;
+            asset.shadowDistance = 65f;
+            asset.shadowCascadeCount = 2;
+            asset.supportsCameraDepthTexture = true; // the volumetric light reads depth
+            var aso = new SerializedObject(asset);
+            void SetProp(string name, int v) { var p = aso.FindProperty(name); if (p != null) p.intValue = v; }
+            void SetBool(string name, bool v) { var p = aso.FindProperty(name); if (p != null) p.boolValue = v; }
+            SetBool("m_SoftShadowsSupported", true);
+            SetBool("m_MainLightShadowsSupported", true);
+            SetProp("m_MainLightShadowmapResolution", 2048);
+            SetBool("m_AdditionalLightShadowsSupported", false);
+            aso.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(asset);
+
+            GraphicsSettings.defaultRenderPipeline = asset;
+            // Quality levels that name another pipeline would override the default one.
+            int current = QualitySettings.GetQualityLevel();
+            for (int i = 0; i < QualitySettings.names.Length; i++)
+            {
+                QualitySettings.SetQualityLevel(i, false);
+                QualitySettings.renderPipeline = asset;
+            }
+            QualitySettings.SetQualityLevel(current, false);
         }
 
         static void AlwaysInclude(string shaderName)

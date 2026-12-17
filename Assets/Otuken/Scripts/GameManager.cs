@@ -228,6 +228,7 @@ namespace Otuken
                     sun.color = new Color(0.52f, 0.62f, 0.78f);
                     sun.intensity = 0.55f;
                 }
+                Look.SetMood(true, sun != null ? sun.color : Color.white);
             }
             else
             {
@@ -247,6 +248,7 @@ namespace Otuken
                     sun.color = map.Sun;
                     sun.intensity = 1.25f;
                 }
+                Look.SetMood(false, map.Sun);
             }
         }
 

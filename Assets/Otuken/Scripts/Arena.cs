@@ -355,6 +355,9 @@ namespace Otuken
         Vector3[] grassPos;
         Matrix4x4[] grassOrig;
         int grassTotal, grassVisible;
+        DenseGrass dense;   // GPU grass blades on the High grass setting (compute-capable devices only)
+        bool denseOn;
+        MapDef grassMap;
 
         Material terrainMat, rockMat, barkMat, woodMat, feltMat;
 
@@ -795,7 +798,30 @@ namespace Otuken
                 grassBatches[b] = new Matrix4x4[len];
                 System.Array.Copy(grassOrig, b * 1023, grassBatches[b], 0, len);
             }
+            grassMap = map;
             SetGrassDensity(Settings.GrassFraction);
+        }
+
+        void BuildDenseGrass(MapDef map)
+        {
+            if (dense != null || map == null || !Look.Urp || !DenseGrass.Supported) return;
+            var rng = new System.Random(2083);
+            float spacing = Application.isMobilePlatform ? 0.45f : 0.3f;
+            var pts = new List<Vector3>(100000);
+            for (float x = -Steppe.HX; x < Steppe.HX; x += spacing)
+                for (float z = -Steppe.HZ; z < Steppe.HZ; z += spacing)
+                {
+                    float px = x + ((float)rng.NextDouble() - 0.5f) * spacing;
+                    float pz = z + ((float)rng.NextDouble() - 0.5f) * spacing;
+                    var p2 = new Vector2(px, pz);
+                    if (Vector2.Distance(p2, Steppe.Spawn[0]) < Steppe.SpawnR || Vector2.Distance(p2, Steppe.Spawn[1]) < Steppe.SpawnR) continue;
+                    if (map.Mode == "control" && p2.magnitude < Steppe.PointR * 0.7f) continue;
+                    if (map.Path != null && Maps.PathDistance(map.Path, p2) < 1.7f) continue;
+                    if (Steppe.WallDistance(p2) < 0.45f) continue;
+                    pts.Add(new Vector3(px, Steppe.Height(px, pz) - 0.03f, pz));
+                }
+            foreach (var c in Steppe.Craters) pts.RemoveAll(p => (p.x - c.x) * (p.x - c.x) + (p.z - c.z) * (p.z - c.z) < c.w * c.w * 1.2f);
+            dense = new DenseGrass(pts, new Color(0.62f, 0.66f, 0.38f), new Color(0.30f, 0.34f, 0.18f));
         }
 
         static Mesh BuildTuftMesh()
@@ -826,6 +852,8 @@ namespace Otuken
         public void SetGrassDensity(float frac)
         {
             grassVisible = Mathf.Clamp(Mathf.RoundToInt(grassTotal * Mathf.Clamp01(frac)), 0, grassTotal);
+            denseOn = frac >= 0.99f && System.Environment.GetEnvironmentVariable("OTUKEN_NO_GRASS") != "1";
+            if (denseOn) BuildDenseGrass(grassMap);
         }
 
         public void TickVisuals(float time)
@@ -849,6 +877,7 @@ namespace Otuken
                     left -= n;
                 }
             }
+            if (denseOn && dense != null) dense.Draw(Camera.main);
         }
 
         /// <summary>Carves a crater into the ground, updates touched chunks, clears grass, and updates bot navigation.</summary>
@@ -873,6 +902,8 @@ namespace Otuken
                         grassBatches[i / 1023][i % 1023] = Matrix4x4.zero;
                 }
             }
+            dense?.Clear(x, z, radius);
+            Debris.Burst(new Vector3(x, Steppe.Height(x, z), z), radius, rockMat);
             Nav.TouchArea(x, z, radius + 1.5f);
         }
 
@@ -896,6 +927,8 @@ namespace Otuken
 
         public void Destroy()
         {
+            dense?.Dispose();
+            dense = null;
             if (Root != null) Object.Destroy(Root.gameObject);
         }
     }

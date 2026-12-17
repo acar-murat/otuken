@@ -495,6 +495,7 @@ namespace Otuken
                 {
                     glb.transform.localScale = Vector3.one / HeroDb.M;
                     outAnim = glb.GetComponent<GlbAnimator>();
+                    SpringCloth.Attach(glb);
                     return holder;
                 }
             }

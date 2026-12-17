@@ -232,11 +232,12 @@ namespace Otuken
             // Cap 3D resolution at 1080 rows on high-DPI screens so integrated GPUs stay fast, while OnGUI HUD stays crisp
             float maxCap = Mathf.Min(1f, 1080f / Mathf.Max(1f, Screen.height));
             float scale3d = Mathf.Clamp(RenderScale * maxCap, 0.35f, 1.0f);
-            ScalableBufferManager.ResizeBuffers(scale3d, scale3d);
+            int sh = Environment.GetEnvironmentVariable("OTUKEN_NO_SHADOW") == "1" ? 0 : Shadows;
+            if (Look.Urp) Look.Apply(Camera.main, scale3d, sh); // URP: render scale, shadows, MSAA, post-processing
+            else ScalableBufferManager.ResizeBuffers(scale3d, scale3d);
 
             if (sun != null)
             {
-                int sh = Environment.GetEnvironmentVariable("OTUKEN_NO_SHADOW") == "1" ? 0 : Shadows;
                 sun.shadows = sh == 0 ? LightShadows.None : (sh == 1 ? LightShadows.Hard : LightShadows.Soft);
                 QualitySettings.shadowDistance = sh == 1 ? 35f : 65f;
             }

@@ -1,0 +1,21 @@
+﻿// Adapted from ColinLeung-NiloCat/UnityURP-MobileDrawMeshInstancedIndirectExample (MIT License,
+// Copyright (c) 2020 ColinLeung-NiloCat). Change: bounds check so the rounded-up last thread group
+// never reads past its cells.
+#pragma kernel CSMain
+
+float4x4 _VPMatrix;
+float _MaxDrawDistance;
+uint _StartOffset;
+uint _JobLength;
+StructuredBuffer<float3> _AllInstancesPosWSBuffer;
+AppendStructuredBuffer<uint> _VisibleInstancesOnlyPosWSIDBuffer;
+
+[numthreads(64,1,1)]
+void CSMain (uint3 id : SV_DispatchThreadID)
+{
+    if (id.x >= _JobLength) return;
+    float4 absPosCS = abs(mul(_VPMatrix, float4(_AllInstancesPosWSBuffer[id.x + _StartOffset], 1.0)));
+    // Clip-space frustum test with a little slack for blade height (y) and width (x).
+    if (absPosCS.z <= absPosCS.w && absPosCS.y <= absPosCS.w * 1.5 && absPosCS.x <= absPosCS.w * 1.1 && absPosCS.w <= _MaxDrawDistance)
+        _VisibleInstancesOnlyPosWSIDBuffer.Append(id.x + _StartOffset);
+}
