@@ -1,0 +1,27 @@
+{
+    "name": "Otuken.App",
+    "rootNamespace": "Otuken.App",
+    "references": [
+        "Otuken.Core",
+        "Otuken.Gameplay",
+        "Otuken.AI",
+        "Otuken.World",
+        "Otuken.UI",
+        "Otuken.Net",
+        "Otuken.Online",
+        "Otuken.Audio",
+        "Otuken.Vfx",
+        "Otuken.Loc",
+        "Otuken.Settings",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

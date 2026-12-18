@@ -1,0 +1,72 @@
+name: Tests
+
+on:
+  push:
+    branches: [unity-v2]
+    paths: ['Assets/**', 'Packages/**', 'ProjectSettings/**', '.github/workflows/tests.yml']
+  pull_request:
+    paths: ['Assets/**', 'Packages/**', 'ProjectSettings/**']
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UNITY_VERSION: 6000.3.29f1
+
+jobs:
+  rules:
+    name: Code rules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: No global time scale in game code (SPEC 4.6.1)
+        run: |
+          if grep -rn --include='*.cs' -E 'Time\.timeScale' Assets/Otuken/Runtime; then
+            echo "::error::Time.timeScale is not allowed in game code. Feel effects are local and cosmetic."
+            exit 1
+          fi
+      - name: Core rules stay engine-free
+        run: |
+          if grep -rn --include='*.cs' -E '^\s*using\s+Unity' Assets/Otuken/Runtime/Core/Rules Assets/Otuken/Runtime/Core/Data; then
+            echo "::error::Core/Rules and Core/Data must not use Unity namespaces."
+            exit 1
+          fi
+
+  editmode:
+    name: EditMode tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # Forked pull requests get no secrets; skip instead of failing.
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version
+        id: v
+        run: echo "version=$(bash .github/scripts/version.sh)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Otuken2-Tests-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: Library-Otuken2-Tests-
+
+      - name: Run EditMode tests
+        uses: game-ci/unity-test-runner@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: ${{ env.UNITY_VERSION }}
+          customImage: unityci/editor:ubuntu-6000.3.29f1-base-4
+          testMode: editmode
+          artifactsPath: test-results
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: otuken-${{ steps.v.outputs.version }}-editmode-results
+          path: test-results

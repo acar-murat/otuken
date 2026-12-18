@@ -1,0 +1,16 @@
+{
+    "name": "Otuken.Audio",
+    "rootNamespace": "Otuken.Audio",
+    "references": [
+        "Otuken.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

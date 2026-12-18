@@ -1,0 +1,16 @@
+{
+    "name": "Otuken.Gameplay",
+    "rootNamespace": "Otuken.Gameplay",
+    "references": [
+        "Otuken.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
