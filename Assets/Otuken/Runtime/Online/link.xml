@@ -1,0 +1,4 @@
+<linker>
+  <!-- Newtonsoft is used through JObject only, but keep the module whole so IL2CPP never strips a path we hit. -->
+  <assembly fullname="Otuken.Online" preserve="all"/>
+</linker>

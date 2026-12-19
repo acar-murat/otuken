@@ -3,7 +3,6 @@
     "rootNamespace": "Otuken.Net",
     "references": [
         "Otuken.Core",
-        "Unity.Netcode.Runtime",
         "Unity.Networking.Transport",
         "Unity.Collections"
     ],

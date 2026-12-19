@@ -24,6 +24,13 @@ namespace Otuken.Core
         /// <summary>Host: a human left mid-match; Gameplay turns the seat into a Replacement bot.</summary>
         event Action<int> SeatLeft;
 
+        /// <summary>
+        /// Host: a human joined the running match and took over this bot seat (join in progress). Gameplay detaches
+        /// the bot and reads the seat with <see cref="TryGetRemoteCommand"/> from now on. Until Gameplay handles it,
+        /// the bot keeps playing the seat and the newcomer watches.
+        /// </summary>
+        event Action<int> SeatJoined;
+
         /// <summary>Everyone: the host started a match (roster and request are final).</summary>
         event Action<MatchRequest, IReadOnlyList<SeatInfo>> MatchStarting;
 
@@ -79,6 +86,11 @@ namespace Otuken.Core
         public int Players;
         public bool Locked;
         public bool Mobile;                             // phones only meet phones, PCs only PCs
+        /// <summary>Engine tag of the beacon ("unity", "godot", "unreal"). Rooms of other engines or protocols are
+        /// listed so players see them, but cannot be joined.</summary>
+        public string Engine;
+        /// <summary>False when the room runs another engine, protocol or platform (shown greyed out).</summary>
+        public bool Compatible;
     }
 
     /// <summary>Proximity voice (30 m). Implemented by Net (Voice).</summary>
@@ -89,5 +101,31 @@ namespace Otuken.Core
         bool IsTalking(int seat);
         float MicLevel { get; }
         bool MicAvailable { get; }
+        /// <summary>Per-player mute on this device (SPEC 12.8). Muted talkers are dropped before playback.</summary>
+        bool IsMuted(int seat);
+        void SetMuted(int seat, bool muted);
+    }
+
+    /// <summary>
+    /// Optional host-side capture of short-lived entities (projectiles, spirit wolves, shades) for snapshots
+    /// (SPEC 11.5). Implemented by Gameplay next to <see cref="IReplicaSource"/>; Net checks for it with a cast, so
+    /// replication works without it (entities are then only seen through effects).
+    /// </summary>
+    public interface IEntityReplicaSource
+    {
+        /// <summary>Clears and fills the list with every live projectile.</summary>
+        void CaptureProjectiles(List<ProjectileSnapshot> into);
+        /// <summary>Clears and fills the list with every live summon.</summary>
+        void CaptureSummons(List<SummonSnapshot> into);
+    }
+
+    /// <summary>
+    /// Optional client-side apply of replicated entities. Each call carries the complete live set: ids missing from
+    /// the list are gone. Projectiles are dead-reckoned between snapshots (SPEC 11.5.2).
+    /// </summary>
+    public interface IEntityReplicaTarget
+    {
+        void ApplyProjectiles(IReadOnlyList<ProjectileSnapshot> live, float matchTime);
+        void ApplySummons(IReadOnlyList<SummonSnapshot> live, float matchTime);
     }
 }

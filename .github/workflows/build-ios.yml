@@ -47,6 +47,14 @@ jobs:
           key: Library-Otuken2-iOS-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
           restore-keys: Library-Otuken2-iOS-
 
+      - name: Backend config from secrets (git-ignored, offline build when unset)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_CONFIRM_REDIRECT: ${{ vars.SUPABASE_CONFIRM_REDIRECT }}
+          OTUKEN_STATS_UPLOAD: ${{ vars.OTUKEN_STATS_UPLOAD }}
+        run: bash .github/scripts/online-config.sh
+
       - name: Export Xcode project
         uses: game-ci/unity-builder@v4
         env:

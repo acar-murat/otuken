@@ -74,6 +74,28 @@ namespace Otuken.Core
         public float Armour, Shield, Overhealth;
     }
 
+    /// <summary>A live projectile in a snapshot (SPEC 11.5: id, source, kind, pos, vel).</summary>
+    [Serializable]
+    public struct ProjectileSnapshot
+    {
+        public int Id;               // host id, unique while alive (sent as 16 bits)
+        public int Source;           // owner seat, -1 none
+        public ProjectileKind Kind;
+        public float X, Y, Z;
+        public float VelX, VelY, VelZ;
+    }
+
+    /// <summary>A live spirit wolf or shade in a snapshot (SPEC 11.5: id, x, z, angle, shade code, owner).</summary>
+    [Serializable]
+    public struct SummonSnapshot
+    {
+        public int Id;               // host id, unique while alive (sent as 16 bits)
+        public int Owner;            // owner seat
+        public SummonKind Kind;
+        public float X, Z;
+        public float Yaw;            // radians, Unity convention
+    }
+
     /// <summary>Per-unit stats sent reliably about twice a second and at match end.</summary>
     [Serializable]
     public struct UnitStatsSnapshot

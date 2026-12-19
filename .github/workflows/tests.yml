@@ -33,6 +33,18 @@ jobs:
             echo "::error::Core/Rules and Core/Data must not use Unity namespaces."
             exit 1
           fi
+      - name: No backend keys in the repo (SPEC 1.5.1, 13.1.3)
+        run: |
+          if git ls-files | grep -E 'online-config\.json$'; then
+            echo "::error::The generated backend config must never be committed."
+            exit 1
+          fi
+          # Patterns are split so this file does not match itself.
+          PRIV='service''_role'; SECRET='sb_''secret_'; JWT='eyJhbGci''OiJ'
+          if git grep -nE "$PRIV|$SECRET|$JWT" -- . ':!docs/'; then
+            echo "::error::Privileged keys or tokens do not belong in the repo, and clients never use privileged keys."
+            exit 1
+          fi
 
   editmode:
     name: EditMode tests
