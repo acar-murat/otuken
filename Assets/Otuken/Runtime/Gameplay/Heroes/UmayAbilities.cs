@@ -38,18 +38,17 @@ namespace Otuken.Gameplay
         {
             var a = ctx.Ability;
             var c = ctx.Caster;
-            var ex = ctx.Ex();
             float range = a.Get(AbilityKeys.ReviveRange, 15f);
             foreach (var u in ctx.Units.Units)
             {
                 var s = u.State;
                 if (s.Alive || s.Team != c.State.Team) continue;
                 if (CombatMath.Distance2D(s.DeathX, s.DeathZ, c.Position.x, c.Position.z) > range) continue;
-                ex.Revive(u, a.Get(AbilityKeys.ReviveHealthFraction, 0.5f), a.Get(AbilityKeys.ReviveOverhealth, 50f), a.Get(AbilityKeys.ReviveInvuln, 2f));
+                ctx.Revive(u, a.Get(AbilityKeys.ReviveHealthFraction, 0.5f), a.Get(AbilityKeys.ReviveOverhealth, 50f), a.Get(AbilityKeys.ReviveInvuln, 2f));
             }
             foreach (var u in Moves.AlliesIn(ctx, c.Position, a.Get(AbilityKeys.HealRadius, a.Radius)))
             {
-                ex.SetHealth(u, u.State.MaxHealth);
+                ctx.SetHealth(u, u.State.MaxHealth);
                 ctx.Give(u, StatusId.Invuln, a.StatusTime);
             }
             Moves.Burst(ctx, c.Position, range, FxIds.Pillar);

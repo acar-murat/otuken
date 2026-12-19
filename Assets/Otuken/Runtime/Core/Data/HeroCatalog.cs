@@ -557,7 +557,7 @@ namespace Otuken.Core
                 new AbilityData                                                                // Venom Spit
                 {
                     Shape = AbilityShape.Projectile, Cooldown = 8f, Speed = 16f, Range = 24f, Radius = 0.15f,
-                    Projectile = ProjectileKind.VenomSpit, Gravity = 3f, Status = StatusId.NoHeal, StatusTime = 0.6f,
+                    Projectile = ProjectileKind.VenomSpit, Gravity = 6f, Status = StatusId.NoHeal, StatusTime = 0.6f,
                     Extra = X((AbilityKeys.AimLift, 0.12f), (AbilityKeys.ZoneRadius, 3f), (AbilityKeys.ZoneLife, 4f),
                               (AbilityKeys.DamagePerPulse, 6f), (AbilityKeys.NoHealRefresh, 0.6f)),
                 },

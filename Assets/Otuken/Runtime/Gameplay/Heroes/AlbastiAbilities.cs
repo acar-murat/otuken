@@ -39,7 +39,7 @@ namespace Otuken.Gameplay
             int count = 0;
             foreach (var u in ctx.Units.Units) if (Valid(c, u)) count++;
             if (count == 0) return false;
-            int pick = Mathf.Min(count - 1, (int)(ctx.Ex().Random01() * count));
+            int pick = Mathf.Min(count - 1, (int)(ctx.Random01() * count));
             foreach (var u in ctx.Units.Units)
             {
                 if (!Valid(c, u) || pick-- > 0) continue;

@@ -43,6 +43,8 @@ namespace Otuken.Gameplay
         public NetRole Role { get; }
         public float Time { get; private set; }
         public IWorldQuery World { get; }
+        /// <summary>Cosmetic world hooks (Kut Tree light, dusk); null without a world.</summary>
+        public IWorldFx WorldFx { get; }
         public IUnitQuery Units => this;
         public IModeRules Rules => _mode;
         public bool IsAuthority => Role != NetRole.Client;
@@ -63,6 +65,9 @@ namespace Otuken.Gameplay
             _roster = HeroRoster.Load();
             Events = Services.TryGet<IMatchEvents>(out var ev) && ev is MatchEventHub hub ? hub : new MatchEventHub();
             World = Services.TryGet<IWorldQuery>(out var w) ? w : null;
+            WorldFx = Services.TryGet<IWorldFx>(out var fx) ? fx : null;
+            WorldFx?.SetDusk(0f);              // matches are always in daylight (SPEC 6.6.4)
+            WorldFx?.ClearObjectiveColor();
             Services.TryGet(out _bots);
             Services.TryGet(out _input);
             Services.TryGet(out _net);
@@ -186,7 +191,7 @@ namespace Otuken.Gameplay
 
             if (u.Bot && _bots != null && IsAuthority)
             {
-                var prof = BotProfile.For(seat.BotDifficulty);
+                var prof = BotProfile.For(seat.BotDifficulty, Request.Difficulty);
                 u.C.DamageMul = prof.DamageMul;
                 _bots.Attach(u, prof);
             }
@@ -245,7 +250,7 @@ namespace Otuken.Gameplay
                 if (u.Seat != seat || !u.Human) continue;
                 // The replacement bot uses the room difficulty, not the old "replacement" profile [FIX 19.5.1].
                 u.Human = false; u.Bot = true; u.C.IsHuman = false;
-                var prof = BotProfile.For(Request.Difficulty);
+                var prof = BotProfile.For(Difficulty.Replacement, Request.Difficulty);
                 u.C.DamageMul = prof.DamageMul;
                 _bots?.Attach(u, prof);
             }
@@ -547,7 +552,7 @@ namespace Otuken.Gameplay
                 float ang = d > 1e-4f ? Vector3.Angle(aim, to) * Mathf.Deg2Rad : 0f;
                 bool touching = SimMath.Dist2D(u.Position, caster.Position) <= caster.Radius + u.Radius + 0.1f;
                 if (ang > halfAngle && !touching) continue;
-                if (needLineOfSight && World != null && !World.LineOfSight(eye, u.Chest)) continue;
+                if (needLineOfSight && World != null && !World.CanSee(eye, caster.State.Team, u.Chest, u.C.Team)) continue;
                 if (ang < bestAng) { bestAng = ang; best = u; }
             }
             return best;

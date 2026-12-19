@@ -65,6 +65,10 @@ namespace Otuken.World
         public bool Concealed(float vx, float vz, float tx, float tz) =>
             (vx - tx) * (vx - tx) + (vz - tz) * (vz - tz) > BushRevealRange * BushRevealRange && InBush(tx, tz);
 
+        /// <summary>Team-aware <see cref="Concealed"/>: bushes hide enemies only, never allies from each other.</summary>
+        public bool ConcealedFrom(float vx, float vz, int viewerTeam, float tx, float tz, int targetTeam) =>
+            viewerTeam != targetTeam && Concealed(vx, vz, tx, tz);
+
         /// <summary>Nearest hit along origin + dir * t, t in [0, maxDist]. dir must be unit length.</summary>
         public bool Raycast(float ox, float oy, float oz, float dx, float dy, float dz, float maxDist,
             out float dist, out float nx, out float ny, out float nz)

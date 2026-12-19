@@ -63,7 +63,7 @@ Backend in Online.
 |---|---|---|
 | `IUnit`, `IUnitQuery`, `IMatchView`, `IAbilityContext`, `IModeRules`, `IHeroAbilities` | Gameplay | AI, UI, Net, Audio, Vfx |
 | `IReplicaTarget` (client apply), `IReplicaSource` (host capture) | Gameplay | Net |
-| `IWorldQuery`, `IModelLibrary`, `IHeroVisual` | World | Gameplay, AI, Net |
+| `IWorldQuery`, `IWorldFx`, `IModelLibrary`, `IHeroVisual` | World | Gameplay, AI, Net |
 | `IBotController` | AI | Gameplay |
 | `IUiBridge`, `IInputSource` | UI | App, Gameplay |
 | `INetBridge`, `ILobbyService`, `IVoiceChat` | Net (also an offline implementation) | Gameplay, App, UI |

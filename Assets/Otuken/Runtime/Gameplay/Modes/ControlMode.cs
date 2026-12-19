@@ -9,6 +9,7 @@ namespace Otuken.Gameplay
     {
         public readonly ControlPoint Point = new ControlPoint();
         int _on0, _on1;
+        int _shownOwner = -1;
 
         public override GameMode Mode => GameMode.Control;
         static Vector3 Center => new Vector3(MatchRules.Control.PointX, 0f, MatchRules.Control.PointZ);
@@ -28,6 +29,7 @@ namespace Otuken.Gameplay
                 Sim?.Events.RaiseSound(new SoundCue(SoundIds.Gong, Center, false));
                 Sim?.Events.RaiseFx(new FxCue(FxIds.Capture, OnGround(Center), MatchSim.TeamColor(Point.Owner), MatchRules.Control.PointRadius, 1.2f));
             }
+            ShowOwner();
             if (Point.Winner != -2) WinnerTeam = Point.Winner;
             else if (Clock <= 0f) WinnerTeam = Point.ResolveTimeout();
         }
@@ -58,6 +60,18 @@ namespace Otuken.Gameplay
             base.Read(r);
             Point.Progress = r.ReadSingle(); Point.Owner = r.ReadSByte(); Point.Score[0] = r.ReadSingle(); Point.Score[1] = r.ReadSingle();
             _on0 = r.ReadByte(); _on1 = r.ReadByte();
+            ShowOwner();
+        }
+
+        /// <summary>Kut Tree light follows the owner on host and replicas (SPEC 6.4.5); cosmetic only.</summary>
+        void ShowOwner()
+        {
+            if (Point.Owner == _shownOwner) return;
+            _shownOwner = Point.Owner;
+            var fx = Sim?.WorldFx;
+            if (fx == null) return;
+            if (_shownOwner >= 0) fx.SetObjectiveColor(MatchSim.TeamColor(_shownOwner));
+            else fx.ClearObjectiveColor();
         }
     }
 }

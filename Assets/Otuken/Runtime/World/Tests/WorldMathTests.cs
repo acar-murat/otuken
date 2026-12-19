@@ -230,5 +230,15 @@ namespace Otuken.Tests
             Assert.IsFalse(g.Concealed(bush.X + 3.5f, bush.Z, bush.X, bush.Z));
             Assert.IsFalse(g.Concealed(bush.X, bush.Z, bush.X + 6f, bush.Z));
         }
+
+        [Test]
+        public void Bush_HidesEnemiesOnly_AlliesAlwaysSeeEachOther()
+        {
+            var g = Geometry("otuken", out var l);
+            var bush = l.Bushes[0];
+            Assert.IsTrue(g.ConcealedFrom(bush.X + 6f, bush.Z, 0, bush.X, bush.Z, 1));
+            Assert.IsFalse(g.ConcealedFrom(bush.X + 6f, bush.Z, 1, bush.X, bush.Z, 1));
+            Assert.IsFalse(g.ConcealedFrom(bush.X + 3.5f, bush.Z, 0, bush.X, bush.Z, 1));
+        }
     }
 }

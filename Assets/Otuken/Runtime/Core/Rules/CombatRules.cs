@@ -88,7 +88,7 @@ namespace Otuken.Core
             {
                 case ProjectileKind.Axe: return 9f;
                 case ProjectileKind.Stone: return 3f;
-                case ProjectileKind.VenomSpit: return 3f;
+                case ProjectileKind.VenomSpit: return 6f;   // own kind, gravity 6 (SPEC 19.9.3)
                 case ProjectileKind.Snare: return 14f;
                 case ProjectileKind.Ember: return 14f;
                 default: return 0f;

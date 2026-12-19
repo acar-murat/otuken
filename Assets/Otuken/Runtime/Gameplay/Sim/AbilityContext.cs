@@ -7,7 +7,7 @@ namespace Otuken.Gameplay
     /// The IAbilityContext of one unit; <see cref="Begin"/> points it at the slot being used (or whose projectile,
     /// zone or dash is resolving). Everything is forwarded to the authoritative <see cref="MatchSim"/>.
     /// </summary>
-    internal sealed class AbilityContext : IAbilityContextEx
+    internal sealed class AbilityContext : IAbilityContext
     {
         readonly MatchSim _sim;
         readonly Unit _u;

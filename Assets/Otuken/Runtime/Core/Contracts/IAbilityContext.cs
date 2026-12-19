@@ -87,6 +87,19 @@ namespace Otuken.Core
 
         void Fx(FxCue cue);
         void Sound(SoundCue cue);
+
+        /// <summary>Brings a dead ally back at a fraction of max health, with overhealth and invulnerability seconds.</summary>
+        void Revive(IUnit target, float healthFraction, float overhealth, float invuln);
+        /// <summary>Overwrites a status time instead of keeping the max (Earthshaker's stun is set, not max-ed).</summary>
+        void SetStatus(IUnit target, StatusId status, float time);
+        /// <summary>Clears a status at once.</summary>
+        void RemoveStatus(IUnit target, StatusId status);
+        /// <summary>Sets a living unit's health, clamped to 1..max.</summary>
+        void SetHealth(IUnit target, float health);
+        /// <summary>Ends the target's dash now.</summary>
+        void CancelDash(IUnit target);
+        /// <summary>Deterministic random number in [0, 1) from the per-match seed.</summary>
+        float Random01();
     }
 
     /// <summary>

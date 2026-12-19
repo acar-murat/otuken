@@ -97,7 +97,9 @@ namespace Otuken.Gameplay
             return Scratch;
         }
 
-        public static bool Sees(IAbilityContext ctx, IUnit target) => ctx.World == null || ctx.World.LineOfSight(ctx.Caster.Eye, target.Chest);
+        /// <summary>Sight with bush concealment: foes in a bush more than 4 m away are not seen; allies always are.</summary>
+        public static bool Sees(IAbilityContext ctx, IUnit target) =>
+            ctx.World == null || ctx.World.CanSee(ctx.Caster.Eye, ctx.Caster.State.Team, target.Chest, target.State.Team);
 
         /// <summary>The slot's pick (nearest the aim line) with its own range, arc (bot arc for bots) and sight rule.</summary>
         public static IUnit Pick(IAbilityContext ctx, bool foes)

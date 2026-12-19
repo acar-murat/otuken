@@ -90,7 +90,7 @@ namespace Otuken.Core
         Normal = 1,
         Hard = 2,
         Ally = 3,
-        /// <summary>A bot that replaced a human who left: damage x1, no jitter, no reaction delay (as the original).</summary>
+        /// <summary>A bot that replaced a human who left: uses the room difficulty profile [FIX 19.5.1].</summary>
         Replacement = 4,
     }
 

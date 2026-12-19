@@ -65,7 +65,7 @@ namespace Otuken.Gameplay
             var all = HeroCatalog.All;
             int n = 0;
             foreach (var h in all) if (h.Stats.Side == Side.ErlikHorde) n++;
-            int pick = Mathf.Min(n - 1, (int)(ctx.Ex().Random01() * n));
+            int pick = Mathf.Min(n - 1, (int)(ctx.Random01() * n));
             foreach (var h in all) if (h.Stats.Side == Side.ErlikHorde && pick-- == 0) return h.Stats.Key;
             return "erlik";
         }

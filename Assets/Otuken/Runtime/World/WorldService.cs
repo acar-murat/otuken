@@ -12,7 +12,7 @@ namespace Otuken.World
     /// <see cref="IWorldQuery"/>. App creates it with <see cref="Create"/> and registers it; destroy the game
     /// object to tear the map down (the running nav bake is cancelled first).
     /// </summary>
-    public sealed class WorldService : MonoBehaviour, IWorldQuery
+    public sealed class WorldService : MonoBehaviour, IWorldQuery, IWorldFx
     {
         public static readonly Color Team0 = new Color(0.25f, 0.85f, 0.80f), Team1 = new Color(1.0f, 0.36f, 0.28f),
             Neutral = new Color(0.91f, 0.71f, 0.29f);
@@ -217,19 +217,32 @@ namespace Otuken.World
             if (_objectiveLight != null) _objectiveLight.color = c;
         }
 
+        /// <summary>Kut Tree light back to neutral gold.</summary>
+        public void ClearObjectiveColor() => SetObjectiveColor(Neutral);
+
+        /// <summary>0 = match daylight, 1 = home-screen dusk (SPEC 6.6.4).</summary>
+        public void SetDusk(float t) => _lighting?.SetDusk(t);
+
         // ---- IWorldQuery ----
 
         public float GroundHeight(float x, float z) => _ground.Height(x, z);
         public float BaseHeight(float x, float z) => _ground.BaseHeight(x, z);
 
-        /// <summary>
-        /// Clear sight from one point to another: no ground, wall or obstacle between them, and the target is not
-        /// hidden in a bush more than 4 m away (SPEC 19.4.13). Units are not tested.
-        /// </summary>
+        /// <summary>Clear geometric sight: no ground, wall or obstacle between the points. Bushes and units are not tested.</summary>
         public bool LineOfSight(Vector3 from, Vector3 to) =>
-            !_geo.Concealed(from.x, from.z, to.x, to.z) && !_geo.Blocked(from.x, from.y, from.z, to.x, to.y, to.z);
+            !_geo.Blocked(from.x, from.y, from.z, to.x, to.y, to.z);
 
-        /// <summary>True when a target at <paramref name="target"/> is hidden in a bush from <paramref name="viewer"/>.</summary>
+        /// <summary>
+        /// A target in a bush is hidden from an enemy viewer more than 4 m away (SPEC 19.4.13); allies always see
+        /// each other.
+        /// </summary>
+        public bool IsConcealedFrom(Vector3 target, int targetTeam, Vector3 viewer, int viewerTeam) =>
+            _geo.ConcealedFrom(viewer.x, viewer.z, viewerTeam, target.x, target.z, targetTeam);
+
+        public bool CanSee(Vector3 eye, int viewerTeam, Vector3 target, int targetTeam) =>
+            !IsConcealedFrom(target, targetTeam, eye, viewerTeam) && LineOfSight(eye, target);
+
+        /// <summary>True when a target at <paramref name="target"/> is hidden in a bush from <paramref name="viewer"/> (teams ignored).</summary>
         public bool Concealed(Vector3 viewer, Vector3 target) => _geo.Concealed(viewer.x, viewer.z, target.x, target.z);
 
         public bool InBush(Vector3 p) => _geo.InBush(p.x, p.z);

@@ -239,7 +239,7 @@ namespace Otuken.AI
                 if (BotMath.Ignored(false, false, ffa, spawnDist)) continue;
                 float score = BotMath.TargetScore(d, u.State.TotalFraction);
                 if (score >= bestScore) continue;
-                if (world != null && !world.LineOfSight(Unit.Eye, u.Chest)) continue;
+                if (world != null && !world.CanSee(Unit.Eye, Unit.State.Team, u.Chest, team)) continue;   // bushes hide foes > 4 m
                 best = u;
                 bestScore = score;
             }
@@ -371,7 +371,7 @@ namespace Otuken.AI
             {
                 var u = all[i];
                 if (!IsAlly(u, radius, below) || u.State.TotalFraction >= bestFrac) continue;
-                if (sight && _m.World != null && !_m.World.LineOfSight(Unit.Eye, u.Chest)) continue;
+                if (sight && _m.World != null && !_m.World.CanSee(Unit.Eye, Unit.State.Team, u.Chest, u.State.Team)) continue;
                 best = u;
                 bestFrac = u.State.TotalFraction;
             }

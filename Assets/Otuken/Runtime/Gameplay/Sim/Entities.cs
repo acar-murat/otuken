@@ -4,29 +4,10 @@ using Otuken.Core;
 
 namespace Otuken.Gameplay
 {
-    /// <summary>
-    /// What hero code needs beyond IAbilityContext (revive, exact status writes, deterministic random). Gameplay
-    /// only; candidates for Core's IAbilityContext later. Reach it with <see cref="Ctx.Ex"/>.
-    /// </summary>
-    internal interface IAbilityContextEx : IAbilityContext
-    {
-        void Revive(IUnit target, float healthFraction, float overhealth, float invuln);
-        void SetStatus(IUnit target, StatusId status, float time);   // overwrite (Earthshaker's stun is set, not max-ed)
-        void RemoveStatus(IUnit target, StatusId status);
-        void SetHealth(IUnit target, float health);
-        void CancelDash(IUnit target);
-        float Random01();
-    }
-
     /// <summary>Optional hook: the caster's dash ended (landed true when it ended early on the floor).</summary>
     internal interface IDashEndHandler
     {
         void OnDashEnd(IAbilityContext ctx, DashSpec spec, bool landed);
-    }
-
-    internal static class Ctx
-    {
-        public static IAbilityContextEx Ex(this IAbilityContext c) => (IAbilityContextEx)c;
     }
 
     internal sealed class Projectile

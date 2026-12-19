@@ -19,6 +19,17 @@ namespace Otuken.AI.Tests
         }
 
         [Test]
+        public void ReplacementBot_UsesTheRoomDifficulty_Fix1951()
+        {
+            var r = BotProfile.For(Difficulty.Replacement, Difficulty.Easy);
+            Assert.AreEqual(0.55f, r.DamageMul, Eps); Assert.AreEqual(0.26f, r.AimJitter, Eps); Assert.AreEqual(0.7f, r.Reaction, Eps);
+            var h = BotProfile.For(Difficulty.Replacement, Difficulty.Hard);
+            Assert.AreEqual(1f, h.DamageMul, Eps); Assert.AreEqual(0.06f, h.AimJitter, Eps); Assert.AreEqual(0.2f, h.Reaction, Eps);
+            var n = BotProfile.For(Difficulty.Replacement);   // no room given: Normal, never jitter 0 / reaction 0
+            Assert.AreEqual(0.80f, n.DamageMul, Eps); Assert.AreEqual(0.14f, n.AimJitter, Eps); Assert.AreEqual(0.4f, n.Reaction, Eps);
+        }
+
+        [Test]
         public void Sight_Is14m_Blind0_Nightmare6()
         {
             Assert.AreEqual(14.06f, BotMath.SightRange(false, false), 0.01f);

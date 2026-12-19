@@ -48,11 +48,10 @@ namespace Otuken.Gameplay
         {
             var a = ctx.Ability;
             var c = ctx.Caster;
-            var ex = ctx.Ex();
             ctx.Dig(c.Position.x, c.Position.z, a.Get(AbilityKeys.Crater, 3f));
             foreach (var e in Moves.FoesIn(ctx, c.Position, a.Radius).ToArray())
             {
-                ex.SetStatus(e, StatusId.Stun, a.StatusTime);
+                ctx.SetStatus(e, StatusId.Stun, a.StatusTime);
                 ctx.Push(e, Moves.Knock(c.Position, e, a.Get(AbilityKeys.Push, 1.48f), a.Get(AbilityKeys.LaunchUp, 6f)));
                 ctx.Damage(e, a.Damage, c.Position, DamageFlags.Ability | DamageFlags.Melee);
             }

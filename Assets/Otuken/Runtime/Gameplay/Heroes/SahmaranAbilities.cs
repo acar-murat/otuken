@@ -17,7 +17,7 @@ namespace Otuken.Gameplay
             var t = Moves.Pick(ctx, true);
             if (t == null) return false;
             Moves.GiveStatuses(ctx, t);
-            ctx.Ex().CancelDash(t);
+            ctx.CancelDash(t);
             ctx.Fx(new FxCue(FxIds.Beam, ctx.Caster.Eye, new Color(0.35f, 0.85f, 0.3f), 0.1f, 0.3f) { Target = t.Chest, UnitIndex = ctx.Caster.Index });
             return true;
         }
@@ -27,11 +27,10 @@ namespace Otuken.Gameplay
         {
             var a = ctx.Ability;
             var c = ctx.Caster;
-            var ex = ctx.Ex();
-            ex.RemoveStatus(c, StatusId.Slow);
-            ex.RemoveStatus(c, StatusId.Root);
-            ex.RemoveStatus(c, StatusId.Burn);
-            ex.RemoveStatus(c, StatusId.NoHeal);
+            ctx.RemoveStatus(c, StatusId.Slow);
+            ctx.RemoveStatus(c, StatusId.Root);
+            ctx.RemoveStatus(c, StatusId.Burn);
+            ctx.RemoveStatus(c, StatusId.NoHeal);
             ctx.Heal(c, a.Heal);
             Moves.GiveStatuses(ctx, c);
             Moves.SelfFx(ctx, FxIds.Smoke, 1f, 0.5f);

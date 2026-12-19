@@ -187,15 +187,22 @@ namespace Otuken.Core
             Reaction = react;
         }
 
-        public static BotProfile For(Difficulty d)
+        /// <summary>
+        /// Profile for a difficulty. A Replacement bot (a human left) uses the room's difficulty profile
+        /// [FIX 19.5.1]; without a room difficulty it falls back to Normal, never to damage x1 / jitter 0 / reaction 0.
+        /// </summary>
+        public static BotProfile For(Difficulty d) => For(d, Difficulty.Normal);
+
+        /// <summary>Profile for a difficulty, resolving Replacement to <paramref name="room"/> (SPEC 5.1.2, 11.4.3, 19.5.1).</summary>
+        public static BotProfile For(Difficulty d, Difficulty room)
         {
+            if (d == Difficulty.Replacement) d = room == Difficulty.Replacement ? Difficulty.Normal : room;
             switch (d)
             {
                 case Difficulty.Easy: return new BotProfile(0.55f, 0.26f, 0.7f);
                 case Difficulty.Normal: return new BotProfile(0.80f, 0.14f, 0.4f);
                 case Difficulty.Hard: return new BotProfile(1.00f, 0.06f, 0.2f);
                 case Difficulty.Ally: return new BotProfile(0.80f, 0.13f, 0.35f);
-                case Difficulty.Replacement: return new BotProfile(1f, 0f, 0f);
                 default: return new BotProfile(0.80f, 0.14f, 0.4f);
             }
         }

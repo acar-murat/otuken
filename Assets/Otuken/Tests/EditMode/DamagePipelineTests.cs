@@ -481,5 +481,15 @@ namespace Otuken.Tests
             Assert.AreEqual(0f, r.HealthLost, Eps);
             Assert.IsTrue(alp.Status.Has(StatusId.NoHeal));
         }
+
+        [Test]
+        public void VenomSpit_IsItsOwnKindWithGravity6_Fix1993()
+        {
+            Assert.AreEqual(6f, CombatRules.GravityFor(ProjectileKind.VenomSpit), Eps);
+            Assert.AreEqual(3f, CombatRules.GravityFor(ProjectileKind.Stone), Eps);   // stone unchanged
+            var spit = HeroCatalog.Get("sahmaran")[AbilitySlot.Alt];
+            Assert.AreEqual(ProjectileKind.VenomSpit, spit.Projectile);
+            Assert.AreEqual(6f, spit.Gravity, Eps);
+        }
     }
 }
