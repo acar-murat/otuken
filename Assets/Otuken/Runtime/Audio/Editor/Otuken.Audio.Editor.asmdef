@@ -1,0 +1,19 @@
+{
+    "name": "Otuken.Audio.Editor",
+    "rootNamespace": "Otuken.EditorTools",
+    "references": [
+        "Otuken.Core",
+        "Otuken.Audio"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

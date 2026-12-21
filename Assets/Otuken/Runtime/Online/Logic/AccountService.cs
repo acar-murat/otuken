@@ -61,6 +61,7 @@ namespace Otuken.Online
         public bool AwaitingConfirmation => _pendingEmail != null;
         /// <summary>Last error code from <see cref="AuthErrors"/>; "" after success. Loc key: AuthErrors.LocKey.</summary>
         public string LastError { get; private set; } = "";
+        public string LastErrorKey => AuthErrors.LocKey(LastError);
 
         /// <summary>Developer or higher unlocks the admin/test menu (SPEC 13.3.4); only from the server profile.</summary>
         public bool IsStaff => ProfileLoaded && (Role == "developer" || Role == "maintainer" || Role == "admin");

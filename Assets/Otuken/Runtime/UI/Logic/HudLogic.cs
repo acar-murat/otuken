@@ -24,7 +24,7 @@ namespace Otuken.UI
         }
 
         /// <summary>Total HP turns red below 30% (8.3.3).</summary>
-        public static bool LowHealth(float total, float totalMax) => totalMax > 0f && total < totalMax * FeelDefaults.LowHpFraction;
+        public static bool LowHealth(float total, float totalMax) => totalMax > 0f && total < totalMax * FeelDefaults.LowHpFraction - 1e-3f;
 
         /// <summary>Wipe fill for a cooldown: 1 = just used, 0 = ready.</summary>
         public static float CooldownFill(float left, float full) => full <= 0f ? 0f : Math.Clamp(left / full, 0f, 1f);

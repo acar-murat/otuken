@@ -67,6 +67,11 @@ namespace Otuken.Core
         bool IsHost { get; }
         string RoomName { get; }
         IReadOnlyList<SeatInfo> Seats { get; }
+        /// <summary>
+        /// Index in <see cref="Seats"/> of the player on this device, -1 outside a room. Lobby screens use it to find
+        /// "me" (names are not unique). Not the match seat: that is <see cref="INetBridge.LocalSeat"/>.
+        /// </summary>
+        int LocalSeat { get; }
         IReadOnlyList<RoomInfo> DiscoveredRooms { get; }
         void Host(string heroKey, string password, string mapKey);
         void Join(string address, string password);
@@ -104,6 +109,16 @@ namespace Otuken.Core
         /// <summary>Per-player mute on this device (SPEC 12.8). Muted talkers are dropped before playback.</summary>
         bool IsMuted(int seat);
         void SetMuted(int seat, bool muted);
+    }
+
+    /// <summary>
+    /// Optional client-side apply of replicated match events that have no snapshot field. Implemented by Gameplay
+    /// next to <see cref="IReplicaTarget"/>; Net checks for it with a cast and otherwise raises the event on the hub.
+    /// </summary>
+    public interface IEventReplicaTarget
+    {
+        /// <summary>A unit used an ability on the host: raise <see cref="IMatchEvents.AbilityUsed"/> here and animate it.</summary>
+        void ApplyAbility(AbilityReport report);
     }
 
     /// <summary>

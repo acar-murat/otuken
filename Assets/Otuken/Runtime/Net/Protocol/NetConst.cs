@@ -6,7 +6,7 @@ namespace Otuken.Net
         public const string Game = "otuken";
         public const string Engine = "unity";
         /// <summary>Unity's protocol numbers start at 200 (Unreal 100, Godot 5) so engines never admit each other.</summary>
-        public const int Protocol = 200;
+        public const int Protocol = 201;   // 201: ability-used events in the event batch
 
         public const ushort GamePort = 27615;
         public const ushort DiscoveryPort = 27616;

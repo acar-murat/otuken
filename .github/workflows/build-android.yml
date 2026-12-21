@@ -67,6 +67,8 @@ jobs:
           customImage: unityci/editor:ubuntu-6000.3.29f1-android-4
           targetPlatform: Android
           buildMethod: Otuken.EditorTools.CiBuild.BuildAndroidCi
+          # The method runs ProjectSetup headless before building; the version comes from VERSION, not git tags.
+          versioning: None
           customParameters: -otukenBuild ${{ github.run_number }} ${{ startsWith(github.ref, 'refs/tags/unity-v') && '-otukenRelease' || '' }}
 
       - name: Check artifact name

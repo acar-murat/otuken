@@ -1,22 +1,19 @@
 using System.Collections.Generic;
 using Otuken.Core;
 using UnityEngine;
-using UnityEngine.AI;
 
 namespace Otuken.AI
 {
     /// <summary>
-    /// Path following for one bot (SPEC 5.5.4). Paths come from the baked NavMesh (UnityEngine.AI) that World builds;
-    /// if that query fails it asks IWorldQuery.FindPath, and with no mesh at all it walks straight at the goal.
+    /// Path following for one bot (SPEC 5.5.4). Paths come from IWorldQuery.FindPath (World answers it from its baked
+    /// NavMesh, snapping both ends); with no path it walks straight at the goal. Going through the contract keeps
+    /// the brains free of engine queries, so they also run headless (App smoke test).
     /// Re-paths when the goal moves more than 1.5 m, every 0.6 s, or when the nav version changes.
     /// </summary>
     public sealed class NavPather
     {
         const int MaxCorners = 64;
-        const float SnapDistance = 2f;
 
-        readonly NavMeshPath _path = new NavMeshPath();
-        readonly Vector3[] _cornerBuf = new Vector3[MaxCorners];
         readonly List<Vector3> _corners = new List<Vector3>(MaxCorners);
         int _next;
         Vector3 _goal;
@@ -56,16 +53,8 @@ namespace Otuken.AI
         bool Build(Vector3 from, Vector3 to, IWorldQuery world)
         {
             _corners.Clear();
-            if (world != null && !world.IsReady) return false;
-            if (NavMesh.SamplePosition(from, out var a, SnapDistance, NavMesh.AllAreas)
-                && NavMesh.SamplePosition(to, out var b, SnapDistance, NavMesh.AllAreas)
-                && NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, _path) && _path.status != NavMeshPathStatus.PathInvalid)
-            {
-                int n = _path.GetCornersNonAlloc(_cornerBuf);
-                for (int i = 0; i < n; i++) _corners.Add(_cornerBuf[i]);
-                if (n > 0) return true;
-            }
-            return world != null && world.FindPath(from, to, _corners) && _corners.Count > 0;
+            if (world == null || !world.IsReady) return false;
+            return world.FindPath(from, to, _corners) && _corners.Count > 0;
         }
 
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);

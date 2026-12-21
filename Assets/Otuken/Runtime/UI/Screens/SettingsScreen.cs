@@ -24,6 +24,7 @@ namespace Otuken.UI
         bool _keys;
         InputActionRebindingExtensions.RebindingOperation _rebind;
         readonly List<SettingsRow> _rows = new List<SettingsRow>();
+        readonly AccountRow _account = new AccountRow();
 
         public SettingsScreen(UiRoot ui) : base(ui, "Settings") { }
 
@@ -48,7 +49,7 @@ namespace Otuken.UI
             for (int i = 0; i < 6; i++)
             {
                 var t = (SettingsTab)i;
-                _tabs[i] = UiKit.Button(p, "", () => { _tab = t; _keys = false; CancelRebind(); Refresh(); }, size: 13);
+                _tabs[i] = UiKit.Button(p, "", () => { _tab = t; _keys = false; _account.Disarm(); CancelRebind(); Refresh(); }, size: 13);
                 UiKit.Place((RectTransform)_tabs[i].transform, 16f + i * (tw + 4f), 62f, tw, 40f);
             }
             _content = UiKit.Node("Rows", p);
@@ -69,6 +70,7 @@ namespace Otuken.UI
         public override void Hide()
         {
             CancelRebind();
+            _account.Disarm();
             base.Hide();
         }
 
@@ -158,8 +160,8 @@ namespace Otuken.UI
                 }
                 y += pitch;
             }
-            if (_tab == SettingsTab.Account && Services.TryGet<IAccountService>(out var acc) && acc.SignedIn)
-                _note.text = T("acc_title") + ": " + acc.DisplayName + " · " + T("role_" + acc.Role);
+            if (_tab == SettingsTab.Account)
+                _note.text = _account.Note(Services.TryGet<IAccountService>(out var acc) ? acc : null, T);
         }
 
         void DoAction(string action)
@@ -172,14 +174,29 @@ namespace Otuken.UI
                     Close();
                     break;
                 case "logs:open": Application.OpenURL("file://" + Application.persistentDataPath); break;
-                case "account:signout":
+                case AccountRow.SignOutAction:
                     if (Services.TryGet<IAccountService>(out var acc) && acc.SignedIn) _ = acc.SignOutAsync();
                     break;
+                case AccountRow.DeleteAction:
+                {
+                    var task = _account.PressDelete(Services.TryGet<IAccountService>(out var a) ? a : null);
+                    Refresh();
+                    if (task != null) _ = RefreshWhenDone(task);
+                    break;
+                }
                 case "layout:edit":
                     Close();
                     Ui.Screen<MatchHud>(ScreenId.Match)?.OpenLayoutEditor();
                     break;
             }
+        }
+
+        // Awaiting resumes on Unity's main-thread context, so the rows can be rebuilt here.
+        async System.Threading.Tasks.Task RefreshWhenDone(System.Threading.Tasks.Task<bool> task)
+        {
+            try { await task; }
+            catch (System.Exception e) { Debug.LogWarning("[OTUKEN] account delete failed: " + e.GetType().Name); }
+            if (Visible) Refresh();
         }
 
         // ---- key rebinding (9.3.2) ----

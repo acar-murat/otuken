@@ -1,0 +1,79 @@
+key,en,tr
+# Keys the rebuild's modules use that Godot did not have (or had under another name).
+role.tank,Tank,Tank
+role.damage,Damage,Hasar
+role.support,Support,Destek
+diff_easy,Easy,Kolay
+diff_normal,Normal,Normal
+diff_hard,Hard,Zor
+ann_point_captured,THE KUT TREE IS TAKEN,KUT AĞACI ALINDI
+ann_checkpoint,CHECKPOINT REACHED,KONAK NOKTASINA VARILDI
+ann_flag_taken,TUĞ SEIZED,TUĞ KAPILDI
+ann_flag_dropped,TUĞ DROPPED,TUĞ DÜŞTÜ
+ann_flag_returned,TUĞ RETURNED,TUĞ YERİNE DÖNDÜ
+ann_round_won,ROUND WON,RAUNT ALINDI
+ann_round_draw,ROUND DRAWN,RAUNT BERABERE
+ann_round_start,ROUND START,RAUNT BAŞLIYOR
+flag_taken,TUĞ TAKEN · ROUND {0},TUĞ KAPILDI · {0}. RAUNT
+flag_dropped,TUĞ DROPPED · ROUND {0},TUĞ YERDE · {0}. RAUNT
+round_break,ROUND {0} SOON,{0}. RAUNT BAŞLIYOR
+rolling_back,THE CART ROLLS BACK,KAĞNI GERİ KAYIYOR
+sudden_death,SUDDEN DEATH,ANİ ÖLÜM
+pause_online,The match keeps running while this menu is open.,Bu menü açıkken maç sürmeye devam eder.
+noise_normal,Normal,Normal
+noise_strong,Strong,Güçlü
+set_mic,Microphone sensitivity,Mikrofon hassasiyeti
+account.error.offline,Accounts are not set up in this build.,Bu sürümde hesaplar kurulu değil.
+account.error.network,No connection to the server.,Sunucuya bağlanılamadı.
+account.error.server,The server had a problem. Try again later.,Sunucuda bir sorun çıktı. Sonra yeniden dene.
+account.error.invalid_credentials,Wrong e-mail or password.,E-posta ya da şifre yanlış.
+account.error.email_not_confirmed,Confirm your e-mail first: check your inbox.,Önce e-postanı onayla: gelen kutuna bak.
+account.error.weak_password,That password is too weak.,Bu şifre çok zayıf.
+account.error.user_already_exists,An account with this e-mail already exists.,Bu e-postayla bir hesap zaten var.
+account.error.otp_expired,The link has expired. Ask for a new one.,Bağlantının süresi doldu. Yenisini iste.
+account.error.rate_limit,Too many tries. Wait a minute.,Çok fazla deneme. Bir dakika bekle.
+account.error.session_expired,Your session ended. Sign in again.,Oturumun sona erdi. Yeniden giriş yap.
+account.error.not_signed_in,You are not signed in.,Giriş yapmadın.
+account.error.name_taken,That name is taken.,Bu ad alınmış.
+account.error.name_rule,"Names are 3 to 16 letters, digits or spaces.","Ad 3 ile 16 arası harf, rakam ya da boşluk olmalı."
+account.error.name_once_a_week,You can change your name once a week.,Adını haftada bir değiştirebilirsin.
+account.error.unknown,Something went wrong.,Bir şeyler ters gitti.
+net.refused.protocol,That room runs another game version.,Bu odada oyunun başka bir sürümü çalışıyor.
+net.refused.platform,That room is for players on another platform.,Bu oda başka platformdaki oyunculara açık.
+net.refused.password,Wrong password.,Şifre yanlış.
+net.refused.in_progress,That room is already in a match.,Bu oda şu an maçta.
+net.refused.full,That room is full.,Bu oda dolu.
+net.refused.team_full,That side is full.,Bu taraf dolu.
+net.connect_failed,Could not connect.,Bağlanılamadı.
+net.host_left,The host left the match.,Oda sahibi maçtan ayrıldı.
+net.player_left,A rider left: a bot takes the seat.,Bir akıncı ayrıldı: yerini bir bot aldı.
+net.bind_failed,Could not open the network port. Is another game running?,Ağ kapısı açılamadı. Başka bir oyun mu açık?
+# Voice lines for the four rebuild heroes (SPEC 14.4.5: caption-only until recorded).
+voice.bozkurt.skill,The road is open!,Yol açık!
+voice.bozkurt.skill2,I smell you.,Kokunu alıyorum.
+voice.bozkurt.ult,"Follow the grey wolf, out of the iron mountain!","Boz kurdun ardından, demir dağdan dışarı!"
+voice.bozkurt.ult_enemy,The grey wolf has found you.,Boz kurt seni buldu.
+voice.bozkurt.kill,The pack eats tonight.,Sürü bu gece doyar.
+voice.bozkurt.death,Ergenekon... again...,Ergenekon... yine...
+voice.bozkurt.spawn,The steppe is wide. Run.,Bozkır geniş. Koş.
+voice.ulgen.skill,Under my sky you are safe.,Göğümün altında güvendesin.
+voice.ulgen.skill2,Lightning answers!,Şimşek cevap verir!
+voice.ulgen.ult,The sky itself comes down!,Gök kendisi iniyor!
+voice.ulgen.ult_enemy,Look up. The sky is angry.,Yukarı bak. Gök öfkeli.
+voice.ulgen.kill,Struck from above.,Yukarıdan vuruldu.
+voice.ulgen.death,The clouds... part...,Bulutlar... dağılıyor...
+voice.ulgen.spawn,Ülgen watches from the sixteenth sky.,Ülgen on altıncı kat gökten bakar.
+voice.sahmaran.skill,Look into my eyes.,Gözlerime bak.
+voice.sahmaran.skill2,An old skin for a new one.,Eski deri gider yenisi gelir.
+voice.sahmaran.ult,The serpents' garden opens!,Yılanların bahçesi açılıyor!
+voice.sahmaran.ult_enemy,You walked into my garden.,Bahçeme girdin.
+voice.sahmaran.kill,Venom never forgets.,Zehir unutmaz.
+voice.sahmaran.death,My secret... dies with me...,Sırrım... benimle ölür...
+voice.sahmaran.spawn,The queen of serpents rises.,Yılanların şahı uyandı.
+voice.kam.skill,"Spirit, come to them!","Ruh, onlara gel!"
+voice.kam.skill2,The drum carries me away.,Davul beni alıp götürür.
+voice.kam.ult,"Spirits of the lower world, shield us!","Alt dünyanın ruhları, bizi koruyun!"
+voice.kam.ult_enemy,Hear the drum. The spirits are coming.,Davulu duy. Ruhlar geliyor.
+voice.kam.kill,Your soul goes below.,Ruhun aşağı iner.
+voice.kam.death,The drum... falls silent...,Davul... susuyor...
+voice.kam.spawn,The drum calls. I answer.,Davul çağırır. Ben gelirim.

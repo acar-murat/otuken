@@ -87,7 +87,8 @@ namespace Otuken.UI
                 new SettingsRow { Tab = A, LabelKey = "set_name", Kind = RowKind.Name },
                 Stepper(A, "set_avatar", s => (s.Avatar + 1).ToString(CultureInfo.InvariantCulture),
                         (s, d) => s.Avatar = ((s.Avatar + d) % 52 + 52) % 52),
-                Button(A, "acc_out", "account:signout"),
+                Button(A, "acc_out", AccountRow.SignOutAction),
+                Button(A, "acc_delete", AccountRow.DeleteAction),
 
                 Choice(G, "set_view", new[] { "view_tps", "view_fps" }, s => s.ThirdPerson ? 0 : 1, (s, i) => s.ThirdPerson = i == 0),
                 OnOff(G, "set_dmg", s => s.DamageNumbers, (s, v) => s.DamageNumbers = v),

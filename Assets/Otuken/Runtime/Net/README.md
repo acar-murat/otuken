@@ -14,7 +14,7 @@ asmdef; the package can stay in the manifest or go.
 
 ## Layout
 
-- `Protocol/` (pure C#, EditMode-tested): `NetConst` (ports 27615/27616, protocol 200, 10 players, 15 Hz),
+- `Protocol/` (pure C#, EditMode-tested): `NetConst` (ports 27615/27616, protocol 201, 10 players, 15 Hz),
   `ByteWriter/ByteReader`, `Quant` (16-bit positions, 16-bit yaw, 8-bit remote pitch, centi-second timers),
   `SnapshotCodec` (per-unit change mask against the client's last acknowledged frame, history of 32),
   `CommandOutbox/Inbox` (presses resent with sequence numbers until acked, merged exactly once on the host),
@@ -38,7 +38,7 @@ asmdef; the package can stay in the manifest or go.
 | Command | unreliable sequenced | every client tick (60 Hz) |
 | Snapshot (units, objective bytes, projectiles, summons) | unreliable sequenced | 15 Hz |
 | Stats | reliable | every 8th snapshot and at match end |
-| Events batch | reliable | with each snapshot (earlier if over 1 kB) |
+| Events batch (FX, sounds, craters, kills, ability uses, match end) | reliable | with each snapshot (earlier if over 1 kB) |
 | Lobby (whole) | reliable | after every change |
 | Voice | unreliable, own pipeline | 20 ms frames while talking |
 
@@ -52,9 +52,7 @@ full snapshots until it acks one; the host raises `INetBridge.SeatJoined`. A pee
   `OpusVoiceCodec : IVoiceCodec` (Concentus or a native binding) with wire id 3 and make it the default.
 - Noise-suppression band filters (SPEC 12.6 high/low-pass) and platform echo cancellation are not applied yet;
   the gate is.
-- Gameplay: implement `IEntityReplicaSource/Target` (projectiles, wolves, shades) and handle `SeatJoined`.
-- App: register `NetService` (or `OfflineNetBridge`), wait for `NetService.ReadyToSimulate` before stepping the
-  host sim, call `ReturnToLobby()` after a match. UI shows "Room of {RoomName}".
+- Hero changes of LAN guests are not sent to the host yet.
 - Loc keys: `net.refused.protocol|platform|password|in_progress|full|team_full`, `net.connect_failed`,
   `net.host_left`, `net.player_left`, `net.bind_failed`.
 - No DTLS: the password never travels, but lobby traffic is not encrypted.

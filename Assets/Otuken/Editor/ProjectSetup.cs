@@ -5,13 +5,16 @@ using UnityEditor.Build;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
 using UnityEngine.Rendering.Universal;
 
 namespace Otuken.EditorTools
 {
     /// <summary>
-    /// One-click, idempotent project configuration. CI runs it before every build on a fresh checkout, so every
-    /// setting the game depends on is made here, not by hand.
+    /// One-click, idempotent project configuration. CI runs it before every build and before the tests on a fresh
+    /// checkout (CiBuild.SetupCi / the Build*Ci methods), headless, so every setting the game depends on is made
+    /// here, not by hand. Only ProjectSettings/ProjectVersion.txt and a minimal ProjectSettings.asset (Input System
+    /// active) are committed; Unity creates the other settings files with defaults and this fills them in.
     /// </summary>
     public static class ProjectSetup
     {
@@ -75,14 +78,16 @@ namespace Otuken.EditorTools
             UseInputSystemOnly();
             EnsureBootScene();
             SetUpUrp();
+            AlwaysIncludeShaders();
             AssetDatabase.SaveAssets();
             Debug.Log($"Ötüken: project set up, version {version} (code {code}).");
         }
 
         /// <summary>
         /// Active input handling = Input System package (new). There is no public API: the value lives in
-        /// ProjectSettings.asset as activeInputHandler (0 old, 1 new, 2 both). The editor needs a restart to pick it
-        /// up interactively; player builds compile with it. Commit ProjectSettings/ after running this once.
+        /// ProjectSettings.asset as activeInputHandler (0 old, 1 new, 2 both). The committed minimal
+        /// ProjectSettings.asset already says 1; this repairs a project where it was changed. The editor needs a
+        /// restart to pick a change up; player builds compile with it.
         /// </summary>
         static void UseInputSystemOnly()
         {
@@ -96,20 +101,117 @@ namespace Otuken.EditorTools
             Debug.Log("Ötüken: active input handling set to the Input System package.");
         }
 
+        /// <summary>
+        /// The Boot scene holds one object, "Otuken", with the app root; everything else is built in code at start-up
+        /// (Bootstrap also creates the root when Play is pressed in another scene). The scene is first in the build
+        /// list and enabled. Existing content is kept; only a missing root is added.
+        /// </summary>
         static void EnsureBootScene()
         {
             if (!File.Exists(BootScene))
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(BootScene));
-                var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-                EditorSceneManager.SaveScene(scene, BootScene);
+                var created = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                EditorSceneManager.SaveScene(created, BootScene);
             }
+
+            var scene = EditorSceneManager.OpenScene(BootScene, OpenSceneMode.Additive);
+            bool hasRoot = false;
+            foreach (var go in scene.GetRootGameObjects())
+                if (go.GetComponent<Otuken.App.AppRoot>() != null) hasRoot = true;
+            if (!hasRoot)
+            {
+                var root = new GameObject(Otuken.App.Bootstrap.RootName);
+                SceneManager.MoveGameObjectToScene(root, scene);
+                root.AddComponent<Otuken.App.AppRoot>();
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+            }
+            if (SceneManager.sceneCount > 1) EditorSceneManager.CloseScene(scene, true);
+
             var list = EditorBuildSettings.scenes;
-            foreach (var s in list) if (s.path == BootScene) return;
-            var scenes = new EditorBuildSettingsScene[list.Length + 1];
-            scenes[0] = new EditorBuildSettingsScene(BootScene, true);
-            for (int i = 0; i < list.Length; i++) scenes[i + 1] = list[i];
-            EditorBuildSettings.scenes = scenes;
+            var scenes = new System.Collections.Generic.List<EditorBuildSettingsScene> { new EditorBuildSettingsScene(BootScene, true) };
+            foreach (var s in list) if (s.path != BootScene) scenes.Add(s);
+            EditorBuildSettings.scenes = scenes.ToArray();
+        }
+
+        /// <summary>
+        /// Shaders that code finds by name (Shader.Find in World and Vfx materials, the procedural sky) are stripped
+        /// from player builds unless something references them: add them to Graphics settings' Always Included
+        /// Shaders. There is no public API, so the list is edited in GraphicsSettings.asset.
+        /// </summary>
+        static readonly string[] AlwaysIncluded =
+        {
+            "Universal Render Pipeline/Lit",
+            "Universal Render Pipeline/Unlit",
+            "Universal Render Pipeline/Simple Lit",
+            "Universal Render Pipeline/Particles/Unlit",
+            "Universal Render Pipeline/Particles/Lit",
+            "Universal Render Pipeline/Particles/Simple Lit",
+            "Skybox/Procedural",
+        };
+
+        /// <summary>
+        /// Hero models are .glb bytes loaded at run time by glTFast, whose materials find their shader graphs by name.
+        /// glTFast ships a shader variant collection for URP; it goes into Preloaded Shaders, which keeps exactly
+        /// those variants in the build. Only if the collection is missing are the graphs force-included whole.
+        /// </summary>
+        const string GltfVariants = "glTFShaderVariantsURP";
+        static readonly string[] GltfShaders =
+        {
+            "Shader Graphs/glTF-pbrMetallicRoughness",
+            "Shader Graphs/glTF-unlit",
+        };
+
+        static void AlwaysIncludeShaders()
+        {
+            var assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/GraphicsSettings.asset");
+            if (assets == null || assets.Length == 0) return;
+            var so = new SerializedObject(assets[0]);
+            var list = so.FindProperty("m_AlwaysIncludedShaders");
+            if (list == null || !list.isArray) return;
+            bool changed = PreloadGltfVariants(so, out bool preloaded);
+            var names = new System.Collections.Generic.List<string>(AlwaysIncluded);
+            if (!preloaded) names.AddRange(GltfShaders);
+            foreach (var name in names)
+            {
+                var shader = Shader.Find(name);
+                if (shader == null) { Debug.LogWarning("Ötüken: shader not found, not force-included: " + name); continue; }
+                bool present = false;
+                for (int i = 0; i < list.arraySize; i++)
+                    if (list.GetArrayElementAtIndex(i).objectReferenceValue == shader) { present = true; break; }
+                if (present) continue;
+                list.InsertArrayElementAtIndex(list.arraySize);
+                list.GetArrayElementAtIndex(list.arraySize - 1).objectReferenceValue = shader;
+                changed = true;
+            }
+            if (changed) so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>Adds glTFast's URP variant collection to m_PreloadedShaders. Returns true when the list changed.</summary>
+        static bool PreloadGltfVariants(SerializedObject graphics, out bool present)
+        {
+            present = false;
+            ShaderVariantCollection svc = null;
+            foreach (var guid in AssetDatabase.FindAssets(GltfVariants + " t:ShaderVariantCollection"))
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guid);
+                if (Path.GetFileNameWithoutExtension(path) != GltfVariants) continue;
+                svc = AssetDatabase.LoadAssetAtPath<ShaderVariantCollection>(path);
+                if (svc != null) break;
+            }
+            var list = graphics.FindProperty("m_PreloadedShaders");
+            if (svc == null || list == null || !list.isArray)
+            {
+                Debug.LogWarning("Ötüken: glTFast's " + GltfVariants + " not found; force-including its shader graphs instead.");
+                return false;
+            }
+            present = true;
+            for (int i = 0; i < list.arraySize; i++)
+                if (list.GetArrayElementAtIndex(i).objectReferenceValue == svc) return false;
+            list.InsertArrayElementAtIndex(list.arraySize);
+            list.GetArrayElementAtIndex(list.arraySize - 1).objectReferenceValue = svc;
+            return true;
         }
 
         /// <summary>

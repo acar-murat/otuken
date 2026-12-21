@@ -38,11 +38,27 @@ namespace Otuken.EditorTools
 
         // ---- CI ---------------------------------------------------------------------------------------------
 
-        public static void BuildAndroidCi() => Exit(Android(false));
-        public static void BuildAndroidTestCi() => Exit(Android(true));
-        public static void BuildWindowsCi() => Exit(Windows());
-        public static void BuildIosCi() => Exit(Ios(false));
-        public static void BuildIosSimCi() => Exit(Ios(true));
+        // Every build method runs ProjectSetup first, in the same headless editor session, so a fresh checkout with
+        // no Boot scene, URP assets or graphics settings builds correctly. SetupCi runs only the setup (the tests
+        // workflow calls it before the test runner, so the test editor starts on the configured project).
+
+        public static void SetupCi() => Exit(Run(() => { ProjectSetup.Run(); return true; }));
+        public static void BuildAndroidCi() => Exit(Run(() => Android(false)));
+        public static void BuildAndroidTestCi() => Exit(Run(() => Android(true)));
+        public static void BuildWindowsCi() => Exit(Run(Windows));
+        public static void BuildIosCi() => Exit(Run(() => Ios(false)));
+        public static void BuildIosSimCi() => Exit(Run(() => Ios(true)));
+
+        /// <summary>An exception counts as a failure (exit 1) instead of leaving the batch editor to decide.</summary>
+        static bool Run(System.Func<bool> step)
+        {
+            try { return step(); }
+            catch (System.Exception e)
+            {
+                Debug.LogException(e);
+                return false;
+            }
+        }
 
         // ---- builds -----------------------------------------------------------------------------------------
 

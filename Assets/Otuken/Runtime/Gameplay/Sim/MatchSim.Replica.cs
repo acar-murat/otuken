@@ -8,7 +8,7 @@ namespace Otuken.Gameplay
     /// Network replication (SPEC 11.5). Host: Net reads state through IReplicaSource. Client: Net pushes state in
     /// through IReplicaTarget and the sim only interpolates remote units and predicts the local unit's movement.
     /// </summary>
-    public sealed partial class MatchSim : IReplicaSource, IReplicaTarget
+    public sealed partial class MatchSim : IReplicaSource, IReplicaTarget, IEventReplicaTarget
     {
         const float ReconcileSnap = 2.5f;      // metres of error before the predicted local unit snaps
         const float ReconcileBlend = 0.1f;     // per tick share of a smaller error removed
@@ -125,6 +125,24 @@ namespace Otuken.Gameplay
             }
         }
 
+        /// <summary>
+        /// Client: the host reports an ability use. Raise it so per-hero effects and sounds play here too, and show
+        /// the slot's attack on remote bodies (the snapshot's attack counter only knows "attacked"). The local unit's
+        /// own fire is already felt on the press frame; its other slots get the local feel hook now.
+        /// </summary>
+        public void ApplyAbility(AbilityReport report)
+        {
+            if (IsAuthority) return;
+            var u = UnitAt(report.UnitIndex);
+            if (u == null) return;
+            if (report.Slot != AbilitySlot.Fire)
+            {
+                if (!u.Local) u.Visual?.PlayAttack(report.Slot);
+                else LocalAbility?.Invoke(report.Slot);
+            }
+            Events.RaiseAbilityUsed(report);
+        }
+
         public void ApplyEvent(FxCue cue) => Events.RaiseFx(cue);
         public void ApplyEvent(SoundCue cue) => Events.RaiseSound(cue);
 
@@ -203,6 +221,7 @@ namespace Otuken.Gameplay
                 u.EndTick();
             }
             if (remoteMoved) Physics.SyncTransforms();
+            StepReplicaEntities(dt);
             SyncViews();
         }
     }

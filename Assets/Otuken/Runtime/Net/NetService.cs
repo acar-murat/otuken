@@ -70,6 +70,8 @@ namespace Otuken.Net
         public bool IsHost => _host != null;
         public string RoomName => Lobby?.RoomName ?? "";
         public IReadOnlyList<SeatInfo> Seats => _seats;
+        /// <summary>This device's entry in <see cref="Seats"/> (lobby index); INetBridge.LocalSeat is the match seat.</summary>
+        int ILobbyService.LocalSeat => InRoom && Lobby != null ? Lobby.IndexOf(MyPlayerId) : -1;
         public IReadOnlyList<RoomInfo> DiscoveredRooms => _browser != null ? _browser.Rooms : (IReadOnlyList<RoomInfo>)Array.Empty<RoomInfo>();
         public event Action Changed;
         public event Action<string> Refused;
@@ -264,6 +266,7 @@ namespace Otuken.Net
             _events.CraterDug += OnCrater;
             _events.Killed += OnKilled;
             _events.Hit += OnHit;
+            _events.AbilityUsed += OnAbility;
             _events.MatchEnded += OnMatchEnded;
             _sink.Hub = _events as MatchEventHub;
         }
@@ -276,6 +279,7 @@ namespace Otuken.Net
             _events.CraterDug -= OnCrater;
             _events.Killed -= OnKilled;
             _events.Hit -= OnHit;
+            _events.AbilityUsed -= OnAbility;
             _events.MatchEnded -= OnMatchEnded;
             _events = null;
         }
@@ -286,6 +290,7 @@ namespace Otuken.Net
         void OnCrater(CraterInfo c) { if (_host != null) _host.QueueCrater(c); }
         void OnKilled(KillReport k) { if (_host != null) _host.QueueKill(k); }
         void OnHit(HitEvent h) { if (_host != null) _host.QueueHit(h); }
+        void OnAbility(AbilityReport a) { if (_host != null) _host.QueueAbility(a); }
 
         void OnMatchEnded(IMatchView m, int winner)
         {
@@ -422,6 +427,11 @@ namespace Otuken.Net
             public void Hit(HitEvent h) => Hub?.RaiseHit(h);           // host-confirmed feedback (ARCH 8)
             public void MatchEnd(int winner) => Target?.ApplyMatchEnd(winner);
             public void Announcement(string key, int team) => Hub?.RaiseAnnouncement(key, team);
+            public void Ability(AbilityReport a)
+            {
+                if (Target is IEventReplicaTarget t) t.ApplyAbility(a);
+                else Hub?.RaiseAbilityUsed(a);
+            }
         }
     }
 }

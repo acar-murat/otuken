@@ -3,6 +3,7 @@
     "rootNamespace": "Otuken.EditorTools",
     "references": [
         "Otuken.Core",
+        "Otuken.App",
         "Unity.RenderPipelines.Universal.Runtime",
         "Unity.RenderPipelines.Core.Runtime"
     ],

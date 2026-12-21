@@ -401,6 +401,7 @@ namespace Otuken.Net
         public void QueueKill(in KillReport k) { if (Lobby.InMatch) { Messages.WriteKill(_batch, k); FlushIfLarge(); } }
         public void QueueMatchEnd(int winner) { if (Lobby.InMatch) Messages.WriteMatchEnd(_batch, winner); FlushEvents(); }
         public void QueueAnnouncement(string key, int team) { if (Lobby.InMatch) Messages.WriteAnnouncement(_batch, key, team); }
+        public void QueueAbility(in AbilityReport a) { if (Lobby.InMatch) { Messages.WriteAbility(_batch, a); FlushIfLarge(); } }
 
         public void QueueCrater(in CraterInfo c)
         {

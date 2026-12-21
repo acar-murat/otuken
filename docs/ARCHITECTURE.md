@@ -174,7 +174,12 @@ change an existing member's meaning.
 
 - `VERSION` holds SemVer (`0.6.0`, may carry `-alpha.N`). *Otuken > Set Up Project* (`ProjectSetup.Run`) sets
   company/product "Ötüken", bundle id `com.otuken.arena`, no Unity splash, IL2CPP arm64, landscape, Input System
-  only, URP assets for PC and Mobile. CI runs it before every build. Commit `ProjectSettings/` after running it.
+  only, URP assets for PC and Mobile, the Boot scene with the app root first in the build list, and Always
+  Included / Preloaded shaders for everything found by name at run time (URP Lit/Unlit/Simple Lit/Particles,
+  Skybox/Procedural, glTFast's URP variants). It is idempotent and headless: every `CiBuild.Build*Ci` method runs
+  it in the same editor session before building, and the tests workflow runs `CiBuild.SetupCi` before the test
+  runner. Only `ProjectSettings/ProjectVersion.txt` and a minimal `ProjectSettings.asset` (Input System active,
+  so a fresh editor starts with it) are committed; Unity fills in the rest with defaults and setup adjusts them.
 - Android versionCode = (MAJOR×10000 + MINOR×100 + PATCH) × 1000 + build % 1000; iOS build number = CI run.
 - Artifacts: `otuken-<semver>[+<build>]-<platform>-<arch|variant>.<ext>`, e.g.
   `otuken-0.6.0+42-android-arm64.apk`, `otuken-0.6.0+42-android-x86_64.apk`, `otuken-0.6.0-windows-x64.zip`,

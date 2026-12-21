@@ -63,6 +63,8 @@ jobs:
           customImage: unityci/editor:ubuntu-6000.3.29f1-windows-mono-4
           targetPlatform: StandaloneWindows64
           buildMethod: Otuken.EditorTools.CiBuild.BuildWindowsCi
+          # The method runs ProjectSetup headless before building; the version comes from VERSION, not git tags.
+          versioning: None
           customParameters: -otukenBuild ${{ github.run_number }} ${{ startsWith(github.ref, 'refs/tags/unity-v') && '-otukenRelease' || '' }}
 
       - name: Zip

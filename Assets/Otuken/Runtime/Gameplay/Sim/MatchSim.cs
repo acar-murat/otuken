@@ -56,14 +56,18 @@ namespace Otuken.Gameplay
         /// <summary>Local-only feel hook: the local unit used a slot (press frame on clients, use on the host).</summary>
         public event Action<AbilitySlot> LocalAbility;
 
-        public MatchSim(MatchRequest request, IReadOnlyList<SeatInfo> roster, NetRole role, Transform root = null)
+        /// <param name="privateEvents">
+        /// Raise this match's events on this hub instead of the registered <see cref="IMatchEvents"/>: the menu demo
+        /// uses it so its hits, kills and sounds never reach the HUD, audio, effects, stats or the network.
+        /// </param>
+        public MatchSim(MatchRequest request, IReadOnlyList<SeatInfo> roster, NetRole role, Transform root = null, MatchEventHub privateEvents = null)
         {
             Request = request ?? new MatchRequest();
             Role = role;
             _root = root;
             _rng = new System.Random(Request.Seed);
             _roster = HeroRoster.Load();
-            Events = Services.TryGet<IMatchEvents>(out var ev) && ev is MatchEventHub hub ? hub : new MatchEventHub();
+            Events = privateEvents ?? (Services.TryGet<IMatchEvents>(out var ev) && ev is MatchEventHub hub ? hub : new MatchEventHub());
             World = Services.TryGet<IWorldQuery>(out var w) ? w : null;
             WorldFx = Services.TryGet<IWorldFx>(out var fx) ? fx : null;
             WorldFx?.SetDusk(0f);              // matches are always in daylight (SPEC 6.6.4)
@@ -83,7 +87,7 @@ namespace Otuken.Gameplay
             _mode = ModeBase.Create(Request.Mode);
             _mode.Setup(this);
             if (Request.Mode == GameMode.Ffa) foreach (var u in _units) PlaceAtSpawn(u, 0);
-            if (_net != null) _net.SeatLeft += OnSeatLeft;
+            if (_net != null) { _net.SeatLeft += OnSeatLeft; _net.SeatJoined += OnSeatJoined; }
 
             Events.RaiseMatchStarted(this);
             foreach (var u in _units) Events.RaiseUnitSpawned(u);
@@ -91,10 +95,11 @@ namespace Otuken.Gameplay
 
         public void Dispose()
         {
-            if (_net != null) _net.SeatLeft -= OnSeatLeft;
+            if (_net != null) { _net.SeatLeft -= OnSeatLeft; _net.SeatJoined -= OnSeatJoined; }
+            ClearReplicaEntities();
             if (_bots != null) foreach (var u in _units) if (u.Bot) _bots.Detach(u);
-            foreach (var u in _units) if (u != null) UnityEngine.Object.Destroy(u.gameObject);
-            foreach (var s in _summons) if (s.Visual?.Root != null) UnityEngine.Object.Destroy(s.Visual.Root);
+            foreach (var u in _units) if (u != null) DestroyObject(u.gameObject);
+            foreach (var s in _summons) if (s.Visual?.Root != null) DestroyObject(s.Visual.Root);
             _units.Clear();
         }
 
@@ -207,7 +212,7 @@ namespace Otuken.Gameplay
             u.Kit = HeroRegistry.Create(def.Key);
             u.SetRadius(def.Stats.CapsuleRadius);
             u.gameObject.name = "Unit " + u.C.Index + " " + def.Key;
-            if (u.Visual?.Root != null) UnityEngine.Object.Destroy(u.Visual.Root);
+            if (u.Visual?.Root != null) DestroyObject(u.Visual.Root);
             u.Visual = _models != null ? _models.SpawnHero(def, u.transform, TeamColor(u.C.Team)) : null;
         }
 

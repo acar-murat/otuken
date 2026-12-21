@@ -25,7 +25,7 @@ namespace Otuken.Gameplay
             foreach (var p in _projectiles) _projectilePool.Push(p);
             _projectiles.Clear();
             _zones.Clear();
-            foreach (var s in _summons) if (s.Visual?.Root != null) Object.Destroy(s.Visual.Root);
+            foreach (var s in _summons) if (s.Visual?.Root != null) DestroyObject(s.Visual.Root);
             _summons.Clear();
         }
 
@@ -48,7 +48,7 @@ namespace Otuken.Gameplay
             p.Hit.Clear();
             p.Dead = false;
             _projectiles.Add(p);
-            // Clients see shots through this travel effect (projectiles are not in the snapshot contract).
+            // The travel effect shows the shot at once; clients also get it in snapshots (IEntityReplicaSource).
             Events.RaiseFx(new FxCue(FxIds.Trail, s.Origin, KindColor(s.Kind), s.Radius, s.Speed > 0f ? s.MaxRange / s.Speed : 0.5f)
             {
                 Target = s.Origin + dir * s.MaxRange, UnitIndex = owner.C.Index,
@@ -354,7 +354,7 @@ namespace Otuken.Gameplay
             for (int i = _summons.Count - 1; i >= 0; i--)
             {
                 if (!_summons[i].Dead) continue;
-                if (_summons[i].Visual?.Root != null) Object.Destroy(_summons[i].Visual.Root);
+                if (_summons[i].Visual?.Root != null) DestroyObject(_summons[i].Visual.Root);
                 _summons.RemoveAt(i);
             }
         }

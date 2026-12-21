@@ -1,0 +1,846 @@
+key,en,tr
+ability.albasti.alt.desc,"She steals the breath of the living: a lunging strike, 35 damage, healing her for as much.","Canlıların nefesini çalar: atılarak vurur, 35 hasar ve o kadar can kazanır."
+ability.albasti.alt.name,Lung Thief,Ciğer Hırsızı
+ability.albasti.fire.desc,"Fast claw slashes, 24 damage.","Hızlı pençe darbeleri, 24 hasar."
+ability.albasti.fire.name,Night Claws,Gece Pençeleri
+ability.albasti.passive.desc,Enemies who recently killed her allies take 30% more damage from her.,Yakın zamanda dostlarını öldüren düşmanlar ondan %30 fazla hasar alır.
+ability.albasti.passive.name,Guilt,Suçluluk
+ability.albasti.skill.desc,She rides on sleepers' chests: leaps onto an enemy for 2.5 s; they cannot fight back and take damage.,"Uyuyanların göğsüne çöker: bir düşmanın üstüne 2,5 sn atlar; karşılık veremez ve hasar alır."
+ability.albasti.skill.name,Ride the Chest,Göğse Binme
+ability.albasti.skill2.desc,"A shapeshifter: for 6 s she wears the shape of an enemy hero, and enemies take her for one of their own until she strikes.",Kılıktan kılığa girer: 6 sn bir düşman kahramanın suretine bürünür; vurana dek düşmanlar onu kendilerinden sanır.
+ability.albasti.skill2.name,Shapeshift,Kılık Değiştirme
+ability.albasti.ult.desc,The spirit of nightmares: for 6 s enemies around her lose their sight and deal 30% less damage.,Kâbusların ruhu: 6 sn boyunca etrafındaki düşmanların gözü kararır ve %30 az hasar verirler.
+ability.albasti.ult.name,Nightmare,Karabasan
+ability.alp.alt.desc,"Throws a short axe in an arc, 50 damage.","Kavis çizerek giden kısa bir balta fırlatır, 50 hasar."
+ability.alp.alt.name,Short Axe,Kısa Balta
+ability.alp.fire.desc,"A heavy sweeping sword, 42 damage.","Ağır, geniş savuruşlu kılıç, 42 hasar."
+ability.alp.fire.name,Khagan's Blade,Kağan Kılıcı
+ability.alp.passive.desc,Takes 25% less damage from enemies in front of him.,Karşısındaki düşmanlardan %25 daha az hasar alır.
+ability.alp.passive.name,Brave Man,Alp Er
+ability.alp.skill.desc,Raise the felt shield for 3 s: blocks 85% of damage from the front.,Keçe kalkanı 3 sn kaldırır; önden gelen hasarın %85'ini engeller.
+ability.alp.skill.name,Felt Shield,Keçe Kalkan
+ability.alp.skill2.desc,"Tonga, the tiger: a long pounce. Enemies where he lands are knocked down and take 40 damage.","Tonga, yani kaplan: uzun bir sıçrayış. İndiği yerdeki düşmanlar yere serilir ve 40 hasar alır."
+ability.alp.skill2.name,Tiger's Leap,Kaplan Sıçrayışı
+ability.alp.ult.desc,"The brave men howl and tear their collars: for 8 s nearby allies deal 25% more damage. If he falls in that time, the bonus doubles.",Alp erler ağlaşıp yakalarını yırtar: 8 sn boyunca yakındaki dostlar %25 fazla hasar verir. Bu sürede düşerse etki ikiye katlanır.
+ability.alp.ult.name,Lament of the Brave,Yiğitlerin Ağıdı
+ability.asena.alt.desc,"A slung stone for short-range harassment, 20 damage.","Yakın mesafeden taciz için sapan taşı, 20 hasar."
+ability.asena.alt.name,Sling,Sapan
+ability.asena.fire.desc,"Twin curved blades, fast strikes of 22 damage.","İkiz kavisli bıçaklar; hızlı darbeler, 22 hasar."
+ability.asena.fire.name,Fangs of Ergenekon,Ergenekon Dişleri
+ability.asena.passive.desc,"She saved the last boy: the first time an ally near her would die, they live on with 1 health.",Son çocuğu o kurtardı: yakınındaki bir dost ilk kez ölecekken 1 canla hayatta kalır.
+ability.asena.passive.name,Sole Survivor,Tek Kurtulan
+ability.asena.skill.desc,The wolf as the dog star: a flare of starlight blinds enemies in front of her for 2 s and reveals them.,Kurdun yıldızı Akyıldız: bir yıldız parıltısı önündeki düşmanları 2 sn kör eder ve yerlerini gösterir.
+ability.asena.skill.name,Sirius,Akyıldız
+ability.asena.skill2.desc,She led the people out of the sealed valley: a dash that cuts through enemies (45 damage) and leaves a shining trail that speeds allies up.,Halkı kapalı vadiden o çıkardı: düşmanları biçen bir atılış (45 hasar); ardında dostları hızlandıran parlak bir iz bırakır.
+ability.asena.skill2.name,The Way Out,Ergenekon'dan Çıkış
+ability.asena.ult.desc,Three spirit wolves join the hunt for 7 s; nearby allies run 30% faster and see every enemy.,Üç ruh kurdu 7 sn ava katılır; yakındaki dostlar %30 hızlı koşar ve tüm düşmanları görür.
+ability.asena.ult.name,Leader of the Pack,Sürünün Başı
+ability.bozkurt.alt.desc,"Howl at the enemy in your sights (up to 25 m): revealed for 5 s and marked for 4 s, taking 25% more damage.","Nişangâhındaki düşmana ulu (25 m'ye kadar): 5 sn görünür olur, 4 sn işaretlenir ve %25 fazla hasar alır."
+ability.bozkurt.alt.name,Howl,Uluma
+ability.bozkurt.fire.desc,"Fast claw strikes, 21 damage.","Hızlı pençe darbeleri, 21 hasar."
+ability.bozkurt.fire.name,Grey Claws,Boz Pençeler
+ability.bozkurt.passive.desc,You deal 15% more damage to revealed enemies.,Görünür olan düşmanlara %15 fazla hasar verirsin.
+ability.bozkurt.passive.name,Pack Sense,Sürü Sezgisi
+ability.bozkurt.skill.desc,"Dash about 5 m forward, dealing 40 damage to enemies in your path, and leave a trail for a few seconds that makes allies on it 35% faster.","Yaklaşık 5 m ileri atıl, yolundaki düşmanlara 40 hasar ver ve birkaç saniye boyunca üstündeki dostları %35 hızlandıran bir iz bırak."
+ability.bozkurt.skill.name,Ergenekon Path,Ergenekon Yolu
+ability.bozkurt.skill2.desc,Sniff out every enemy within 20 m: they are revealed for 4 s. You gain 30% speed for 3 s.,20 m içindeki bütün düşmanların kokusunu al: 4 sn görünür olurlar. 3 sn boyunca %30 hızlanırsın.
+ability.bozkurt.skill2.name,Keen Nose,Keskin Burun
+ability.bozkurt.ult.desc,"Show your pack the way: allies within 14 m gain 35% speed for 6 s and 50 overhealth, and every enemy within 30 m is revealed for 6 s.",Sürüne yolu göster: 14 m içindeki dostlar 6 sn %35 hızlanır ve 50 ek can kazanır; 30 m içindeki bütün düşmanlar 6 sn görünür olur.
+ability.bozkurt.ult.name,Grey Wolf's Road,Bozkurt'un Yolu
+ability.erlik.alt.desc,"A blow of the smith's hammer, 40 damage, throwing enemies back.","Demirci çekiciyle bir darbe, 40 hasar; düşmanları geri savurur."
+ability.erlik.alt.name,Anvil Strike,Örs Darbesi
+ability.erlik.fire.desc,Bolts of black fire: 15 damage and a burn; sparks heal allies near the impact.,Kara ateş okları: 15 hasar ve yanma; kıvılcımlar çarpma yerindeki dostları iyileştirir.
+ability.erlik.fire.name,Tamu Fire,Tamu Ateşi
+ability.erlik.passive.desc,Gains ultimate charge whenever anyone dies near him.,Yakınında biri öldüğünde nihai güç kazanır.
+ability.erlik.passive.name,Tribute,Haraç
+ability.erlik.skill.desc,The judge of the dead: a fallen enemy's soul rises as a shade that fights for him for 8 s.,Ölülerin yargıcı: düşmüş bir düşmanın ruhu 8 sn onun için savaşan bir gölge olarak kalkar.
+ability.erlik.skill.name,Judge of the Dead,Ölülerin Yargıcı
+ability.erlik.skill2.desc,"The first man hid soil from the creator: hides an ally underground for 3 s, untouchable and healing.",İlk insan Yaratıcı'dan toprak saklamıştı: bir dostu 3 sn toprağa gizler; dokunulmaz olur ve iyileşir.
+ability.erlik.skill2.name,Hidden Soil,Saklı Toprak
+ability.erlik.ult.desc,"His palace of copper rises for 8 s: allies inside heal quickly, enemies inside are slowed and burn.","Bakır sarayı 8 sn yükselir: içindeki dostlar hızla iyileşir, düşmanlar yavaşlar ve yanar."
+ability.erlik.ult.name,Copper Palace,Bakır Saray
+ability.kam.alt.desc,Beat the drum: you and every ally within 6 m heal 30 and move 25% faster for 3 s.,"Davulu çal: sen ve 6 m içindeki bütün dostların 30 can kazanır, 3 sn boyunca %25 daha hızlı koşar."
+ability.kam.alt.name,Drumbeat,Davul Sesi
+ability.kam.fire.desc,"Bolts of spirit fire, 15 damage.","Ruh ateşinden oklar, 15 hasar."
+ability.kam.fire.name,Spirit Bolts,Ruh Okları
+ability.kam.passive.desc,Allies within 3 m of you regain 10 health per second (you regain 5).,3 m yakınındaki dostlar saniyede 10 can kazanır (sen 5 kazanırsın).
+ability.kam.passive.name,Spirit Drum,Ruh Davulu
+ability.kam.skill.desc,Call a spirit to the ally in your sights (or the most wounded ally within 15 m you can see): heals 80 and gives 30 overhealth.,Nişan aldığın dosta (ya da 15 m içinde gördüğün en yaralı dosta) bir ruh çağır: 80 can ve 30 fazladan can verir.
+ability.kam.skill.name,Spirit Call,Ruh Çağrısı
+ability.kam.skill2.desc,Fall into a trance: enemies within 10 m in front of you are blinded and slowed by 30% for 1.5 s.,"Kendinden geç: önündeki 10 m içindeki düşmanlar 1,5 sn boyunca kör olur ve %30 yavaşlar."
+ability.kam.skill2.name,Trance,Esrime
+ability.kam.ult.desc,"Spirits guard your allies: everyone within 10 m, you included, cannot be harmed for 2.5 s and heals half of their maximum health.","Ruhlar dostlarını korur: sen dahil 10 m içindeki herkes 2,5 sn boyunca hasar almaz ve en yüksek canının yarısı kadar iyileşir."
+ability.kam.ult.name,Spirit Shield,Ruh Kalkanı
+ability.mergen.alt.desc,Sets a snare; the first enemy to step in is held for 1.5 s.,"Bir kapan kurar; içine ilk basan düşman 1,5 sn kıpırdayamaz."
+ability.mergen.alt.name,Hunter's Snare,Avcı Kapanı
+ability.mergen.fire.desc,"Patient shots hit harder: 30 damage, up to 60 at full draw.","Sabırlı atış daha sert vurur: 30 hasar, tam gerilişte 60'a kadar."
+ability.mergen.fire.name,Bow of the Seventh Sky,Yedinci Kat Yayı
+ability.mergen.passive.desc,Shooting from higher ground: 20% more damage and faster arrows.,Yüksekten atış: %20 fazla hasar ve daha hızlı oklar.
+ability.mergen.passive.name,Seventh Floor,Yedinci Kat
+ability.mergen.skill.desc,The god of sound judgment marks the enemy in his sights for 6 s: they take 25% more damage and stay visible.,Sağduyu tanrısı nişangâhındaki düşmanı 6 sn işaretler: %25 fazla hasar alır ve görünür kalır.
+ability.mergen.skill.name,Judgment,Sağduyu
+ability.mergen.skill2.desc,He rides a white horse: a fast mounted dash where he looks.,Ak atına biner: baktığı yöne hızlı bir atlı atılış.
+ability.mergen.skill2.name,White Horse,Ak At
+ability.mergen.ult.desc,"His arrow never misses what it was meant for: a seeking arrow that pierces everything and ploughs a trench, 170 damage.","Oku hedefini asla şaşırmaz: her şeyi delip geçen, toprağı yaran güdümlü bir ok, 170 hasar."
+ability.mergen.ult.name,Arrow of Tengri,Tengri'nin Oku
+ability.sahmaran.alt.desc,Spits a glob of venom that leaves a 3 m poison pool for 4 s. Enemies inside take 6 damage every 0.5 s and cannot be healed.,"Bir yudum zehir tükürür; düştüğü yerde 4 sn kalan 3 m'lik bir zehir gölü bırakır. İçindeki düşmanlar her 0,5 sn'de 6 hasar alır ve iyileştirilemez."
+ability.sahmaran.alt.name,Venom Spit,Zehir Tükürüğü
+ability.sahmaran.fire.desc,Fires venom darts that deal 24 damage each.,Her biri 24 hasar veren zehirli oklar fırlatır.
+ability.sahmaran.fire.name,Venom Darts,Zehir Okları
+ability.sahmaran.passive.desc,Every hit she lands stops the enemy from being healed for 1 s.,"İsabet ettirdiği her vuruş, düşmanın 1 sn boyunca iyileşmesini engeller."
+ability.sahmaran.passive.name,Venom,Zehir
+ability.sahmaran.skill.desc,The enemy in your sights within 14 m is rooted for 1.5 s and revealed for 3 s.,"14 m içinde nişan aldığın düşman 1,5 sn yerinde kalır ve 3 sn boyunca görünür olur."
+ability.sahmaran.skill.name,Serpent's Gaze,Yılan Bakışı
+ability.sahmaran.skill2.desc,"Sheds her skin: removes slows, roots, burns and healing block, heals 60, grants 50% speed for 2 s and 0.4 s of invulnerability.","Derisini değiştirir: yavaşlatma, kök, yanma ve iyileşme engelini siler, 60 can yeniler, 2 sn %50 hız ve 0,4 sn dokunulmazlık verir."
+ability.sahmaran.skill2.name,Shed Skin,Deri Değiştirme
+ability.sahmaran.ult.desc,Raises a 6 m serpent lair around her for 6 s. Allies inside heal 15 every 0.5 s; enemies inside are slowed 45% and take 5 damage every 0.5 s.,"Çevresinde 6 sn süren 6 m'lik bir yılan yuvası açar. İçerideki dostlar her 0,5 sn'de 15 can yeniler; düşmanlar %45 yavaşlar ve her 0,5 sn'de 5 hasar alır."
+ability.sahmaran.ult.name,Queen of Serpents,Yılanların Şahı
+ability.sulmus.alt.desc,Looses a fan of five curse bolts.,Yelpaze biçiminde beş lanet oku fırlatır.
+ability.sulmus.alt.name,Hex Fan,Büyü Yelpazesi
+ability.sulmus.fire.desc,"Bolts of curses, 30 damage.","Lanet okları, 30 hasar."
+ability.sulmus.fire.name,Curse Bolts,Lanet Okları
+ability.sulmus.passive.desc,Her hits steal a little ultimate charge from the enemy.,Vuruşları düşmanın nihai güç dolumundan biraz çalar.
+ability.sulmus.passive.name,Tempter,Ayartıcı
+ability.sulmus.skill.desc,Erlik sends them to lead people off the true path: a bolt that turns its target around for 2.5 s.,"Erlik onları insanları doğru yoldan saptırmaya gönderir: hedefini 2,5 sn yolundan şaşırtan bir ok."
+ability.sulmus.skill.name,Lead Astray,Yoldan Çıkarma
+ability.sulmus.skill2.desc,"They rise from the underworld: sinks into the ground, untouchable, and moves fast for 1.5 s.","Yeraltından çıkıp gelirler: toprağa gömülür, 1,5 sn dokunulmaz olur ve hızla ilerler."
+ability.sulmus.skill2.name,Up From Below,Yeraltından Gelen
+ability.sulmus.ult.desc,Calls a black comet down where it aims: a crater opens and everyone close by takes up to 130 damage.,"Nişan aldığı yere kara bir kuyruklu yıldız indirir: bir krater açılır, yakındaki herkes 130'a kadar hasar alır."
+ability.sulmus.ult.name,Black Comet,Kara Kuyruklu Yıldız
+ability.tepegoz.alt.desc,"Stamps the ground: a shockwave ahead, 35 damage, slowing enemies.","Yeri tepikler: önüne yayılan bir sarsıntı, 35 hasar ve yavaşlatma."
+ability.tepegoz.alt.name,Stamp,Yere Basış
+ability.tepegoz.fire.desc,"Wide sweeps of a tree-trunk club, 48 damage.","Ağaç gövdesinden sopayla geniş savuruşlar, 48 hasar."
+ability.tepegoz.fire.name,Shepherd's Club,Çoban Sopası
+ability.tepegoz.passive.desc,"A huge health pool, but his one eye takes triple damage.","Canı çok yüksektir, ama tek gözüne gelen darbe üç kat hasar verir."
+ability.tepegoz.passive.name,Giant,Dev
+ability.tepegoz.skill.desc,His fairy mother's ring: for 5 s only hits to his eye can wound him.,Peri anasının yüzüğü: 5 sn boyunca onu yalnızca gözüne gelen darbeler yaralayabilir.
+ability.tepegoz.skill.name,The Peri's Ring,Peri'nin Yüzüğü
+ability.tepegoz.skill2.desc,"He demanded young men and sheep: grabs an enemy and swallows them for 2 s, then spits them out.","Yiğit ve koyun haracı isterdi: bir düşmanı kapıp 2 sn yutar, sonra tükürür."
+ability.tepegoz.skill2.name,Toll of Sheep,Koyun Haracı
+ability.tepegoz.ult.desc,"Slams the ground: a crater opens, everyone close by is stunned for 1.6 s and takes 70 damage.","Yere vurur: bir krater açılır, yakındaki herkes 1,6 sn sersemler ve 70 hasar alır."
+ability.tepegoz.ult.name,Earthshaker,Yer Sarsan
+ability.ulgen.alt.desc,Enemies within 4 m take 30 damage and are slowed by 40% for 1.5 s.,"4 m içindeki düşmanlar 30 hasar alır ve 1,5 sn boyunca %40 yavaşlar."
+ability.ulgen.alt.name,Thunderclap,Gök Gürültüsü
+ability.ulgen.fire.desc,"Fast bolts of sky light, 26 damage each.","Hızlı gök ışığı okları, her biri 26 hasar."
+ability.ulgen.fire.name,Sky Bolts,Gök Okları
+ability.ulgen.passive.desc,Take 15% less damage from enemies more than 1 m below you.,Senden 1 m'den fazla aşağıdaki düşmanlardan %15 daha az hasar alırsın.
+ability.ulgen.passive.name,Seat of the Sky,Göğün Katı
+ability.ulgen.skill.desc,"The ally in your sights (within 18 m), or yourself, gains 80 overhealth.",Nişan aldığın dost (18 m içinde) ya da sen 80 ek can kazanır.
+ability.ulgen.skill.name,Sky Ward,Gök Kalkanı
+ability.ulgen.skill2.desc,Strikes the enemy in your sights within 30 m: 60 damage and blinded for 1 s.,Nişan aldığın 30 m içindeki düşmana yıldırım düşer: 60 hasar ve 1 sn körlük.
+ability.ulgen.skill2.name,Lightning,Yıldırım
+ability.ulgen.ult.desc,Every enemy within 9 m takes 110 damage and is rooted for 1.2 s.,"9 m içindeki her düşman 110 hasar alır ve 1,2 sn yere çakılır."
+ability.ulgen.ult.name,Wrath of the Sky,Göğün Gazabı
+ability.umay.alt.desc,Heals every ally around her for 90.,Etrafındaki tüm dostlarını 90 can iyileştirir.
+ability.umay.alt.name,Mother's Blessing,Ana Duası
+ability.umay.fire.desc,"Bolts of light: 15 damage to enemies, 20 healing to allies they touch.","Işık okları: düşmana 15 hasar, değdiği dosta 20 can."
+ability.umay.fire.name,Tresses of Light,Işık Saçları
+ability.umay.passive.desc,Allies near her slowly regain health.,Yakınındaki dostların canı yavaşça yenilenir.
+ability.umay.passive.name,She Is Near,Yanındadır
+ability.umay.skill.desc,"The string tied to a cradle to call a child: tethers an ally for 5 s, healing them and pulling them to her.","Çocuğu çağırmak için beşiğe bağlanan ip: bir dostu 5 sn bağlar, iyileştirir ve yanına çeker."
+ability.umay.skill.name,Cradle String,Beşik İpi
+ability.umay.skill2.desc,Fire born from Umay: a thrown ember sets the ground alight; enemies in it burn and cannot be healed.,Umay'dan doğan ateş: fırlatılan kor toprağı tutuşturur; içindeki düşmanlar yanar ve iyileşemez.
+ability.umay.skill2.name,Od Ana's Spark,Od Ana'nın Kıvılcımı
+ability.umay.ult.desc,"She keeps and returns souls: fallen allies nearby rise again where they fell, and allies around her are fully healed.","Ruhları saklar ve geri verir: yakında düşen dostlar düştükleri yerde dirilir, etrafındakiler tamamen iyileşir."
+ability.umay.ult.name,Return of the Soul,Ruhun Dönüşü
+acc_back_to_game,Signed in. You can close this tab and go back to Ötüken.,Giriş yapıldı. Bu sekmeyi kapatıp Ötüken'e dönebilirsin.
+acc_browser,"Finish signing in in your browser, then come back to the game.","Girişi tarayıcında bitir, sonra oyuna dön."
+acc_failed,Sign-in failed. Try again.,Giriş başarısız. Yeniden dene.
+acc_name_rule,"A name is 3–20 letters, digits or _, with no spaces.","Ad 3–20 harf, rakam ya da _ olmalı, boşluksuz."
+acc_name_taken,That name is taken or not allowed.,Bu ad alınmış ya da uygun değil.
+acc_name_week,You can change your name once a week.,Adını haftada bir değiştirebilirsin.
+acc_no_backend,Online accounts are not switched on in this build yet.,Çevrimiçi hesaplar bu sürümde henüz açık değil.
+acc_offline,Online accounts are not switched on in this build yet; your name and avatar are kept on this device.,Çevrimiçi hesaplar bu sürümde henüz açık değil; adın ve avatarın bu cihazda saklanır.
+acc_offline_now,No connection. Check your internet and try again.,Bağlantı yok. İnternetini kontrol edip yeniden dene.
+acc_out,SIGN OUT,ÇIKIŞ
+acc_role,Role,Rol
+acc_title,Sign in,Giriş
+acc_why,"Sign in with Google or Apple to keep your name, avatar and stats on every device.","Adını, avatarını ve istatistiklerini her cihazda korumak için Google ya da Apple ile giriş yap."
+account.error.email_not_confirmed,Confirm your e-mail first: check your inbox.,Önce e-postanı onayla: gelen kutuna bak.
+account.error.invalid_credentials,Wrong e-mail or password.,E-posta ya da şifre yanlış.
+account.error.name_once_a_week,You can change your name once a week.,Adını haftada bir değiştirebilirsin.
+account.error.name_rule,"Names are 3 to 16 letters, digits or spaces.","Ad 3 ile 16 arası harf, rakam ya da boşluk olmalı."
+account.error.name_taken,That name is taken.,Bu ad alınmış.
+account.error.network,No connection to the server.,Sunucuya bağlanılamadı.
+account.error.not_signed_in,You are not signed in.,Giriş yapmadın.
+account.error.offline,Accounts are not set up in this build.,Bu sürümde hesaplar kurulu değil.
+account.error.otp_expired,The link has expired. Ask for a new one.,Bağlantının süresi doldu. Yenisini iste.
+account.error.rate_limit,Too many tries. Wait a minute.,Çok fazla deneme. Bir dakika bekle.
+account.error.server,The server had a problem. Try again later.,Sunucuda bir sorun çıktı. Sonra yeniden dene.
+account.error.session_expired,Your session ended. Sign in again.,Oturumun sona erdi. Yeniden giriş yap.
+account.error.unknown,Something went wrong.,Bir şeyler ters gitti.
+account.error.user_already_exists,An account with this e-mail already exists.,Bu e-postayla bir hesap zaten var.
+account.error.weak_password,That password is too weak.,Bu şifre çok zayıf.
+ann_checkpoint,CHECKPOINT REACHED,KONAK NOKTASINA VARILDI
+ann_flag_dropped,TUĞ DROPPED,TUĞ DÜŞTÜ
+ann_flag_returned,TUĞ RETURNED,TUĞ YERİNE DÖNDÜ
+ann_flag_taken,TUĞ SEIZED,TUĞ KAPILDI
+ann_point_captured,THE KUT TREE IS TAKEN,KUT AĞACI ALINDI
+ann_round_draw,ROUND DRAWN,RAUNT BERABERE
+ann_round_start,ROUND START,RAUNT BAŞLIYOR
+ann_round_won,ROUND WON,RAUNT ALINDI
+avatar_pick,CHOOSE AVATAR,AVATAR SEÇ
+back,BACK,GERİ
+back_pause,BACK,GERİ
+bat_short,Battery,Pil
+cap_none,None,Yok
+cart,KAĞNI,KAĞNI
+cart_attack,ESCORT THE CART,KAĞNIYI GÖTÜR
+cart_back,THE CART ROLLS BACK,KAĞNI GERİ KAYIYOR
+cart_contested,CART CONTESTED,KAĞNI ÇEKİŞMELİ
+cart_defend,STOP THE CART,KAĞNIYI DURDUR
+cart_moving,THE CART MOVES,KAĞNI İLERLİYOR
+cart_start,START,BAŞLANGIÇ
+change_hero,CHANGE HERO,KAHRAMAN DEĞİŞTİR
+checkpoint,Checkpoint {0},{0}. konak
+checkpoint_sub,+{0} seconds,+{0} saniye
+choose,CHOOSE YOUR HERO,KAHRAMANINI SEÇ
+claiming,CLAIMING {0},ALINIYOR {0}
+close,CLOSE,KAPAT
+col_d,D,ÖLÜM
+col_dmg,DAMAGE,HASAR
+col_heal,HEALING,İYİLEŞTİRME
+col_hero,HERO,KAHRAMAN
+col_k,K,ÖLDÜRME
+contested,CONTESTED,ÇEKİŞMELİ
+controls,"Phone: left thumb moves, right thumb swipes to look; hold FIRE (drag it to aim). Buttons for alt fire, jump, both skills and the ultimate.
+PC: WASD, mouse to look, left click fires, right click alt fire, Space jump, E and Shift skills, Q ultimate, Esc pause.","Telefon: sol başparmakla yürü, sağ başparmağı kaydırarak bak; ATEŞ düğmesine basılı tut (sürükleyerek nişan al). İkincil atış, zıplama, iki beceri ve nihai güç için ayrı düğmeler var.
+PC: WASD ile yürü, fareyle bak; sol tık ateş, sağ tık ikincil atış, Boşluk zıplar, E ve Shift beceriler, Q nihai güç, Esc duraklatır."
+cp_n,{0}/{1},{0}/{1}
+ctf_sub,"Seize the enemy tuğ, keep yours.","Düşman tuğunu kap, kendininkini koru."
+defeat,DEFEAT,YENİLGİ
+diff_easy,Easy,Kolay
+diff_hard,Hard,Zor
+diff_normal,Normal,Normal
+dm_status,First to {0} takedowns,{0} düşürmeye ilk ulaşan kazanır
+draw,DRAW,BERABERE
+draw_sub,Neither side could hold the tree.,İki taraf da ağacı elinde tutamadı.
+echo_note,On a phone speaker others may hear an echo: headphones are best.,Telefon hoparlöründe diğerleri yankı duyabilir: kulaklık en iyisi.
+em_back,‹  BACK,‹  GERİ
+em_bad_login,Wrong email or password.,E-posta ya da şifre yanlış.
+em_check_how,"Open the email and click the link, then press the button below. If the email has a 6-digit code, you can type it here instead.","E-postayı açıp bağlantıya tıkla, sonra aşağıdaki düğmeye bas. E-postada 6 haneli bir kod varsa onu da buraya yazabilirsin."
+em_check_title,CONFIRM YOUR EMAIL,E-POSTANI DOĞRULA
+em_code,Code from the email,E-postadaki kod
+em_code_bad,The code is wrong or has expired.,Kod yanlış ya da süresi dolmuş.
+em_confirmed,"I CONFIRMED, SIGN IN","DOĞRULADIM, GİRİŞ YAP"
+em_email,Email,E-posta
+em_exists,An account with this email already exists. Sign in instead.,Bu e-postayla bir hesap zaten var. Giriş yap.
+em_forgot,Forgot your password?,Şifreni mi unuttun?
+em_go_in,SIGN IN,GİRİŞ YAP
+em_go_up,CREATE ACCOUNT,HESAP OLUŞTUR
+em_invalid,That email address does not look right.,Bu e-posta adresi doğru görünmüyor.
+em_new_pw,New password,Yeni şifre
+em_not_confirmed,This email is not confirmed yet. Click the link in the email we sent you.,Bu e-posta henüz doğrulanmadı. Gönderdiğimiz e-postadaki bağlantıya tıkla.
+em_pw,Password,Şifre
+em_pw2,Password again,Şifre (tekrar)
+em_pw_changed,Your password is changed.,Şifren değiştirildi.
+em_pw_differ,The two passwords do not match.,İki şifre aynı değil.
+em_pw_short,A password needs at least 8 characters.,Şifre en az 8 karakter olmalı.
+em_resend,Send the email again,E-postayı yeniden gönder
+em_resend_wait,Send again in {0} s,{0} sn sonra yeniden gönder
+em_reset_how,We will email you a code to set a new password.,Yeni şifre belirlemen için sana bir kod göndereceğiz.
+em_reset_sent,We sent a reset email to {0}.,{0} adresine bir sıfırlama e-postası gönderdik.
+em_reset_title,RESET YOUR PASSWORD,ŞİFRENİ SIFIRLA
+em_same_pw,The new password must differ from the old one.,Yeni şifre eskisinden farklı olmalı.
+em_send_code,SEND CODE,KOD GÖNDER
+em_sent,We sent a confirmation email to {0}.,{0} adresine bir doğrulama e-postası gönderdik.
+em_set_pw,SET PASSWORD,ŞİFREYİ DEĞİŞTİR
+em_slow,Too many emails for now. Wait a few minutes and try again.,Şimdilik çok fazla e-posta gönderildi. Birkaç dakika bekleyip yeniden dene.
+em_tab_in,SIGN IN,GİRİŞ
+em_tab_up,SIGN UP,KAYIT OL
+em_title_in,SIGN IN WITH EMAIL,E-POSTA İLE GİRİŞ
+em_title_up,CREATE AN ACCOUNT,HESAP OLUŞTUR
+em_verify,VERIFY,DOĞRULA
+em_weak,Choose a stronger password: at least 8 characters.,Daha güçlü bir şifre seç: en az 8 karakter.
+enemy_tree,ENEMY TREE,AĞAÇ DÜŞMANDA
+eyebrow,THE SACRED PLAIN OF THE GÖKTÜRKS,GÖKTÜRKLERİN KUTSAL OVASI
+face_bad,That picture could not be read. Try a JPG or PNG.,Bu resim okunamadı. JPG ya da PNG dene.
+face_images,Pictures,Resimler
+face_note,Your photo stays on this device; other players see your hero.,Fotoğrafın yalnızca bu cihazda kalır; diğer oyuncular kahramanını görür.
+face_off,REMOVE,KALDIR
+face_pick,CHOOSE PHOTO,FOTOĞRAF SEÇ
+fallen,FALLEN,DÜŞTÜN
+fb_browser,Opened in your browser: press Submit there to send it.,Tarayıcında açıldı: göndermek için oradaki Submit düğmesine bas.
+fb_bug,Bug,Hata
+fb_empty,Write something or give a rating first.,Önce bir şey yaz ya da puan ver.
+fb_hint,"What happened, or what would make the game better?","Ne oldu, ya da oyunu ne daha iyi yapardı?"
+fb_idea,Idea,Öneri
+fb_intro,Found a bug or have an idea? Tell us. Your game version and device are attached automatically.,"Bir hata mı buldun, bir fikrin mi var? Bize yaz. Oyun sürümün ve cihazın otomatik eklenir."
+fb_kind,Type,Tür
+fb_other,Other,Diğer
+fb_rating,Your rating,Puanın
+fb_saved,Thank you! Your feedback was saved.,Teşekkürler! Geri bildirimin kaydedildi.
+fb_send,SEND,GÖNDER
+fb_sending,Sending...,Gönderiliyor...
+fb_sent,Thank you! Your feedback was sent.,Teşekkürler! Geri bildirimin gönderildi.
+feed_captured,{0} brought the tuğ home: a round for {1},{0} tuğu getirdi: raunt {1} tarafının
+feed_checkpoint,The cart reached checkpoint {0},Kağnı {0}. konak yerine vardı
+feed_dropped,The {0} tuğ is on the ground,{0} tuğu yerde
+feed_kill,{0}  ▸  {1},{0}  ▸  {1}
+feed_returned,The {0} tuğ is home,{0} tuğu yerine döndü
+feed_revived,{0} brought back {1},"{0}, {1} adlı dostunu diriltti"
+feed_saved,{0} kept {1} alive,"{0}, {1} adlı dostunu ölümün elinden aldı"
+feed_seized,{0} seized the tuğ!,{0} tuğu kaptı!
+feed_swallowed,{0} swallowed {1} whole,"{0}, {1} adlı düşmanını bir lokmada yuttu"
+feed_took,{0} took the Kut Tree,"{0}, Kut Ağacı'nı aldı"
+feed_ult,{0}: {1}!,{0}: {1}!
+feedback,FEEDBACK,GERİ BİLDİRİM
+ffa_leader,LEADER,LİDER
+ffa_status,To {0} · you are #{1} of {2},{0}'ye ilk · sıran {1}/{2}
+ffa_you,YOU,SEN
+final_score,{0} · final score {1} – {2},{0} · sonuç {1} – {2}
+fire,FIRE,ATEŞ
+flag_dropped,TUĞ DROPPED · ROUND {0},TUĞ YERDE · {0}. RAUNT
+flag_taken,TUĞ TAKEN · ROUND {0},TUĞ KAPILDI · {0}. RAUNT
+game_mode,GAME MODE,OYUN MODU
+grass_full,Full,Tam
+grass_some,Sparse,Seyrek
+health,{0}  ·  {1} HEALTH,{0}  ·  {1} CAN
+hero.albasti.lore,"A red-haired spirit that comes in the night. Fast and cruel, and still afraid of cold iron.",Geceleri gelen kızıl saçlı bir ruh. Hızlı ve acımasız; soğuk demirden hâlâ korkar.
+hero.albasti.story,"Albastı is the red spirit of Turkic folk belief, a female demon and a personification of guilt. As Basty she is the spirit of nightmares who rides on sleepers' chests and changes her shape at will.","Albastı, Türk halk inancının kızıl ruhudur; dişi bir cin ve suçluluğun vücut bulmuş hâlidir. Basty adıyla uyuyanların göğsüne binen, istediğinde şekil değiştiren kâbus ruhudur."
+hero.albasti.tip0,Fight up close and keep moving: Lung Thief lunges in and heals you for part of the damage.,Yakından dövüş ve sürekli hareket et: Nefes Hırsızı ileri atılır ve hasarın bir kısmı kadar seni iyileştirir.
+hero.albasti.tip1,Shapeshift makes you look like an enemy hero for 6 s. Walk into their back line before you strike.,Şekil Değiştirme seni 6 sn boyunca bir düşman kahramanı gibi gösterir. Vurmadan önce arka saflarına yürü.
+hero.albasti.tip2,Guilt: enemies who recently killed your allies take 30% more damage from you. Hunt them first.,Suçluluk: yakın zamanda dostlarını öldüren düşmanlar senden %30 fazla hasar alır. Önce onları avla.
+hero.albasti.title,The Red Night Spirit,Kızıl Gece Ruhu
+hero.alp.lore,"The Saka king of the old laments, mourned in the Divanü Lügati't-Türk. He holds the line so the clans can ride.",Divanü Lügati't-Türk'teki sagularda yası tutulan Saka hükümdarı. Boylar atlarını sürebilsin diye safı o tutar.
+hero.alp.story,"Alp Er Tunga is the legendary Saka king remembered in Kashgari's Dīwān Lughāt al-Turk, in Kutadgu Bilig and in the Oghuz tales. His name joins alp (brave), er (man) and tonga, the Siberian tiger. What survives of his story is a lament: when he fell, the brave men howled and tore their collars. Later Turkic dynasties, the Karakhanids among them, claimed descent from him.","Alp Er Tunga, Kaşgarlı Mahmud'un Divanü Lügati't-Türk'ünde, Kutadgu Bilig'de ve Oğuz anlatılarında anılan efsanevi Saka hükümdarıdır. Adı alp (yiğit), er (adam) ve tonga (Sibirya kaplanı) sözlerinden gelir. Hikâyesinden bize kalan bir ağıttır: o düştüğünde alp erler kurt gibi uluyup yakalarını yırttılar. Karahanlılar başta olmak üzere sonraki Türk hanedanları soylarını ona bağladı."
+hero.alp.tip0,"Stand in front: Brave Man cuts damage from enemies ahead of you by a quarter, and Felt Shield blocks most of it for 3 s.","Önde dur: Alp Er, önündeki düşmanlardan gelen hasarı dörtte bir azaltır; Keçe Kalkan 3 sn boyunca çoğunu engeller."
+hero.alp.tip1,"Use Tiger's Leap to land in the middle of a group and knock them down, then follow up with the sword.","Kaplan Sıçrayışı ile bir grubun ortasına inip onları yere ser, sonra kılıçla devam et."
+hero.alp.tip2,Save Lament of the Brave for a big fight on the Kut Tree: your whole team hits harder while it lasts.,Yiğitlerin Ağıdı'nı Kut Ağacı'ndaki büyük çatışmaya sakla: sürdüğü sürece bütün takımın daha sert vurur.
+hero.alp.title,King of the Saka,Sakaların Hükümdarı
+hero.asena.lore,"She nursed the last child of a slaughtered tribe. Her sons became the Ashina, the khans of the Göktürks.",Katledilen bir boyun hayatta kalan son çocuğunu emzirdi. Soyundan Göktürk kağanlarının soyu Aşina doğdu.
+hero.asena.story,"Asena is the gray she-wolf of the Turkic origin myth. When the Turks were defeated and trapped for centuries in the Ergenekon valley, a smith melted the mountain and the gray wolf led the people out. In another telling she saved a wounded boy, the only survivor of his tribe, and bore the ancestors of the Ashina clan who founded the Göktürk khaganate. One scholar links her to the star Sirius.","Asena, Türk köken mitindeki boz dişi kurttur. Yenilgiden sonra yüzyıllarca Ergenekon vadisine kapanan Türkler için bir demirci dağı eritti ve boz kurt halkı dışarı çıkardı. Başka bir anlatıda, boyunun tek sağ kalanı olan yaralı bir oğlanı kurtarır ve Göktürk kağanlığını kuran Aşina boyunun atalarını doğurur. Bir araştırmacı onu Sirius yıldızıyla ilişkilendirir."
+hero.asena.tip0,"You are fast and fragile: strike from the side, then use The Way Out to dash through and away.","Hızlı ama kırılgansın: yandan vur, sonra Çıkış Yolu ile içinden geçip uzaklaş."
+hero.asena.tip1,Sirius blinds everyone in front of you for 2 s. Open a fight with it so enemies cannot see your team coming.,Sirius önündeki herkesi 2 sn kör eder. Çatışmayı onunla aç ki düşmanlar takımının geldiğini görmesin.
+hero.asena.tip2,Leader of the Pack calls three spirit wolves and speeds up nearby allies. Use it to chase down a fleeing team.,Sürünün Başı üç ruh kurdu çağırır ve yakındaki dostları hızlandırır. Kaçan bir takımı kovalamak için kullan.
+hero.asena.title,The Gray She-Wolf,Boz Dişi Kurt
+hero.bozkurt.lore,"The grey wolf who led the Turks out of Ergenekon after the iron mountain was melted. He finds the way, and the prey.",Demir dağ eritildikten sonra Türkleri Ergenekon'dan çıkaran boz kurt. Yolu da avı da o bulur.
+hero.bozkurt.story,"In the Ergenekon legend the Turks, beaten and hunted, hid for four hundred years in a valley walled by iron mountains. When a smith melted the mountain, a grey wolf, Bozkurt, appeared and led the people out to the open steppe. The grey wolf became the guide and banner of the Göktürks.","Ergenekon destanında yenilip kovalanan Türkler, dört yüz yıl boyunca demir dağlarla çevrili bir vadide saklandı. Bir demirci dağı erittiğinde bir boz kurt göründü ve halkı açık bozkıra çıkardı. Bozkurt, Göktürklerin kılavuzu ve sancağı oldu."
+hero.bozkurt.tip0,"Open with Howl: the target is revealed and takes 25% more damage, and Pack Sense adds 15% more from you.",Uluma ile başla: hedef görünür olur ve %25 fazla hasar alır; Sürü Sezgisi senin vuruşlarına %15 daha ekler.
+hero.bozkurt.tip1,Use Ergenekon Path to flank or escape; allies who follow your trail move 35% faster.,Ergenekon Yolu ile yandan dolaş ya da kaç; izini takip eden dostlar %35 hızlı koşar.
+hero.bozkurt.tip2,Keen Nose finds hidden enemies around corners; Grey Wolf's Road starts a team push with speed and 50 overhealth.,Keskin Burun köşedeki düşmanları bulur; Bozkurt'un Yolu hız ve 50 ek canla takımca saldırıyı başlatır.
+hero.bozkurt.title,Guide of Ergenekon,Ergenekon'un Kılavuzu
+hero.erlik.lore,"Brother and rival of Ülgen, ruler of the underworld. He keeps the dead and mends his own with black fire.","Ülgen'in kardeşi ve rakibi, yeraltının hükümdarı. Ölüleri tutar, kendi adamlarını kara ateşle iyileştirir."
+hero.erlik.story,"Erlik is the god of death and of the underworld, Tamag, and the judge of the dead. He lives in a copper palace with golden furniture in the deepest underworld. In one origin story Tengri gave him a hammer and anvil and took them back when he made evil; in another he was the first man, who hid soil from the creator and was cast out. He has nine sons and nine daughters, and the shamans who serve him are the black shamans.","Erlik, ölümün ve yeraltının (Tamag) tanrısı, ölülerin yargıcıdır. Yeraltının en derin katında, altın eşyalı bakır bir sarayda yaşar. Bir köken anlatısında Tengri ona çekiç ve örs vermiş, kötülük yapınca geri almıştır; bir başkasında yaratıcıdan toprak saklayan ve kovulan ilk insandır. Dokuz oğlu ve dokuz kızı vardır; ona hizmet eden şamanlar kara kamlardır."
+hero.erlik.tip0,Your black-fire bolts burn enemies and their sparks heal allies near the impact: shoot into crowded fights.,"Kara ateş okların düşmanları yakar, kıvılcımları isabet yerindeki dostları iyileştirir: kalabalık çatışmalara ateş et."
+hero.erlik.tip1,Judge of the Dead raises a fallen enemy's soul as a shade that fights for you.,Ölülerin Yargıcı düşmüş bir düşmanın ruhunu senin için savaşan bir gölge olarak kaldırır.
+hero.erlik.tip2,Copper Palace heals allies inside it quickly and hurts enemies who stay: raise it on the Kut Tree.,"Bakır Saray içindeki dostları hızla iyileştirir, içinde kalan düşmanlara zarar verir: Kut Ağacı'nda kur."
+hero.erlik.title,Lord of Tamag,Tamu'nun Efendisi
+hero.kam.lore,A black shaman whose drum carries him down to Erlik's realm. He bargains with spirits for his allies' lives.,Davulu onu Erlik'in diyarına indiren kara kam. Dostlarının canı için ruhlarla pazarlık eder.
+hero.kam.story,"In the old Altai belief the kam is the go-between of the worlds. White shamans climb to Ülgen's sky; the black kam beats his drum until his soul rides it like a horse down into the lower world, to Erlik's court, to bargain for the sick and the dying. Kara Kam has made that journey so often that the spirits of the deep know his drum, and they answer it for his allies.","Eski Altay inancında kam, dünyalar arasındaki aracıdır. Ak kamlar Ülgen'in göğüne yükselir; kara kam ise ruhu davulu bir at gibi binip alt dünyaya, Erlik'in sarayına inene dek çalar ve hastalarla ölmekte olanlar için pazarlık eder. Kara Kam bu yolculuğu öyle çok yapmıştır ki derinlerin ruhları davulunu tanır ve dostları için ona cevap verir."
+hero.kam.tip0,Stay close to your team: Spirit Drum heals allies within 3 m and Drumbeat reaches 6 m.,"Takımına yakın dur: Ruh Davulu 3 m içindeki dostları iyileştirir, Davul Sesi 6 m'ye ulaşır."
+hero.kam.tip1,Aim Spirit Call at a diver's target before the burst lands: the 30 overhealth soaks the first hits.,Ruh Çağrısı'nı saldırının hedefine hasar gelmeden at: 30 fazladan can ilk darbeleri emer.
+hero.kam.tip2,Save Spirit Shield for the moment an enemy ultimate lands on your group.,Ruh Kalkanı'nı düşman ultisi grubunun üstüne düştüğü an için sakla.
+hero.kam.title,Shaman of the Lower World,Alt Dünyanın Kamı
+hero.mergen.lore,Altai god of the hunt and of sound judgment. His arrow never misses what it was meant for.,"Altay inanışında avın ve sağduyunun tanrısı. Oku, hedeflendiği şeyi asla ıskalamaz."
+hero.mergen.story,"Mergen is the Altai god of the hunt, of abundance and of sound judgment. His name means archer in the Turkic languages and wise in Mongolian. He is shown as a young man with a helmet and a bow, riding a white horse, and white is his colour. He lives on the seventh floor of the sky, son of Kayra and brother of Ülgen.","Mergen, Altay'ın av, bolluk ve sağduyu tanrısıdır. Adı Türk dillerinde okçu, Moğolcada bilge demektir. Miğferli ve yaylı, ak at süren bir genç olarak anlatılır; rengi beyazdır. Göğün yedinci katında yaşar; Kayra'nın oğlu, Ülgen'in kardeşidir."
+hero.mergen.tip0,"Patience pays: a full draw doubles your arrow's damage, and shots from high ground hit harder and fly faster.",Sabır kazandırır: tam gerilen yay okun hasarını ikiye katlar; yüksekten atılan oklar daha sert vurur ve daha hızlı gider.
+hero.mergen.tip1,Mark a dangerous enemy with Judgment: your whole team deals 25% more damage to them.,Tehlikeli bir düşmanı Sağduyu ile işaretle: bütün takımın ona %25 fazla hasar verir.
+hero.mergen.tip2,"Set Hunter's Snares where enemies walk to the Kut Tree, and ride White Horse out when someone reaches you.",Avcı Kapanlarını Kut Ağacı'na giden yollara kur; biri sana ulaşınca Ak At ile uzaklaş.
+hero.mergen.title,God of the Hunt,Av Tanrısı
+hero.sahmaran.lore,"Half woman, half serpent, queen of the snakes beneath the earth. Her wisdom heals; her venom does not.","Yarı kadın yarı yılan, yer altındaki yılanların şahı. Bilgeliği iyileştirir, zehri iyileştirmez."
+hero.sahmaran.story,"Şahmaran is the queen of snakes of Anatolian and Mesopotamian legend: a woman above, a serpent below, ruling a hidden garden under the earth. She shared her wisdom with Camasb, the young man who found her lair, but he betrayed her to the king, and her flesh was taken as a cure. Those who drink from her know every herb and every poison.","Şahmaran, Anadolu ve Mezopotamya efsanelerinin yılanlar şahıdır: beli yukarısı kadın, aşağısı yılan; yerin altındaki gizli bir bahçeye hükmeder. Yuvasını bulan genç Camasb'a bilgeliğini verdi, ama Camasb onu padişaha ele verdi ve eti şifa diye alındı. Ondan içen her otu ve her zehri bilir."
+hero.sahmaran.tip0,Spit venom on healers' targets: no one heals inside the pool.,Zehri şifacının hedefinin üstüne tükür: gölün içinde kimse iyileşemez.
+hero.sahmaran.tip1,"Root a diver with Serpent's Gaze, then step back and keep shooting.","Üstüne atlayanı Yılan Bakışı ile yerinde tut, sonra geri çekilip ateş etmeye devam et."
+hero.sahmaran.tip2,Queen of Serpents holds a point: your team heals while enemies slow down and burn.,"Yılanların Şahı bir noktayı tutar: takımın iyileşir, düşmanlar yavaşlar ve yanar."
+hero.sahmaran.title,Queen of Serpents,Yılanların Şahı
+hero.sulmus.lore,Demons Erlik sends up from below to lead people off the true path.,"Erlik'in, insanları doğru yoldan saptırmak için yeryüzüne gönderdiği iblisler."
+hero.sulmus.story,"Şulmus are the evil spirits that serve Erlik, lord of the underworld. In Turkic belief they rise from below to lead people off the true path and turn them against one another.","Şulmuslar, yeraltının efendisi Erlik'e hizmet eden kötü ruhlardır. Türk inancında insanları doğru yoldan saptırmak ve birbirine düşürmek için aşağıdan yükselirler."
+hero.sulmus.tip0,Keep your distance and pour curse bolts into the fight; Hex Fan covers a wide area at once.,Mesafeni koru ve çatışmaya lanet okları yağdır; Lanet Yelpazesi geniş bir alanı aynı anda kaplar.
+hero.sulmus.tip1,Lead Astray turns its target around and confuses them: use it on an enemy charging at you.,Yoldan Çıkarma hedefini geri çevirir ve şaşırtır: üstüne koşan bir düşmana kullan.
+hero.sulmus.tip2,"Up From Below lets you sink into the ground, untouchable, to escape or to reach a new angle.",Aşağıdan Yükseliş seni dokunulmaz biçimde yere batırır; kaçmak ya da yeni bir açıya geçmek için kullan.
+hero.sulmus.title,Erlik's Tempters,Erlik'in Ayartıcıları
+hero.tepegoz.lore,"Giant of the Book of Dede Korkut, born to a shepherd and a fairy. Only Basat ever found his blind side.",Dede Korkut Kitabı'nın devi; bir çobanla bir periden doğdu. Kör noktasını yalnızca Basat buldu.
+hero.tepegoz.story,"Tepegöz is the one-eyed giant of the Book of Dede Korkut, born of a shepherd father and a peri mother and raised beside the hero Basat as a brother. Grown, he terrorised the Oghuz, demanding young men and sheep as tribute, until Basat found his one weakness and killed him. In the tale his peri mother's ring left him wounded only through his eye.","Tepegöz, Dede Korkut Kitabı'nın tek gözlü devidir. Çoban bir babadan ve peri bir anneden doğmuş, kahraman Basat'ın yanında kardeşi gibi büyümüştür. Büyüyünce Oğuzlardan haraç olarak yiğit ve koyun istemiş, Basat tek zayıf yerini bulup onu öldürene dek Oğuz'u korkutmuştur. Hikâyede peri annesinin yüzüğü yüzünden yalnızca gözünden yaralanabilir."
+hero.tepegoz.tip0,"You have the most health in the game, but your one eye takes triple damage: turn away from snipers.",Oyundaki en yüksek cana sahipsin ama tek gözün üç kat hasar alır: keskin nişancılara arkanı dön.
+hero.tepegoz.tip1,The Peri's Ring makes you immune to everything except hits to the eye for 5 s. Walk into the enemy with it.,Perinin Yüzüğü 5 sn boyunca seni göze gelen vuruşlar dışında her şeye karşı korur. Onunla düşmanın içine yürü.
+hero.tepegoz.tip2,Earthshaker opens a crater and stuns everyone close by: land it on the Kut Tree when it is crowded.,Yer Sarsan bir çukur açar ve yakındaki herkesi sersemletir: Kut Ağacı kalabalıkken kullan.
+hero.tepegoz.title,The One-Eyed Giant,Tek Gözlü Dev
+hero.ulgen.lore,"The creator god of the Altai, enthroned on the sixteenth floor of the sky. He strikes Erlik's servants with lightning.",Göğün on altıncı katında oturan Altay'ın yaratıcı tanrısı. Erlik'in hizmetkârlarını yıldırımla çarpar.
+hero.ulgen.story,"Ülgen is the creator god of the Altai Turks, who sits on a golden throne on the sixteenth floor of the sky. He shaped the earth and the first people, sends rain, light and thunder, and is the eternal rival of his brother Erlik, lord of the underworld. Shamans rode their drums up the sky floors to bring him offerings.","Ülgen, Altay Türklerinin yaratıcı tanrısıdır; göğün on altıncı katında altın bir tahtta oturur. Yeri ve ilk insanları o yarattı; yağmuru, ışığı ve gök gürültüsünü o gönderir. Yeraltının efendisi kardeşi Erlik'in ezeli rakibidir. Kamlar ona adak götürmek için davullarına binip gök katlarına çıkardı."
+hero.ulgen.tip0,Fight from high ground: Seat of the Sky cuts damage from enemies below you by 15%.,"Yüksekten savaş: Göğün Katı, aşağıdaki düşmanlardan aldığın hasarı %15 azaltır."
+hero.ulgen.tip1,"Aim Sky Ward at the ally taking the most fire, or keep it for yourself when divers reach you.",Gök Kalkanı'nı en çok ateş yiyen dosta ver; üstüne atlayan olursa kendine sakla.
+hero.ulgen.tip2,Wait for enemies to bunch up before Wrath of the Sky: 110 damage and a root on everyone within 9 m.,Göğün Gazabı için düşmanların toplanmasını bekle: 9 m içindeki herkese 110 hasar ve yere çakma.
+hero.ulgen.title,Lord of the Sky,Göğün Efendisi
+hero.umay.lore,Goddess who guards mothers and newborns. Where she spreads her wings the hearth fire stays lit.,Anaları ve yeni doğanları koruyan tanrıça. Kanatlarını gerdiği yerde ocak sönmez.
+hero.umay.story,"Umay is the mother goddess who protects women, mothers, newborns and souls. She is the Yellow Maiden with sixty golden tresses like rays of sun, almost always shown with a child. She keeps the souls of children yet unborn, mothers tie strings to cradles to call a baby from her, and a sleeping baby's smile means she is near. Od Ana, the spirit of fire, was born from her. She is named in the 8th-century Kül Tigin inscription.","Umay, kadınları, anneleri, yeni doğanları ve ruhları koruyan ana tanrıçadır. Güneş ışınları gibi altmış altın örgüsü olan Sarı Kız'dır ve neredeyse hep bir çocukla gösterilir. Henüz doğmamış çocukların ruhlarını saklar; anneler bebeği ondan istemek için beşiklere ip bağlar, uyuyan bebeğin gülümsemesi onun yakında olduğunu gösterir. Ateşin ruhu Od Ana ondan doğmuştur. 8. yüzyıl Kül Tigin yazıtında adı geçer."
+hero.umay.tip0,Your bolts of light heal allies and hurt enemies: aim at whoever needs it.,"Işık okların dostları iyileştirir, düşmanları yaralar: kime gerekiyorsa ona nişan al."
+hero.umay.tip1,Tie Cradle String to your front-line hero to heal them steadily for 5 s.,"Beşik İpi'ni ön saftaki kahramanına bağla, 5 sn boyunca düzenli iyileşsin."
+hero.umay.tip2,Return of the Soul brings fallen allies back where they fell. Wait for a lost fight to turn it around.,Ruhun Dönüşü düşen dostları düştükleri yerde ayağa kaldırır. Kaybedilmiş bir çatışmayı çevirmek için bekle.
+hero.umay.title,Mother of the Hearth,Ocağın Anası
+hide_hint,H  hide interface,H  arayüzü gizle
+how_play,HOW DO YOU WANT TO PLAY?,NASIL OYNAMAK İSTERSİN?
+jump,JUMP,ZIPLA
+key_back,Back,Geri
+key_fwd,Forward,İleri
+key_hero,Change hero,Kahraman değiştir
+key_jump,Jump,Zıpla
+key_left,Left,Sol
+key_right,Right,Sağ
+key_skill,Skill 1,Yetenek 1
+key_skill2,Skill 2,Yetenek 2
+key_talk,Push to talk,Bas konuş
+key_ult,Ultimate,Nihai
+keys_edit,Key bindings,Tuş atamaları
+keys_hint,"Click an action, then press the new key. Esc cancels.","Bir eyleme tıkla, sonra yeni tuşa bas. Esc vazgeçer."
+keys_reset,Reset to defaults,Varsayılana dön
+keys_title,Key bindings,Tuş atamaları
+killed_by,Taken down by {0},Seni alt eden: {0}
+kut_tree,KUT TREE,KUT AĞACI
+lang_button,TÜRKÇE,ENGLISH
+lay_big,LARGE,BÜYÜK
+lay_done,DONE,TAMAM
+lay_edit,EDIT BUTTON LAYOUT,DÜĞME DÜZENİNİ DEĞİŞTİR
+lay_hint,"Drag a button to move it. Tap a button, then − / + to change its size. Red: too close.","Taşımak için düğmeyi sürükle. Boyut için düğmeye dokun, sonra − / +. Kırmızı: çok yakın."
+lay_look,LOOK,BAKIŞ
+lay_move,MOVE,HAREKET
+lay_reset,RESET,SIFIRLA
+lay_size,SIZE,BOYUT
+leave,LEAVE MATCH,MAÇTAN ÇIK
+loading,Raising the steppe…,Bozkır hazırlanıyor…
+login_and,and the,ve
+login_apple,CONTINUE WITH APPLE,APPLE İLE DEVAM ET
+login_cancel,CANCEL,VAZGEÇ
+login_email,CONTINUE WITH EMAIL,E-POSTA İLE DEVAM ET
+login_google,CONTINUE WITH GOOGLE,GOOGLE İLE DEVAM ET
+login_legal,By continuing you accept the,Devam ederek
+login_legal_end,.,kabul edersin.
+login_new,New to Ötüken? Your account is made the first time you sign in.,Ötüken'de yeni misin? Hesabın ilk girişte açılır.
+login_or,or,veya
+login_privacy,Privacy Policy,Gizlilik Politikasını
+login_quit,QUIT GAME,OYUNDAN ÇIK
+login_retry,TRY AGAIN,YENİDEN DENE
+login_soon,SOON,YAKINDA
+login_tag,Five riders a side. One steppe. Under the Blue Sky.,Her yanda beş akıncı. Tek bozkır. Gök Tengri'nin altında.
+login_terms,Terms,Koşulları
+login_title,SIGN IN,GİRİŞ YAP
+login_wait,Signing in…,Giriş yapılıyor…
+logs_open,OPEN THE LOG FOLDER,KAYIT KLASÖRÜNÜ AÇ
+lost_sub,{0} took Ötüken. Your side reached {1}.,Ötüken'i {0} aldı. Tarafının hâkimiyeti: {1}.
+lost_sub2,Stand under the branches to win it back,Geri almak için dallarının altına gir
+lost_title,Tree lost,Ağaç kaybedildi
+map,BATTLEFIELD,SAVAŞ ALANI
+map.ergenekon,Ergenekon,Ergenekon
+map.ergenekon.desc,The smith melted the iron mountain. Attackers escort the ox cart with the smith's fire to the pass; defenders stop it until time runs out.,Demirci demir dağı eritti. Saldıranlar demircinin ateşini taşıyan kağnıyı dağdaki geçide götürür; savunanlar süre bitene dek durdurur.
+map.herkes,Ötüken,Ötüken
+map.herkes.desc,"Eight heroes, everyone on their own. First to 20 takedowns, or ahead when time runs out, wins.","Sekiz kahraman, herkes tek başına. 20 düşürmeye ilk ulaşan ya da süre bitince önde olan kazanır."
+map.olum,Ötüken,Ötüken
+map.olum.desc,"No objective: every enemy you take down scores one for your side. First to 30, or ahead when time runs out, wins.",Hedef yok: her düşürdüğün düşman tarafına bir sayı. 30'a ilk ulaşan ya da süre bitince önde olan kazanır.
+map.orhun,Orkhon Steles,Orhun Yazıtları
+map.orhun.desc,Each khanate's horse-tail standard stands by its stele. Seize the enemy tuğ and bring it to your own. Best of three rounds.,Her hanlığın tuğu kendi yazıtının yanında dikili. Düşman tuğunu kap ve kendi tuğunun yanına getir. Üç raundun ikisini alan kazanır.
+map.otuken,Ötüken,Ötüken
+map.otuken.desc,Hold the Kut Tree on the sacred plain. The first side to reach 100% control wins.,Kutsal ovada Kut Ağacı'nı tut. Tarafının hâkimiyeti %100'e ulaşan kazanır.
+mhelp_control,"Stand by the Kut Tree in the middle to claim it. The side that holds it longest, or keeps it to the end, wins.",Ortadaki Kut Ağacı'nın yanında durarak onu ele geçir. En uzun tutan ya da sonuna kadar elinde tutan taraf kazanır.
+mhelp_ctf,Take the enemy's tuğ (standard) from their base and carry it home while yours is safe. Most captures wins.,Düşmanın tuğunu üssünden kap ve kendi tuğun yerindeyken eve getir. En çok tuğ kapan kazanır.
+mhelp_deathmatch,"Two teams, only takedowns count. The first team to the target, or the one ahead at the end, wins.","İki takım, yalnız alt etmeler sayılır. Hedefe ilk varan ya da sonda önde olan takım kazanır."
+mhelp_escort,Attackers walk the caravan to the end of the route by standing next to it; defenders stop it until time runs out.,Saldıranlar kervanın yanında durarak onu yolun sonuna yürütür; savunanlar süre bitene kadar durdurur.
+mhelp_ffa,Everyone for themselves. The most takedowns at the end wins.,Herkes kendi için. Sonunda en çok alt eden kazanır.
+mic_idle,Press Test mic and speak,Mikrofonu dene'ye bas ve konuş
+mic_stop,Stop test,Denemeyi bitir
+mic_test,Test mic,Mikrofonu dene
+mode.control,Kut Tree,Kut Ağacı
+mode.ctf,Seize the Tuğ,Tuğ Kapma
+mode.deathmatch,Team Deathmatch,Ölüm Maçı
+mode.escort,The Exodus,Göç
+mode.ffa,Free-for-all,Herkes Herkese
+mode_control,Kut Tree,Kut Ağacı
+mode_ctf,Tuğ Capture,Tuğ Kapma
+mode_deathmatch,Deathmatch,Ölüm Maçı
+mode_escort,Migration,Göç
+mode_ffa,Free-for-all,Herkes Herkese
+mode_how,{0}: how to win,{0}: nasıl kazanılır
+net.bind_failed,Could not open the network port. Is another game running?,Ağ kapısı açılamadı. Başka bir oyun mu açık?
+net.connect_failed,Could not connect.,Bağlanılamadı.
+net.host_left,The host left the match.,Oda sahibi maçtan ayrıldı.
+net.player_left,A rider left: a bot takes the seat.,Bir akıncı ayrıldı: yerini bir bot aldı.
+net.refused.full,That room is full.,Bu oda dolu.
+net.refused.in_progress,That room is already in a match.,Bu oda şu an maçta.
+net.refused.password,Wrong password.,Şifre yanlış.
+net.refused.platform,That room is for players on another platform.,Bu oda başka platformdaki oyunculara açık.
+net.refused.protocol,That room runs another game version.,Bu odada oyunun başka bir sürümü çalışıyor.
+net.refused.team_full,That side is full.,Bu taraf dolu.
+net_ask_friend,{0} added you as a friend. Add them back?,{0} seni arkadaş ekledi. Sen de ekler misin?
+net_ask_group,{0} asks you into their group,{0} seni grubuna çağırıyor
+net_asked,Asked. They will see your request.,İstek gönderildi.
+net_b_friend,FRIEND,DOST
+net_b_group,GROUP,GRUP
+net_b_mute,MUTE,SUSTUR
+net_b_unmute,MUTED,SUSKUN
+net_bad_pass,Wrong password.,Şifre yanlış.
+net_bot_seat,Bot,Bot
+net_by_address,JOIN BY ADDRESS (LOCAL OR INTERNET),ADRESLE KATIL (YEREL YA DA İNTERNET)
+net_cant_host,Could not open a room ({0}).,Oda açılamadı ({0}).
+net_connecting,Connecting…,Bağlanıyor…
+net_failed,Could not connect.,Bağlanılamadı.
+net_friend_added,Added to your friends.,Arkadaşlarına eklendi.
+net_friend_here,{0} is here,{0} burada
+net_friends,FRIENDS ({0}),ARKADAŞLAR ({0})
+net_full,That room is full.,Bu oda dolu.
+net_group_here,Your group is here,Grubun burada
+net_hero_hint,HERO,KAHRAMAN
+net_host,HOST A ROOM,ODA KUR
+net_host_badge,YOU HOST,ODA SENİN
+net_host_left,The host left the match.,Oda sahibi maçtan ayrıldı.
+net_host_locked,HOST A LOCKED ROOM,ŞİFRELİ ODA KUR
+net_in_match,That room is already in a match.,Bu oda şu an maçta.
+net_in_room,In: {0},Odada: {0}
+net_join,JOIN,KATIL
+net_joined,JOINED,KATILDIN
+net_leave,LEAVE,AYRIL
+net_locked,LOCKED,ŞİFRELİ
+net_need_pass,"This room is locked: type its password, then join again.","Bu oda şifreli: şifresini yaz, sonra yeniden katıl."
+net_no,NO,HAYIR
+net_no_friends,"No friends yet. In a room, press FRIEND next to a player. Friends show here when they are in a room on your network.",Henüz arkadaşın yok. Bir odada oyuncunun yanındaki DOST düğmesine bas. Arkadaşların ağındaki bir odadayken burada görünür.
+net_not_ready,NOT READY,HAZIR DEĞİLİM
+net_not_seen,Not in a room nearby,Yakında bir odada değil
+net_old_version,That room runs another game version.,Bu odada oyunun başka bir sürümü çalışıyor.
+net_pass,ROOM PASSWORD (OPTIONAL),ODA ŞİFRESİ (İSTEĞE BAĞLI)
+net_pass_hint,No password,Şifresiz
+net_pf_mobile,MOBILE VS MOBILE,MOBİL – MOBİL
+net_pf_pc,PC VS PC,PC – PC
+net_ready,READY,HAZIRIM
+net_room_of,{0}'s room,{0} odası
+net_rooms,ROOMS ON THIS NETWORK,BU AĞDAKİ ODALAR
+net_searching,Searching… Rooms on the same Wi-Fi network appear here. Or host one yourself.,Aranıyor… Aynı Wi-Fi ağındaki odalar burada görünür. Ya da kendin bir oda kur.
+net_start,START,BAŞLAT
+net_team,SWITCH SIDE,TARAF DEĞİŞTİR
+net_unfriend,REMOVE,SİL
+net_ungroup,LEAVE GROUP,GRUPTAN ÇIK
+net_wait,WAITING…,BEKLENİYOR…
+net_wrong_pf_mobile,That room is for mobile players only.,Bu oda yalnızca mobil oyunculara açık.
+net_wrong_pf_pc,That room is for PC players only.,Bu oda yalnızca PC oyuncularına açık.
+net_yes,YES,EVET
+net_you,You play as {0},Adın: {0}
+news_body,"Larch groves, raided yurts and wrecked caravans are the cover now. Find the high ground on the ridges.","Artık siper melez ve huş korulukları, yağmalanmış yurtlar ve devrik kervanlar. Sırtlardaki yüksek yeri tut."
+news_tag,NEW,YENİ
+news_title,The steppe fights back,Bozkır savaşa katıldı
+next_hero,Next: {0},Sonraki: {0}
+noise_normal,Normal,Normal
+noise_strong,Strong,Güçlü
+ns_normal,Normal,Normal
+ns_strong,Strong,Güçlü
+off,Off,Kapalı
+on,On,Açık
+our_tree,YOUR TREE,AĞAÇ SİZDE
+overtime,OVERTIME,UZATMA
+pause_online,The match keeps running while this menu is open.,Bu menü açıkken maç sürmeye devam eder.
+paused,PAUSED,DURAKLATILDI
+perf_full,Full,Tam
+perf_note,Lower 3D resolution and a 30 frame limit keep the phone cool and the battery lasting.,"Düşük 3B çözünürlük ve 30 kare sınırı telefonu serin tutar, pili uzatır."
+pick_dead,You will come back as this hero.,Bu kahramanla döneceksin.
+pick_next,You will come back as this hero at your next respawn (or go back to your spawn area).,Bir sonraki doğuşunda bu kahramanla döneceksin (ya da doğuş alanına dön).
+pick_now,You are in your spawn area: the change is instant.,Doğuş alanındasın: hemen değişir.
+pick_online,Changing hero in online matches is coming soon.,Online maçlarda kahraman değiştirme yakında geliyor.
+pitch,"Five against five, on ground you can break. Hold the Kut Tree until your side's claim reaches 100%.","Beşe beş, yıkılabilir arazide. Tarafının hâkimiyeti %100'e ulaşana dek Kut Ağacı'nı elinde tut."
+play_big,PLAY,OYNA
+play_hint,ENTER,ENTER
+q_custom,Custom,Özel
+q_high,High,Yüksek
+q_low,Low,Düşük
+q_med,Medium,Orta
+rematch,REMATCH,RÖVANŞ
+respawn,Back at camp in {0},{0} sn sonra obaya dönüyorsun
+resume,RESUME,DEVAM
+ride,RIDE OUT,ATLAN!
+rival,RIVAL STRENGTH,RAKİP GÜCÜ
+rmb,R-Click,Sağ Tık
+role.damage,Damage,Hasar
+role.support,Support,Destek
+role.tank,Tank,Tank
+role_admin,Admin,Yönetici
+role_developer,Developer,Geliştirici
+role_maintainer,Maintainer,Bakımcı
+role_player,Player,Oyuncu
+rolling_back,THE CART ROLLS BACK,KAĞNI GERİ KAYIYOR
+round_break,ROUND {0} SOON,{0}. RAUNT BAŞLIYOR
+round_draw,Round drawn,Raunt berabere
+round_lost,Round lost,Raunt onların
+round_n,ROUND {0},{0}. RAUNT
+round_next,ROUND {0} SOON,{0}. RAUNT BAŞLIYOR
+round_won,Round won,Raunt bizim
+select_hero,SELECT,SEÇ
+set_amb,"Ambience (wind, fire)","Ortam (rüzgâr, ateş)"
+set_avatar,Avatar,Avatar
+set_bgmute,Mute in background,Arka planda sessiz
+set_bop,Button opacity,Düğme görünürlüğü
+set_cap,Frame limit,Kare sınırı
+set_dmg,Damage numbers,Hasar sayıları
+set_face,Your portrait,Portren
+set_fps,Performance readout,Performans bilgisi
+set_grass,Grass,Çimen
+set_gsens,Gyro speed,Jiroskop hızı
+set_gyro,Gyro aiming,Jiroskopla nişan
+set_hud,HUD size,Arayüz boyutu
+set_invert,Invert vertical look,Dikey bakışı ters çevir
+set_lang,Language,Dil
+set_lines,Hero voice lines,Kahraman sözleri
+set_logs,Game logs,Oyun kayıtları
+set_mic,Microphone sensitivity,Mikrofon hassasiyeti
+set_msens,Mic sensitivity,Mikrofon hassasiyeti
+set_music,Music,Müzik
+set_name,Your name,Adın
+set_noise,Noise suppression,Gürültü engelleme
+set_preset,Quality preset,Kalite ayarı
+set_quality,Graphics,Grafik
+set_res,Window size,Pencere boyutu
+set_scale,3D resolution,3B çözünürlük
+set_sens,Look sensitivity,Bakış hassasiyeti
+set_sfx,Sound effects,Efekt sesleri
+set_shadows,Shadows,Gölgeler
+set_subs,Subtitles (hero lines),Altyazı (kahraman sözleri)
+set_vib,Vibration,Titreşim
+set_view,Camera,Kamera
+set_voice,Voice chat,Sesli sohbet
+set_voice_vol,Voice volume,Ses düzeyi (sohbet)
+set_volume,Master volume,Genel ses
+set_vsync,VSync,VSync
+set_window,Display,Ekran
+settings,SETTINGS,AYARLAR
+sh_high,High,Yüksek
+sh_low,Low,Düşük
+show_hint,H  show interface,H  arayüzü göster
+side.erlik,Erlik's Horde,Erlik'in Ordası
+side.tengri,Tengri's Host,Tengri'nin Ordusu
+signup_as,Signed in as {0},{0} olarak giriş yapıldı
+signup_go,ENTER ÖTÜKEN,ÖTÜKEN'E GİR
+signup_intro,"This is the name other riders see in matches. 3–20 letters, digits or _.","Maçlarda diğer akıncıların göreceği ad. 3–20 harf, rakam ya da _."
+signup_title,CHOOSE YOUR NAME,ADINI SEÇ
+skill,SKILL,BECERİ
+slot_alt,ALT FIRE,İKİNCİL
+slot_fire,WEAPON,SİLAH
+slot_passive,PASSIVE,PASİF
+slot_skill,SKILL 1,BECERİ 1
+slot_skill2,SKILL 2,BECERİ 2
+slot_ult,ULTIMATE,NİHAİ GÜÇ
+sound_off,SOUND: OFF,SES: KAPALI
+sound_on,SOUND: ON,SES: AÇIK
+st_assists,Assists,Yardım
+st_astray,LED ASTRAY,YOLUNU ŞAŞIRDIN
+st_blind,BLINDED,GÖZLERİN KAMAŞTI
+st_burn,BURNING,YANIYORSUN
+st_career,CAREER,KARİYER
+st_dealt,Damage dealt,Verilen hasar
+st_deaths,Deaths,Ölüm
+st_disguise,DISGUISED,KILIK DEĞİŞTİRDİN
+st_haste,SWIFT,HIZLISIN
+st_healed,Healing,İyileştirme
+st_heroes,HEROES,KAHRAMANLAR
+st_hidden,HIDDEN IN THE SOIL,TOPRAKTA SAKLISIN
+st_kd,K/D,A/Ö
+st_kills,Takedowns,Alt etme
+st_lament,LAMENT,AĞIT
+st_losses,Losses / draws,Yenilgi / berabere
+st_mark,MARKED,İŞARETLENDİN
+st_matches,Matches,Maç
+st_modes,MODES,MODLAR
+st_nightmare,NIGHTMARE,KARABASAN
+st_noheal,CANNOT HEAL,İYİLEŞEMEZSİN
+st_none,Play a match and your numbers appear here.,"Bir maç oyna, rakamların burada görünür."
+st_pinned,PINNED DOWN,ÜSTÜNE ÇÖKÜLDÜ
+st_ring,PERI'S RING,PERİ'NİN YÜZÜĞÜ
+st_root,SNARED,KAPANA KISILDIN
+st_sight,THE PACK SEES ALL,SÜRÜ HER ŞEYİ GÖRÜYOR
+st_slow,SLOWED,YAVAŞLADIN
+st_streak,Best streak,En iyi seri
+st_stun,STUNNED,SERSEMLEDİN
+st_swallowed,SWALLOWED,YUTULDUN
+st_time,Time played,Oynama süresi
+st_under,UNDERGROUND,YERALTINDASIN
+st_winrate,Win rate,Kazanma
+st_wins,Wins,Galibiyet
+start_ctf,Seize the Tuğ,Tuğ Kapma
+start_dm,TEAM DEATHMATCH,ÖLÜM MAÇI
+start_escort_a,Escort the kağnı,Kağnıyı götür
+start_escort_d,Stop the kağnı,Kağnıyı durdur
+start_escort_sub,Stand by the cart to move it to the pass in the iron mountain.,Kağnıyı demir dağdaki geçide yürütmek için yanında dur.
+start_ffa,FREE-FOR-ALL,HERKES HERKESE
+start_sub,Stand under its branches. Break the ground if you must.,Dallarının altında dur. Gerekirse toprağı yar.
+start_title,Hold the Kut Tree,Kut Ağacı'nı tut
+story,STORY,HİKÂYESİ
+story_diff,Difficulty: {0},Zorluk: {0}
+story_myth,IN THE MYTHS,MİTLERDE
+story_play,HOW TO PLAY,NASIL OYNANIR
+sudden_death,SUDDEN DEATH,ANİ ÖLÜM
+swallowed_by,{0} SWALLOWED YOU,{0} SENİ YUTTU
+swallowed_sub,Spat out in {0:0.0} s · 15 damage every half second,{0:0.0} sn sonra tükürülürsün · yarım saniyede 15 hasar
+swallowed_tag,INSIDE,İÇİNDE
+tab_account,ACCOUNT,HESAP
+tab_audio,SOUND,SES
+tab_controls,CONTROLS,KONTROLLER
+tab_game,GAME,OYUN
+tab_heroes,HEROES,KAHRAMANLAR
+tab_home,HOME,ANA SAYFA
+tab_stats,STATISTICS,İSTATİSTİKLER
+tab_video,GRAPHICS,GÖRÜNTÜ
+tab_voice,VOICE CHAT,SESLİ SOHBET
+taken_sub,Hold it to raise your claim,Hâkimiyetinizi artırmak için elinizde tutun
+taken_title,Tree taken,Ağaç alındı
+team_erlik,Erlik's Horde,Erlik'in Ordası
+team_tengri,Tengri's Host,Tengri'nin Ordusu
+tk_assist,ASSIST,YARDIM
+tk_count,{0} takedowns this match,Bu maçta {0} alt etme
+tk_multi_1,DOUBLE,ÇİFTE
+tk_multi_2,TRIPLE,ÜÇLÜ
+tk_multi_3,QUADRA,DÖRTLÜ
+tk_multi_4,PENTA,BEŞLİ
+tk_multi_5,LEGENDARY,DESTANSI
+tk_you,TAKEDOWN,ALT ETTİN
+tug,TUĞ,TUĞ
+tug_both,BOTH TUĞS TAKEN,İKİ TUĞ DA KAPILDI
+tug_carried,TUĞ TAKEN,TUĞ KAPILDI
+tug_ours_have,WE HOLD THEIR TUĞ,ONLARIN TUĞU BİZDE
+tug_seized,Tuğ seized,Tuğ kapıldı
+tug_seized_sub,Carry it to your own tuğ.,Onu kendi tuğunun yanına götür.
+tug_taken,Our tuğ is taken,Tuğumuz kapıldı
+tug_taken_sub,Catch the carrier before they reach their base.,Taşıyan üssüne varmadan onu yakala.
+tug_they_have,THEY HOLD OUR TUĞ,TUĞUMUZ ONLARDA
+tut_again,Play the tutorial again,Eğitimi yeniden oyna
+tut_alt,Use your second attack,İkinci saldırını kullan
+tut_alt_pc,Right click. Every hero's is different.,Sağ tık. Her kahramanınki farklıdır.
+tut_alt_touch,Tap the small button next to attack.,Saldırının yanındaki küçük düğmeye dokun.
+tut_done,You're ready!,Hazırsın!
+tut_done_sub,Each mode explains how it is won the first time you play it. Try other heroes on the HEROES page: each has tips and a story.,"Her mod, ilk oynadığında nasıl kazanılacağını anlatır. KAHRAMANLAR sayfasında başka kahramanları dene: her birinin ipuçları ve hikâyesi var."
+tut_fire,Attack the enemy in front of you,Önündeki düşmana saldır
+tut_fire_pc,Left click to attack. Land 3 hits.,Saldırmak için sol tık. 3 vuruş yap.
+tut_fire_touch,Hold the attack button (bottom right) while aiming at them. Land 3 hits.,Ona nişan alıp saldırı düğmesini basılı tut (sağ alt). 3 vuruş yap.
+tut_home,Home,Ana sayfa
+tut_jump,Jump,Zıpla
+tut_jump_pc,Press Space.,Boşluk tuşuna bas.
+tut_jump_touch,Tap the jump button (bottom right).,Zıplama düğmesine dokun (sağ alt).
+tut_look,Look around,Etrafına bak
+tut_look_pc,Move the mouse to turn. Look all the way around.,Dönmek için fareyi oynat. Tam bir tur dön.
+tut_look_touch,Drag on the right side of the screen to turn.,Dönmek için ekranın sağında sürükle.
+tut_move,Move around,Yürü
+tut_move_pc,W A S D to walk. Walk a few steps.,Yürümek için W A S D. Birkaç adım at.
+tut_move_touch,Drag on the left side of the screen to walk.,Yürümek için ekranın solunda sürükle.
+tut_new,New to Ötüken?,Ötüken'de yeni misin?
+tut_new_sub,Learn the controls in two minutes.,Kontrolleri iki dakikada öğren.
+tut_play,PLAY A MATCH,MAÇ OYNA
+tut_skill,Use your first skill,İlk yeteneğini kullan
+tut_skill2,Use your second skill,İkinci yeteneğini kullan
+tut_skill2_pc,Press Shift.,Shift tuşuna bas.
+tut_skill2_touch,Tap the second skill button.,İkinci yetenek düğmesine dokun.
+tut_skill_pc,Press E. Skills recharge after use (the ring on the button).,E tuşuna bas. Yetenekler kullanınca dolar (düğmedeki halka).
+tut_skill_touch,Tap the skill button. It recharges after use (the ring around it).,Yetenek düğmesine dokun. Kullanınca yeniden dolar (çevresindeki halka).
+tut_skip,Skip,Geç
+tut_start,Start the tutorial,Eğitime başla
+tut_step,STEP {0} OF {1},ADIM {0} / {1}
+tut_sub,The dummies won't fight back. Follow the steps.,Kuklalar karşılık vermez. Adımları izle.
+tut_takedown,Take the enemy down,Düşmanı alt et
+tut_takedown_pc,Finish them with attacks and skills.,Saldırı ve yeteneklerle işini bitir.
+tut_takedown_touch,Finish them with attacks and skills.,Saldırı ve yeteneklerle işini bitir.
+tut_title,PRACTICE,ALIŞTIRMA
+tut_ult,Unleash your ultimate,Büyük gücünü sal
+tut_ult_pc,Press Q. It charges as you fight; we filled it for you.,Q tuşuna bas. Savaştıkça dolar; senin için doldurduk.
+tut_ult_touch,Tap the big round button in the middle. It charges as you fight; we filled it for you.,Ortadaki büyük yuvarlak düğmeye dokun. Savaştıkça dolar; senin için doldurduk.
+ultimate,ULTIMATE,NİHAİ GÜÇ
+unclaimed,TREE UNCLAIMED,AĞAÇ SAHİPSİZ
+victory,VICTORY,ZAFER
+view_fps,First person,Birinci şahıs
+view_tps,Third person,Üçüncü şahıs
+vnote_change,Change it in Settings → Game. Mute a player from the pause menu.,Ayarlar → Oyun bölümünden değiştir. Oyuncuları duraklat menüsünden sustur.
+vnote_off,Your voice chat is off; you still see who is talking.,Sesli sohbetin kapalı; kimin konuştuğunu yine görürsün.
+vnote_open,Open mic: you are heard whenever you speak.,Açık mikrofon: konuştuğun her an duyulursun.
+vnote_ptt,Hold V to talk.,Konuşmak için V tuşunu basılı tut.
+vnote_ptt_touch,"Tap the mic button (top left) to talk, tap again to stop.","Konuşmak için sol üstteki mikrofona dokun, bitirmek için yine dokun."
+vnote_title,Voice chat works by distance: players near you hear you,Sesli sohbet mesafeye göre: yakınındakiler seni duyar
+voice.albasti.death,My hair... untied...,Saçım... çözüldü...
+voice.albasti.kill,Sweet dreams.,Tatlı düşler.
+voice.albasti.skill,Sleep... I'm on your chest.,Uyu... göğsündeyim.
+voice.albasti.skill2,Who am I now?,Şimdi ben kimim?
+voice.albasti.spawn,They're asleep. Good.,Uyuyorlar. İyi.
+voice.albasti.ult,Dream with me...,Benimle düş gör...
+voice.albasti.ult_enemy,Close your eyes. Close them.,Kapat gözlerini. Kapat.
+voice.alp.death,The world... is turning...,Dünya... döner...
+voice.alp.kill,The tiger does not miss.,Kaplan ıskalamaz.
+voice.alp.skill,"Felt holds, steel breaks!","Keçe tutar, çelik kırılır!"
+voice.alp.skill2,Tonga leaps!,Tonga atılır!
+voice.alp.spawn,The Saka stand with me.,Sakalar benimle.
+voice.alp.ult,"Brave men, tear your collars! To me!","Yakanızı yırtın, alpler! Bana!"
+voice.alp.ult_enemy,Hear the lament of the brave!,Alplerin ağıdını duyun!
+voice.asena.death,Ergenekon... remember...,Ergenekon'u... unutma...
+voice.asena.kill,The wolf feeds.,Kurt doydu.
+voice.asena.skill,See the dog star!,Çolpan'a bak!
+voice.asena.skill2,Follow me out!,Ardımdan gelin!
+voice.asena.spawn,The grey wolf leads.,Boz kurt önde.
+voice.asena.ult,The pack runs with us!,Sürü bizimle koşuyor!
+voice.asena.ult_enemy,You hear the pack. Run.,Sürüyü duydun. Kaç.
+voice.bozkurt.death,Ergenekon... again...,Ergenekon... yine...
+voice.bozkurt.kill,The pack eats tonight.,Sürü bu gece doyar.
+voice.bozkurt.skill,The road is open!,Yol açık!
+voice.bozkurt.skill2,I smell you.,Kokunu alıyorum.
+voice.bozkurt.spawn,The steppe is wide. Run.,Bozkır geniş. Koş.
+voice.bozkurt.ult,"Follow the grey wolf, out of the iron mountain!","Boz kurdun ardından, demir dağdan dışarı!"
+voice.bozkurt.ult_enemy,The grey wolf has found you.,Boz kurt seni buldu.
+voice.erlik.death,I'll be waiting below.,Aşağıda beklerim.
+voice.erlik.kill,Another for my halls.,Sarayıma bir can daha.
+voice.erlik.skill,The underworld answers.,Yeraltı cevap verir.
+voice.erlik.skill2,"Rise, servants.","Kalkın, kullarım."
+voice.erlik.spawn,The khan of the underworld walks.,Yeraltının hanı yürüyor.
+voice.erlik.ult,All souls come to me in the end!,Sonunda bütün canlar bana gelir!
+voice.erlik.ult_enemy,Your soul is already mine.,Canın zaten benim.
+voice.kam.death,The drum... falls silent...,Davul... susuyor...
+voice.kam.kill,Your soul goes below.,Ruhun aşağı iner.
+voice.kam.skill,"Spirit, come to them!","Ruh, onlara gel!"
+voice.kam.skill2,The drum carries me away.,Davul beni alıp götürür.
+voice.kam.spawn,The drum calls. I answer.,Davul çağırır. Ben gelirim.
+voice.kam.ult,"Spirits of the lower world, shield us!","Alt dünyanın ruhları, bizi koruyun!"
+voice.kam.ult_enemy,Hear the drum. The spirits are coming.,Davulu duy. Ruhlar geliyor.
+voice.mergen.death,I missed... once.,Bir kez... ıskaladım.
+voice.mergen.kill,As it was meant.,Yazılan buydu.
+voice.mergen.skill,Judged.,Hüküm verildi.
+voice.mergen.skill2,"White horse, ride!","Ak at, koş!"
+voice.mergen.spawn,My eye is clear.,Gözüm açık.
+voice.mergen.ult,Tengri guides this arrow!,Bu oku Tengri yönlendirir!
+voice.mergen.ult_enemy,No shield stops Tengri's arrow.,Tengri'nin okunu kalkan durdurmaz.
+voice.sahmaran.death,My secret... dies with me...,Sırrım... benimle ölür...
+voice.sahmaran.kill,Venom never forgets.,Zehir unutmaz.
+voice.sahmaran.skill,Look into my eyes.,Gözlerime bak.
+voice.sahmaran.skill2,An old skin for a new one.,Eski deri gider yenisi gelir.
+voice.sahmaran.spawn,The queen of serpents rises.,Yılanların şahı uyandı.
+voice.sahmaran.ult,The serpents' garden opens!,Yılanların bahçesi açılıyor!
+voice.sahmaran.ult_enemy,You walked into my garden.,Bahçeme girdin.
+voice.sulmus.death,Back to the dark...,Karanlığa dönüş...
+voice.sulmus.kill,Lost forever.,Yolunu yitirdi.
+voice.sulmus.skill,Wrong way!,Yanlış yol!
+voice.sulmus.skill2,Down below!,Aşağıya!
+voice.sulmus.spawn,Erlik sends me.,Beni Erlik gönderdi.
+voice.sulmus.ult,A black star falls!,Kara yıldız düşüyor!
+voice.sulmus.ult_enemy,Look up. It's coming.,Yukarı bak. Geliyor.
+voice.tepegoz.death,My eye! My eye!,Gözüm! Gözüm!
+voice.tepegoz.kill,"Sixty sheep, one more man.","Altmış koyun, bir yiğit daha."
+voice.tepegoz.skill,Mother's ring!,Anamın yüzüğü!
+voice.tepegoz.skill2,Tribute!,Haraç!
+voice.tepegoz.spawn,Bring me young men.,Getirin bana yiğitleri.
+voice.tepegoz.ult,The earth shakes!,Yer sarsılsın!
+voice.tepegoz.ult_enemy,I'll grind you into the ground!,Sizi toprağa gömerim!
+voice.ulgen.death,The clouds... part...,Bulutlar... dağılıyor...
+voice.ulgen.kill,Struck from above.,Yukarıdan vuruldu.
+voice.ulgen.skill,Under my sky you are safe.,Göğümün altında güvendesin.
+voice.ulgen.skill2,Lightning answers!,Şimşek cevap verir!
+voice.ulgen.spawn,Ülgen watches from the sixteenth sky.,Ülgen on altıncı kat gökten bakar.
+voice.ulgen.ult,The sky itself comes down!,Gök kendisi iniyor!
+voice.ulgen.ult_enemy,Look up. The sky is angry.,Yukarı bak. Gök öfkeli.
+voice.umay.death,My children...,Yavrularım...
+voice.umay.kill,Go to the earth.,Toprağa dön.
+voice.umay.skill,Hold the cradle string!,Beşik ipine tutun!
+voice.umay.skill2,"Burn, Od Ana!","Yan, Od Ana!"
+voice.umay.spawn,I watch over you.,Üzerinizdeyim.
+voice.umay.ult,Your souls are in my keeping. Rise!,Canlarınız bende. Kalkın!
+voice.umay.ult_enemy,The Mother calls her children home.,Ana yavrularını çağırıyor.
+voice_no_mic,"No sound from your microphone. You can still hear others. Check the mic, then pick a voice option again.",Mikrofondan ses gelmiyor. Diğerlerini yine duyarsın. Mikrofonu kontrol edip sesli sohbet seçeneğini yeniden seç.
+voice_open,Open mic,Açık mikrofon
+voice_ptt,Push to talk,Bas-konuş
+voices,Voices,Sesler
+vs_bots,VS BOTS,BOTLARA KARŞI
+vs_players,PLAYER MATCH,OYUNCU MAÇI
+vs_strong,STRONG AGAINST,GÜÇLÜ OLDUĞU
+vs_weak,WATCH OUT FOR,DİKKAT ETMESİ GEREKEN
+weapon,WEAPON,SİLAH
+win_borderless,Borderless,Kenarsız
+win_full,Full screen,Tam ekran
+win_window,Window,Pencere
+won_sub,{0} holds Ötüken. Your side's claim reached {1}.,Ötüken'e {0} hükmediyor. Tarafının hâkimiyeti: {1}.
+you, (YOU), (SEN)
+you_lower, (you), (sen)
+your_hero,YOUR HERO,KAHRAMANIN

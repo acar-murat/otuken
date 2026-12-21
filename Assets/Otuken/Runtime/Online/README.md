@@ -19,9 +19,9 @@ Services.Register<IAccountService>(online.Account);
 Services.Register<IStatsStore>(online.Stats);
 ```
 
-Extra account calls not yet in the contract (use the concrete `AccountService`): `DeleteAccountAsync`,
-`UpdateProfileAsync`, `ConfirmSignUpAsync`, `ResendConfirmationAsync`, `SendPasswordResetAsync`, `LastError`
-(Loc key via `AuthErrors.LocKey`), `NeedsUsername`, `AwaitingConfirmation`, `IsStaff`, `Avatar`.
+`IAccountService` also carries `DeleteAccountAsync`, `UpdateProfileAsync`, `ConfirmSignUpAsync`,
+`ResendConfirmationAsync`, `SendPasswordResetAsync`, `LastError` / `LastErrorKey` (`AuthErrors.LocKey`),
+`ProfileLoaded`, `NeedsUsername`, `AwaitingConfirmation`, `IsStaff` and `Avatar`.
 
 ## Configuration and keys
 

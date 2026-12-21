@@ -8,6 +8,21 @@ namespace Otuken.Net.Tests
     public class QuantTests
     {
         [Test]
+        public void AbilityEvent_RoundTrips_AndRejectsABadSlot()
+        {
+            var w = new ByteWriter(8);
+            Messages.WriteAbility(w, new AbilityReport { UnitIndex = 7, Slot = AbilitySlot.Skill2 });
+            var r = new ByteReader(w.ToArray());
+            var sink = new FakeTarget();
+            Messages.ReadEvents(ref r, sink);
+            CollectionAssert.AreEqual(new[] { "ability:7:Skill2" }, sink.Log);
+
+            var bad = new ByteWriter(8);
+            bad.U8((byte)EventKind.Ability); bad.VarI(1); bad.U8(99);
+            Assert.Throws<NetFormatException>(() => { var br = new ByteReader(bad.ToArray()); Messages.ReadEvents(ref br, new FakeTarget()); });
+        }
+
+        [Test]
         public void Positions_RoundTripWithinHalfAStep()
         {
             float step = (Quant.PosMaxXZ - Quant.PosMinXZ) / 65535f;
@@ -76,10 +91,10 @@ namespace Otuken.Net.Tests
             var b = BeaconData.ForHost("Murat \"the\" host", "orhun", 3, Platform.Pc, true, new[] { "ab12", "cd34" });
             string json = BeaconCodec.Write(b);
             StringAssert.Contains("\"eng\":\"unity\"", json);
-            StringAssert.Contains("\"v\":200", json);
+            StringAssert.Contains("\"v\":" + NetConst.Protocol, json);
             StringAssert.DoesNotContain("password", json);
             Assert.IsTrue(BeaconCodec.TryParse(json, out var p));
-            Assert.AreEqual("otuken", p.Game); Assert.AreEqual(200, p.Version); Assert.AreEqual("unity", p.Engine);
+            Assert.AreEqual("otuken", p.Game); Assert.AreEqual(NetConst.Protocol, p.Version); Assert.AreEqual("unity", p.Engine);
             Assert.AreEqual(b.Name, p.Name); Assert.AreEqual("orhun", p.Map); Assert.AreEqual(3, p.Players);
             Assert.IsTrue(p.Locked); CollectionAssert.AreEqual(b.Ids, p.Ids);
             Assert.IsTrue(BeaconCodec.IsCompatible(p, Platform.Pc));
@@ -105,7 +120,7 @@ namespace Otuken.Net.Tests
         {
             var browser = new RoomBrowser(Platform.Pc);
             Assert.IsFalse(browser.Observe("10.0.0.2", BeaconCodec.Write(BeaconData.ForHost("Phone", "otuken", 1, Platform.Mobile, false, null)), 0f));
-            Assert.IsFalse(browser.Observe("10.0.0.3", "{\"game\":\"other\",\"v\":200}", 0f));
+            Assert.IsFalse(browser.Observe("10.0.0.3", "{\"game\":\"other\",\"v\":201}", 0f));
             Assert.IsFalse(browser.Observe("10.0.0.4", "not json at all", 0f));
             Assert.IsFalse(browser.Observe("10.0.0.5", "{\"game\":\"otuken\",\"ids\":[{\"x\":1}]}", 0f));
             Assert.AreEqual(0, browser.Rooms.Count);

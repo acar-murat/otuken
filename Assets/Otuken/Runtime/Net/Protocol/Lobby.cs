@@ -37,6 +37,13 @@ namespace Otuken.Net
             return null;
         }
 
+        /// <summary>Index of a player in <see cref="Players"/> (= in <c>ILobbyService.Seats</c>), -1 when absent.</summary>
+        public int IndexOf(ulong id)
+        {
+            for (int i = 0; i < Players.Count; i++) if (Players[i].Id == id) return i;
+            return -1;
+        }
+
         public LobbyPlayer BySeat(int seat)
         {
             foreach (var p in Players) if (p.Seat == seat && seat >= 0) return p;

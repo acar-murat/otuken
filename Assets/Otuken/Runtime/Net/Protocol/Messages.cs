@@ -24,7 +24,7 @@ namespace Otuken.Net
         Craters = 15,    // H->C  dig list for a player joining mid-match
     }
 
-    public enum EventKind : byte { Fx = 1, Sound = 2, Crater = 3, Kill = 4, Hit = 5, MatchEnd = 6, Announcement = 7 }
+    public enum EventKind : byte { Fx = 1, Sound = 2, Crater = 3, Kill = 4, Hit = 5, MatchEnd = 6, Announcement = 7, Ability = 8 }
 
     /// <summary>Codecs for the reliable messages.</summary>
     public static class Messages
@@ -230,6 +230,12 @@ namespace Otuken.Net
             w.U8((byte)EventKind.MatchEnd); w.VarI(winner);
         }
 
+        /// <summary>An ability use (unit index, slot): clients raise AbilityUsed so per-hero effects and sounds play.</summary>
+        public static void WriteAbility(ByteWriter w, in AbilityReport a)
+        {
+            w.U8((byte)EventKind.Ability); w.VarI(a.UnitIndex); w.U8((byte)a.Slot);
+        }
+
         public static void WriteAnnouncement(ByteWriter w, string key, int team)
         {
             w.U8((byte)EventKind.Announcement); w.Str(key, 64); w.VarI(team);
@@ -245,6 +251,7 @@ namespace Otuken.Net
             void Hit(HitEvent h);
             void MatchEnd(int winner);
             void Announcement(string key, int team);
+            void Ability(AbilityReport a);
         }
 
         /// <summary>Reads every item of an Events message (type byte already consumed).</summary>
@@ -262,6 +269,14 @@ namespace Otuken.Net
                     case EventKind.Hit: sink.Hit(ReadHit(ref r)); break;
                     case EventKind.MatchEnd: sink.MatchEnd(r.VarI()); break;
                     case EventKind.Announcement: { var key = r.Str(64); sink.Announcement(key, r.VarI()); break; }
+                    case EventKind.Ability:
+                    {
+                        int unit = r.VarI();
+                        int slot = r.U8();
+                        if (slot > (int)AbilitySlot.Passive) throw new NetFormatException("bad ability slot " + slot);
+                        sink.Ability(new AbilityReport { UnitIndex = unit, Slot = (AbilitySlot)slot });
+                        break;
+                    }
                     default: throw new NetFormatException("unknown event " + (int)k);
                 }
             }

@@ -133,7 +133,8 @@ namespace Otuken.UI
             var seats = _lobby.Seats;
             var mine = default(SeatInfo);
             bool haveMine = false;
-            foreach (var seat in seats) if (seat.IsHuman && seat.Name == s.PlayerName) { mine = seat; haveMine = true; }
+            int me = _lobby.LocalSeat;              // names are not unique: the service knows which entry is ours
+            if (me >= 0 && me < seats.Count) { mine = seats[me]; haveMine = true; }
             var name = UiKit.Label(_content, _lobby.RoomName, 16, UiPalette.Gold, TextAnchor.MiddleCenter, true);
             UiKit.Place(name.rectTransform, 0f, 0f, W, 20f);
             float colW = (W - 72f) / 2f;

@@ -327,6 +327,35 @@ namespace Otuken.Online.Tests
             Assert.AreEqual(AuthErrors.Network, _account.LastError);
         }
 
+        // ---- through the Core contract (UI and App only see IAccountService) ----
+
+        [Test]
+        public void Contract_DeleteAccount_SignsOut_13_3_6()
+        {
+            SignIn();
+            Otuken.Core.IAccountService acc = _account;
+            Assert.IsTrue(acc.ProfileLoaded);
+            Assert.AreEqual("Bozkurt", acc.DisplayName);
+            Assert.IsFalse(acc.NeedsUsername);
+            Assert.IsTrue(acc.DeleteAccountAsync().GetAwaiter().GetResult());
+            Assert.IsFalse(acc.SignedIn);
+            Assert.AreEqual("", acc.LastError);
+            Assert.AreEqual("", acc.LastErrorKey);
+        }
+
+        [Test]
+        public void Contract_ErrorKey_IsTheLocKeyOfTheCode()
+        {
+            SignIn();
+            _backend.Online = false;
+            Otuken.Core.IAccountService acc = _account;
+            Assert.IsFalse(acc.DeleteAccountAsync().GetAwaiter().GetResult());
+            Assert.AreEqual(AuthErrors.Network, acc.LastError);
+            Assert.AreEqual("account.error.network", acc.LastErrorKey);
+            Assert.IsFalse(acc.IsStaff);
+            Assert.IsFalse(acc.AwaitingConfirmation);
+        }
+
         [Test]
         public void Feedback_WorksAnonymously_AndClipsTheText()
         {

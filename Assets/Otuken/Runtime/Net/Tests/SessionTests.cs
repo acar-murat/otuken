@@ -45,6 +45,7 @@ namespace Otuken.Net.Tests
         public void Hit(HitEvent h) => Log.Add("hit:" + h.TargetIndex);
         public void MatchEnd(int winner) => ApplyMatchEnd(winner);
         public void Announcement(string key, int team) => Log.Add("ann:" + key);
+        public void Ability(AbilityReport a) => Log.Add("ability:" + a.UnitIndex + ":" + a.Slot);
     }
 
     public class SessionTests
@@ -77,6 +78,19 @@ namespace Otuken.Net.Tests
                 _host.Update(_now);
                 foreach (var c in clients) c.Update(_now);
             }
+        }
+
+        [Test]
+        public void LobbyLocalSeat_IsEachDevicesOwnIndex_EvenWithTheSameName()
+        {
+            var c = Client(name: "Host");                 // same display name as the host
+            Pump(c);
+            Assert.AreEqual(0, _host.Lobby.IndexOf(LobbyState.HostId));
+            Assert.AreEqual(1, c.Lobby.IndexOf(c.MyId));
+            Assert.AreEqual(-1, c.Lobby.IndexOf(999));
+            var seats = new List<SeatInfo>();
+            c.Lobby.FillSeats(seats);
+            Assert.AreEqual(c.MyId, seats[c.Lobby.IndexOf(c.MyId)].ClientId);
         }
 
         [Test]
@@ -286,12 +300,14 @@ namespace Otuken.Net.Tests
             _host.QueueFx(new FxCue(FxIds.Ring, Vector3.one, Color.red));
             _host.QueueSound(new SoundCue(SoundIds.Boom, Vector3.zero));
             _host.QueueKill(new KillReport { VictimHero = "alp", Result = new KillResult { VictimIndex = 3, Assists = new[] { 1, 2 }, AssistCount = 2 } });
+            _host.QueueAbility(new AbilityReport { UnitIndex = 4, Slot = AbilitySlot.Ult });
             _host.QueueHit(new HitEvent { SourceIndex = 9, TargetIndex = seatA, Amount = 10 });
             _host.FlushEvents();
             _host.QueueMatchEnd(1);
             Pump(a, b);
-            CollectionAssert.AreEqual(new[] { "fx:ring", "sound:boom", "kill:alp", "hit:" + seatA, "end:1" }, ta.Log);
-            CollectionAssert.AreEqual(new[] { "fx:ring", "sound:boom", "kill:alp", "end:1" }, tb.Log);
+            CollectionAssert.AreEqual(new[] { "fx:ring", "sound:boom", "kill:alp", "ability:4:Ult", "hit:" + seatA, "end:1" }, ta.Log);
+            CollectionAssert.AreEqual(new[] { "fx:ring", "sound:boom", "kill:alp", "ability:4:Ult", "end:1" }, tb.Log,
+                "ability uses reach every client so hero effects play there too");
         }
     }
 }

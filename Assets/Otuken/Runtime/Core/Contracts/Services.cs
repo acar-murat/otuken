@@ -94,6 +94,30 @@ namespace Otuken.Core
         Task SignOutAsync();
         Task<bool> SubmitFeedbackAsync(string text, string logTail);
         event Action AccountChanged;
+
+        /// <summary>Avatar index from the profile (0..51).</summary>
+        int Avatar { get; }
+        /// <summary>The server profile was read this session; <see cref="Role"/> is only trusted after this.</summary>
+        bool ProfileLoaded { get; }
+        /// <summary>Signed in without a name yet: the UI asks for one (SPEC 13.3.1).</summary>
+        bool NeedsUsername { get; }
+        /// <summary>A sign-up waits for its confirmation mail (SPEC 13.2.4).</summary>
+        bool AwaitingConfirmation { get; }
+        /// <summary>Developer or higher (from the server profile): unlocks the admin/test menu (SPEC 13.3.4).</summary>
+        bool IsStaff { get; }
+        /// <summary>Error code of the last failed call, "" after a success. Stable ids, never shown as is.</summary>
+        string LastError { get; }
+        /// <summary>Loc key for <see cref="LastError"/> ("account.error.&lt;code&gt;"), "" when there is none.</summary>
+        string LastErrorKey { get; }
+
+        /// <summary>Deletes the account on the server and signs out (SPEC 13.3.6, store requirement).</summary>
+        Task<bool> DeleteAccountAsync();
+        /// <summary>Changes name and avatar (name rules and once-a-week limit, SPEC 13.3.2-13.3.3).</summary>
+        Task<bool> UpdateProfileAsync(string username, int avatar);
+        /// <summary>Signs in once the confirmation link was opened.</summary>
+        Task<bool> ConfirmSignUpAsync();
+        Task<bool> ResendConfirmationAsync();
+        Task<bool> SendPasswordResetAsync(string email);
     }
 
     /// <summary>Career statistics on the device (and backend when signed in). Implemented by Online.</summary>

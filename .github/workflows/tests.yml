@@ -65,6 +65,22 @@ jobs:
           key: Library-Otuken2-Tests-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
           restore-keys: Library-Otuken2-Tests-
 
+      # Headless project setup (Boot scene, URP assets, graphics and input settings) in its own editor run, so the
+      # test editor below starts on a configured project. Same Library folder, so the import is shared.
+      - name: Project setup
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: ${{ env.UNITY_VERSION }}
+          customImage: unityci/editor:ubuntu-6000.3.29f1-base-4
+          targetPlatform: StandaloneLinux64
+          buildMethod: Otuken.EditorTools.CiBuild.SetupCi
+          versioning: None
+          allowDirtyBuild: true
+
       - name: Run EditMode tests
         uses: game-ci/unity-test-runner@v4
         env:
