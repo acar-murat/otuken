@@ -15,6 +15,11 @@ concurrency:
 env:
   UNITY_VERSION: 6000.3.29f1
 
+# The test runner posts its results as a check run.
+permissions:
+  contents: read
+  checks: write
+
 jobs:
   rules:
     name: Code rules
