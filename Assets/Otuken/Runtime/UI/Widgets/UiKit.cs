@@ -103,6 +103,29 @@ namespace Otuken.UI
             return img;
         }
 
+        static readonly System.Collections.Generic.Dictionary<string, Sprite> _logos = new System.Collections.Generic.Dictionary<string, Sprite>();
+
+        /// <summary>A logo image from Resources/AppIcon (<see cref="Otuken.Core.AppIcons"/> names), cached; null if missing.</summary>
+        public static Sprite AppSprite(string name)
+        {
+            if (_logos.TryGetValue(name, out var s) && s != null) return s;
+            var tex = Resources.Load<Texture2D>(Otuken.Core.AppIcons.Folder + name);
+            s = tex == null ? null : Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
+            _logos[name] = s;
+            return s;
+        }
+
+        /// <summary>A non-clickable, aspect-kept image of a logo; hidden when the texture is not in the build.</summary>
+        public static Image Logo(Transform parent, string name, string nodeName = "Logo")
+        {
+            var img = Panel(parent, nodeName, Color.white, false);
+            var sprite = AppSprite(name);
+            img.sprite = sprite;
+            img.preserveAspect = true;
+            img.enabled = sprite != null;
+            return img;
+        }
+
         public static Image Circle(Transform parent, string name, Color color, bool ring = false)
         {
             var img = Panel(parent, name, color, false);

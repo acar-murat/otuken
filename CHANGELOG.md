@@ -4,6 +4,8 @@ All player-facing changes. Versions follow SemVer.
 
 ## Unreleased
 
+- The Ötüken logo is back: app icons on PC, Android (adaptive, legacy and round) and iOS, a logo splash at start-up,
+  the logo beside the title in the home top bar, on the loading screen, and the round mark in Settings.
 - Heroes can speak their voice lines in Turkish or English (following the game language) once the recorded
   clips are added; each event has up to three takes and the caption matches the take.
 - The game starts straight into the home screen and runs the whole loop: pick a hero and mode, play against bots or

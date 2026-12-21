@@ -36,7 +36,7 @@ namespace Otuken.EditorTools
             PlayerSettings.companyName = Company;
             PlayerSettings.productName = Product;
 
-            // No Unity splash at start-up (allowed on every Unity 6 plan).
+            // No Unity splash at start-up (allowed on every Unity 6 plan); the UI shows our own (AppIcons.Splash).
             PlayerSettings.SplashScreen.show = false;
             PlayerSettings.SplashScreen.showUnityLogo = false;
 
@@ -79,6 +79,7 @@ namespace Otuken.EditorTools
             EnsureBootScene();
             SetUpUrp();
             AlwaysIncludeShaders();
+            AppIconSetup.Run();
             AssetDatabase.SaveAssets();
             Debug.Log($"Ötüken: project set up, version {version} (code {code}).");
         }

@@ -13,6 +13,7 @@ namespace Otuken.UI
         readonly UiRoot _ui;
         readonly RectTransform _root;
         readonly Text _logo;
+        readonly Image _mark;
         readonly Button _back, _home, _heroes, _settings, _lang;
 
         public TopBar(UiRoot ui, Transform parent)
@@ -21,6 +22,7 @@ namespace Otuken.UI
             _root = UiKit.Node("TopBar", parent);
             var shade = UiKit.Panel(_root, "Shade", UiPalette.WithAlpha(UiPalette.Night, 0.55f), false);
             UiKit.Stretch(shade.rectTransform);
+            _mark = UiKit.Logo(_root, AppIcons.Logo);
             _logo = UiKit.Label(_root, "ÖTÜKEN", 30, UiPalette.Bone, TextAnchor.MiddleLeft, true);
             _back = UiKit.Button(_root, "", () => ui.Show(ScreenId.Home), size: 15);
             _home = UiKit.Button(_root, "", () => ui.Show(ScreenId.Home), size: 17);
@@ -37,9 +39,14 @@ namespace Otuken.UI
             UiKit.Place(_root, 0f, 0f, _ui.CanvasSize.x, h);
             bool sub = page != ScreenId.Home;
             UiKit.SetActive(_logo, !sub);
+            UiKit.SetActive(_mark, !sub);
             UiKit.SetActive(_back, sub);
             float x = safe.xMin + 16f;
-            UiKit.Place(_logo.rectTransform, x, 8f, 200f, 40f);
+            // Logo mark beside the title, as in the earlier Unity version's top bar.
+            float m = h - 14f;
+            UiKit.Place(_mark.rectTransform, x, 7f, m, m);
+            float tx = _mark.enabled ? x + m + 8f : x;
+            UiKit.Place(_logo.rectTransform, tx, 8f, x + 212f - tx, 40f);
             UiKit.Place((RectTransform)_back.transform, x, 10f, 110f, h - 20f);
             float tabW = touch ? 150f : 120f;
             UiKit.Place((RectTransform)_home.transform, x + 220f, 8f, tabW, h - 16f);

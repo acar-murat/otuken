@@ -45,6 +45,8 @@ namespace Otuken.UI
             var p = _panel.transform;
             _title = UiKit.Label(p, "", 30, UiPalette.Bone, TextAnchor.MiddleCenter, true);
             UiKit.Place(_title.rectTransform, 0f, 12f, W, 40f);
+            // Round Ötüken mark in the title row.
+            UiKit.Place(UiKit.Logo(p, Otuken.Core.AppIcons.LogoRound, "Mark").rectTransform, 16f, 10f, 44f, 44f);
             float tw = (W - 32f - 5 * 4f) / 6f;
             for (int i = 0; i < 6; i++)
             {

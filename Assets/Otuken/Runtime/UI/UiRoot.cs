@@ -58,6 +58,7 @@ namespace Otuken.UI
         readonly Dictionary<ScreenId, UiScreen> _screens = new Dictionary<ScreenId, UiScreen>();
         readonly List<RaycastResult> _hits = new List<RaycastResult>();
         LoadingScreen _loading;
+        SplashOverlay _splash;
         Text _toast;
         float _toastLeft;
         Haptics _haptics;
@@ -95,6 +96,7 @@ namespace Otuken.UI
             _toast = UiKit.ShadowLabel(CanvasRect, "", 16, UiPalette.Bone, TextAnchor.MiddleCenter);
             UiKit.PlaceAt(_toast.rectTransform, new Vector2(0.5f, 0.82f), Vector2.zero, new Vector2(900f, 40f));
             _toast.gameObject.SetActive(false);
+            _splash = new SplashOverlay(CanvasRect);
             UpdateMetrics(force: true);
         }
 
@@ -248,6 +250,7 @@ namespace Otuken.UI
             _loading.Tick(dt);
             foreach (var s in _screens.Values) if (s.Visible) s.Tick(dt);
             if (_toastLeft > 0f && (_toastLeft -= dt) <= 0f) _toast.gameObject.SetActive(false);
+            if (!_splash.Done) { _splash.Layout(CanvasSize); _splash.Tick(dt); }
         }
 
         void SetTouchMode(bool on)
