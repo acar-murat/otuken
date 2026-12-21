@@ -11,7 +11,19 @@ Everything in this repository is our own work unless listed here. Rules (docs/SP
 
 | Asset | Author | Licence | Source | Files |
 |---|---|---|---|---|
-| (none yet) | | | | |
+| Boulder 01 (prop key `Rock`) | Rico Cilliers | CC0 1.0 | https://polyhaven.com/a/boulder_01 (downloaded 2026-12-21) | `SourceAssets/Props/polyhaven/boulder_01/` |
+| Rock 09 (prop key `Balbal`) | Jenelle van Heerden | CC0 1.0 | https://polyhaven.com/a/rock_09 (downloaded 2026-12-21) | `SourceAssets/Props/polyhaven/rock_09/` |
+| Stone 01 (prop key `Stele`) | Dario Barresi, Rico Cilliers | CC0 1.0 | https://polyhaven.com/a/stone_01 (downloaded 2026-12-21) | `SourceAssets/Props/polyhaven/stone_01/` |
+| Island Tree 02 (prop key `Birch`) | Rob Tuytel, Rico Cilliers | CC0 1.0 | https://polyhaven.com/a/island_tree_02 (downloaded 2026-12-21) | `SourceAssets/Props/polyhaven/island_tree_02/` |
+| Searsia Lucida (prop key `Larch`) | James Ray Cock, Jenelle van Heerden | CC0 1.0 | https://polyhaven.com/a/searsia_lucida (downloaded 2026-12-21) | `SourceAssets/Props/polyhaven/searsia_lucida/` |
+| Shrub 02 (prop key `Bush`) | Rico Cilliers | CC0 1.0 | https://polyhaven.com/a/shrub_02 (downloaded 2026-12-21) | `SourceAssets/Props/polyhaven/shrub_02/` |
+| Grass Medium 01 (prop key `Grass`) | Rob Tuytel, Rico Cilliers | CC0 1.0 | https://polyhaven.com/a/grass_medium_01 (downloaded 2026-12-21) | `SourceAssets/Props/polyhaven/grass_medium_01/` |
+| Wooden Crate 02 (prop key `Crates`) | James Ray Cock, Jurita Burger | CC0 1.0 | https://polyhaven.com/a/wooden_crate_02 (downloaded 2026-12-21) | `SourceAssets/Props/polyhaven/wooden_crate_02/` |
+| Stone Fire Pit (prop key `Forge`) | Sebastian Platen | CC0 1.0 | https://polyhaven.com/a/stone_fire_pit (downloaded 2026-12-21) | `SourceAssets/Props/polyhaven/stone_fire_pit/` |
+| Dead Tree Trunk (prop key `Stump`) | Rob Tuytel | CC0 1.0 | https://polyhaven.com/a/dead_tree_trunk (downloaded 2026-12-21) | `SourceAssets/Props/polyhaven/dead_tree_trunk/` |
+| Wooden Lantern 01 (prop key `Torch`) | James Ray Cock | CC0 1.0 | https://polyhaven.com/a/wooden_lantern_01 (downloaded 2026-12-21) | `SourceAssets/Props/polyhaven/wooden_lantern_01/` |
+| Rock030 (WallTall material) | ambientCG | CC0 1.0 | https://ambientcg.com/view?id=Rock030 (downloaded 2026-12-21) | `SourceAssets/Props/ambientcg/Rock030/` |
+| Bricks097 (WallLow material) | ambientCG | CC0 1.0 | https://ambientcg.com/view?id=Bricks097 (downloaded 2026-12-21) | `SourceAssets/Props/ambientcg/Bricks097/` |
 
 ## Project artwork
 

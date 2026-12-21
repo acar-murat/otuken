@@ -167,6 +167,11 @@ void AOtukenWorldBuilder::OnRep_MapKey()
 void AOtukenWorldBuilder::BuildLocal(FName Key)
 {
 	ClearBuilt();
+	if (!ModelLibrary)
+	{
+		// Written by tools/import_props.py; when it is not there every prop stays a placeholder.
+		ModelLibrary = LoadObject<UObject>(nullptr, TEXT("/Game/Otuken/DA_OtukenModels.DA_OtukenModels"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	}
 	MapDef = &MapCatalog::Get(Key.ToString());
 	Field = MakeUnique<FHeightField>(*MapDef);
 	Layout = FMapLayout::Parse(*MapDef);

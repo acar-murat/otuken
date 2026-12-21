@@ -4,6 +4,8 @@ All notable changes to the Unreal Engine version of Ötüken. Versions follow Se
 
 ## Unreleased
 
+- Real rocks, standing stones, steles, trees, bushes, crates and the forge's fire pit replace the plain shapes
+  on every map. Yurts, animals, huts, walls and banners are still simple shapes for now.
 - The five battlefields are built: Ötüken, Orkhon Steles, Ergenekon and the two Ötüken-ground modes, with their
   mounds, walls, low cover, trees, yurts, wrecks, bushes that hide you from enemies further than 4 m, health-kit
   spots and landmarks. Blasts dig craters, never deeper than 1.2 m. Each map has its own light: clear noon,
