@@ -1,0 +1,42 @@
+# Unreal build output and caches
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+Plugins/*/Binaries/
+Plugins/*/Intermediate/
+
+# IDE and generated project files
+.vs/
+.vscode/
+.idea/
+*.sln
+*.slnx
+*.suo
+*.sdf
+*.VC.db
+*.VC.opendb
+*.xcworkspace
+*.xcodeproj/
+compile_commands.json
+
+# Private, non-redistributable content (Fab, Megascans, purchased assets) lives in a private repo,
+# checked out here by CI with a read-only deploy key (docs/SPEC.md 17.6).
+Content/Private/
+
+# Packaged builds and release artifacts
+/Packaged/
+/dist/
+otuken-*.apk
+otuken-*.aab
+otuken-*.ipa
+otuken-*.zip
+SHA256SUMS
+
+# Secrets never go in the repo
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+.env
+.env.*

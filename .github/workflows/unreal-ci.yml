@@ -1,0 +1,52 @@
+# Unreal CI. For now: manual dispatch only, engine-free code-rule checks on a GitHub-hosted runner.
+# Engine builds need a self-hosted runner with UE 5.9 installed (or Epic's container images, which need
+# every CI identity linked to an Epic account). See README.md "CI". No engine source is ever checked in.
+name: unreal-ci
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_number:
+        description: "Build number for artifact names (optional)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  code-rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Code rules (no time dilation in gameplay, no keys, no engine files)
+        run: bash tools/check-rules.sh
+
+      - name: VERSION is SemVer and CHANGELOG has an Unreleased section
+        run: |
+          v="$(tr -d '[:space:]' < VERSION)"
+          echo "VERSION=$v"
+          echo "$v" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$' || { echo "VERSION is not SemVer"; exit 1; }
+          grep -q '^## Unreleased' CHANGELOG.md || { echo "CHANGELOG.md needs '## Unreleased'"; exit 1; }
+          grep -q "^ProjectVersion=$v$" Config/DefaultGame.ini || { echo "DefaultGame.ini ProjectVersion is not $v"; exit 1; }
+
+      - name: Planned artifact names
+        run: |
+          b="${{ github.event.inputs.build_number }}"
+          for t in "windows x64 zip" "windows symbols zip" "android arm64 apk" "android arm64 aab" "android x86_64 apk" "ios unsigned ipa"; do
+            bash tools/artifact-name.sh $t $b
+          done
+
+  # Engine build, cook and automation tests. Disabled until a self-hosted runner exists. Never run self-hosted
+  # jobs for pull requests from forks: the repo is public (docs/SPEC.md 17.4.1).
+  # build-windows:
+  #   if: github.event_name != 'pull_request'
+  #   runs-on: [self-hosted, windows, ue-5.9]
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - run: '& "$env:UE_ROOT/Engine/Build/BatchFiles/Build.bat" OtukenEditor Win64 Development "-Project=$pwd/Otuken.uproject" -WaitMutex'
+  #     - run: '& "$env:UE_ROOT/Engine/Binaries/Win64/UnrealEditor-Cmd.exe" "$pwd/Otuken.uproject" -ExecCmds="Automation RunTests Otuken; Quit" -unattended -nullrhi -nosplash -log'
+  #     - run: '& "$env:UE_ROOT/Engine/Build/BatchFiles/RunUAT.bat" BuildCookRun -project="$pwd/Otuken.uproject" -platform=Win64 -clientconfig=Shipping -build -cook -stage -pak -archive -archivedirectory="$pwd/dist"'

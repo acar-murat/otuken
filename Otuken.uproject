@@ -1,0 +1,30 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "5.9",
+	"Category": "Games",
+	"Description": "Ötüken: a Turkic-myth 5v5 hero shooter.",
+	"Modules": [
+		{ "Name": "OtukenCore", "Type": "Runtime", "LoadingPhase": "PreDefault" },
+		{ "Name": "OtukenLoc", "Type": "Runtime", "LoadingPhase": "Default" },
+		{ "Name": "OtukenSettings", "Type": "Runtime", "LoadingPhase": "Default" },
+		{ "Name": "OtukenAudio", "Type": "Runtime", "LoadingPhase": "Default" },
+		{ "Name": "OtukenVfx", "Type": "Runtime", "LoadingPhase": "Default" },
+		{ "Name": "OtukenWorld", "Type": "Runtime", "LoadingPhase": "Default" },
+		{ "Name": "OtukenGameplay", "Type": "Runtime", "LoadingPhase": "Default" },
+		{ "Name": "OtukenAI", "Type": "Runtime", "LoadingPhase": "Default" },
+		{ "Name": "OtukenNet", "Type": "Runtime", "LoadingPhase": "Default" },
+		{ "Name": "OtukenOnline", "Type": "Runtime", "LoadingPhase": "Default" },
+		{ "Name": "OtukenUI", "Type": "Runtime", "LoadingPhase": "Default" },
+		{ "Name": "OtukenApp", "Type": "Runtime", "LoadingPhase": "Default" },
+		{ "Name": "OtukenEditor", "Type": "Editor", "LoadingPhase": "Default" },
+		{ "Name": "OtukenTests", "Type": "DeveloperTool", "LoadingPhase": "Default" }
+	],
+	"Plugins": [
+		{ "Name": "EnhancedInput", "Enabled": true }
+	],
+	"TargetPlatforms": [
+		"Windows",
+		"Android",
+		"IOS"
+	]
+}
