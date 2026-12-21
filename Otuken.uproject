@@ -20,7 +20,8 @@
 		{ "Name": "OtukenTests", "Type": "DeveloperTool", "LoadingPhase": "Default" }
 	],
 	"Plugins": [
-		{ "Name": "EnhancedInput", "Enabled": true }
+		{ "Name": "EnhancedInput", "Enabled": true },
+		{ "Name": "ProceduralMeshComponent", "Enabled": true }
 	],
 	"TargetPlatforms": [
 		"Windows",

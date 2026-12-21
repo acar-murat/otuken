@@ -215,6 +215,7 @@ namespace Otuken
 		Ult = 1 << 4,
 		Jump = 1 << 5,
 		Talk = 1 << 6,
+		Reload = 1 << 7, // R (deliberate change from Godot: magazines)
 	};
 	ENUM_CLASS_FLAGS(ECommandButtons);
 }

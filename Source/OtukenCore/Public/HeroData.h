@@ -41,6 +41,9 @@ namespace Otuken
 		float MoveSpeed = 0.f;      // m/s
 		float CapsuleRadius = 0.f;  // m; height is always WorldConst::CapsuleHeight
 		float HeadshotMul = CombatRules::HeadshotMul;
+		/** Primary-fire magazine and reload (s). 0 = no ammo (melee, charged bow). Deliberate change from Godot [DECIDE]. */
+		int32 Magazine = 0;
+		float ReloadTime = 0.f;
 
 		int32 Difficulty = 1;       // 1..3 stars
 		FString ColorHex = TEXT("FFFFFF");

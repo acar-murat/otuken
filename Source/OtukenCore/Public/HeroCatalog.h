@@ -105,6 +105,9 @@ namespace Otuken
 		inline constexpr float TankRadius = 0.592f, WolfRadius = 0.4625f, ArcherRadius = 0.444f, HealerRadius = 0.444f;
 		inline constexpr float HealerAura = 13.f;   // HP/s to allies; self gets half
 		inline constexpr float AuraRadius = 3.145f; // 1.7 M
+		/** Ammo [DECIDE]: a full magazine kills a same-kit target with room to spare, reload ~1.4-1.5 s. */
+		inline constexpr int32 ArcherMagazine = 12, HealerMagazine = 20;
+		inline constexpr float ArcherReload = 1.4f, HealerReload = 1.5f;
 
 		/** All heroes in menu order: the 8 original, then Bozkurt, Ulgen, Sahmaran, Kara Kam. */
 		OTUKENCORE_API const TArray<FHeroSpec>& All();

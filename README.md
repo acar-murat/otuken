@@ -14,7 +14,7 @@ Version: see [VERSION](VERSION) (currently 0.6.0). Tags: `unreal-vX.Y.Z`.
 | `Source/OtukenCore` | Engine-light rules and data (Core module only): enums, statuses (`FStatusSet`), the 18-step damage pipeline (`DamagePipeline::Apply`), healing, pools, kills, match rules, the 12-hero catalog, feel defaults. Units are the spec's metres; gameplay converts to centimetres (x100) and uses CMC `GravityScale` 2.449 |
 | `Source/OtukenGameplay` | Characters, abilities, modes, fixed 60 Hz sim (stub) |
 | `Source/OtukenAI` | Bots, utility brain at 20 Hz (stub) |
-| `Source/OtukenWorld` | Terrain grid, craters, layout (stub) |
+| `Source/OtukenWorld` | `AOtukenWorldBuilder` builds the five maps at runtime from OtukenCore's map data (`MapCatalog`, `MapLayout`, `FHeightField`, `MapNoise`): chunked procedural terrain with collision, walls and cover, bushes (concealment), camps, objectives, landmarks, per-map light, sky and fog; craters replicate as events. Models come through `IOtukenModelLookup` (placeholders until the GLBs are imported). **Axes:** UE X = rule z, Y = rule x, Z = height, x100 (`Otuken::MapSpace`), the match simulation's mapping; SPEC 1.3.4 suggests X = x, Y = z, so this is a deliberate, consistent mirror |
 | `Source/OtukenUI` | Menus and HUD (stub) |
 | `Source/OtukenNet` | Listen server, LAN beacon, lobby, voice relay (stub) |
 | `Source/OtukenOnline` | Accounts over HTTPS (stub) |

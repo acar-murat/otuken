@@ -32,8 +32,10 @@ namespace Otuken
 			{
 			case EKit::Tank: H.TotalHealth = HeroCatalog::TankHp; H.MoveSpeed = HeroCatalog::TankSpeed; H.CapsuleRadius = HeroCatalog::TankRadius; break;
 			case EKit::Wolf: H.TotalHealth = HeroCatalog::WolfHp; H.MoveSpeed = HeroCatalog::WolfSpeed; H.CapsuleRadius = HeroCatalog::WolfRadius; break;
-			case EKit::Archer: H.TotalHealth = HeroCatalog::ArcherHp; H.MoveSpeed = HeroCatalog::ArcherSpeed; H.CapsuleRadius = HeroCatalog::ArcherRadius; break;
-			default: H.TotalHealth = HeroCatalog::HealerHp; H.MoveSpeed = HeroCatalog::HealerSpeed; H.CapsuleRadius = HeroCatalog::HealerRadius; break;
+			case EKit::Archer: H.TotalHealth = HeroCatalog::ArcherHp; H.MoveSpeed = HeroCatalog::ArcherSpeed; H.CapsuleRadius = HeroCatalog::ArcherRadius;
+				H.Magazine = HeroCatalog::ArcherMagazine; H.ReloadTime = HeroCatalog::ArcherReload; break;
+			default: H.TotalHealth = HeroCatalog::HealerHp; H.MoveSpeed = HeroCatalog::HealerSpeed; H.CapsuleRadius = HeroCatalog::HealerRadius;
+				H.Magazine = HeroCatalog::HealerMagazine; H.ReloadTime = HeroCatalog::HealerReload; break;
 			}
 			return H;
 		}
@@ -152,6 +154,7 @@ namespace Otuken
 			FHeroStats St = MakeStats(TEXT("mergen"), TEXT("Mergen"), ESide::TengriHost, EKit::Archer, EPassive::SeventhFloor, TEXT("9BE37A"), 2,
 				{ TEXT("tepegoz"), TEXT("erlik") }, { TEXT("asena"), TEXT("albasti") });
 
+			St.Magazine = 0; St.ReloadTime = 0.f; // charged bow: no ammo
 			FAbilityData Fire = ArcherFire(P::Arrow); // Bow of the Seventh Sky
 			Fire.Extra = { { ChargeMax, 60.f }, { ChargeDelay, 0.4f }, { ChargeTime, 1.f }, { DownAimPitch, -0.05f }, { DownAimSpeedMul, 1.25f } };
 
