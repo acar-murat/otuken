@@ -13,6 +13,13 @@ Everything in this repository is our own work unless listed here. Rules (docs/SP
 |---|---|---|---|---|
 | (none yet) | | | | |
 
+## Project artwork
+
+The Ötüken logo (rounded-square wolf, crescent and star) is the project's own artwork, not a third-party
+asset. Its origin (who made it and how) is still to be documented, an open item in docs/SPEC.md. Files made
+from it: `Resources/Branding/`, `Build/Windows/Application.ico`, `Content/Splash/`, `Build/Android/res/`,
+`Build/IOS/Resources/Graphics/` (regenerate with `tools/make-branding.py`).
+
 ## Engine plugins used (part of the engine install, not in this repo)
 
 | Plugin | Licence |
