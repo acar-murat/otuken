@@ -20,3 +20,6 @@
 # Unity editor-generated
 /[Uu]ser[Ss]ettings/
 *.pidb.meta
+
+# voice-line tools: raw renders and the Azure usage ledger stay local
+/tools/voice/out/

@@ -4,6 +4,8 @@ All player-facing changes. Versions follow SemVer.
 
 ## Unreleased
 
+- Heroes can speak their voice lines in Turkish or English (following the game language) once the recorded
+  clips are added; each event has up to three takes and the caption matches the take.
 - The game starts straight into the home screen and runs the whole loop: pick a hero and mode, play against bots or
   host/join a LAN room, see the end screen, and go back. First launch opens Settings on the Game tab.
 - Offline pause freezes the match; LAN matches start only once every player has loaded and return everyone to the

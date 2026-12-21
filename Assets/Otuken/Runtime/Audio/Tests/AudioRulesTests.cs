@@ -175,6 +175,17 @@ namespace Otuken.Audio.Tests
             Assert.AreEqual(0.78f, VoiceLineRules.PitchOf("tepegoz"));
         }
 
+        [Test]
+        public void VoiceClipsAreKeyedByLanguageAndTake()
+        {
+            // the ids of tools/voice/lines.csv and the folders process.py writes
+            Assert.AreEqual("alp_ult_enemy_2", LineEvents.ClipId("alp", LineEvents.UltEnemy, 2));
+            Assert.AreEqual("Audio/Voice/tr/kam_kill_1", LineEvents.ClipPath("tr", "kam", "kill", 1, false));
+            Assert.AreEqual("Audio/Voice/en/vintage/umay_spawn_3", LineEvents.ClipPath("en", "umay", "spawn", 3, true));
+            Assert.AreEqual("voice.alp.kill", LineEvents.TakeLocKey("voice.alp.kill", 1));
+            Assert.AreEqual("voice.alp.kill.3", LineEvents.TakeLocKey("voice.alp.kill", 3));
+        }
+
         // ---- footsteps (14.3) ----------------------------------------------------------------------------------
 
         [Test]

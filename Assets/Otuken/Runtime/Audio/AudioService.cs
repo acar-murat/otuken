@@ -285,39 +285,57 @@ namespace Otuken.Audio
             Speak(u.State.HeroKey, d, u.Position + Vector3.up * 1.6f);
         }
 
+        /// <summary>Prefer the vintage master (Voice/&lt;lang&gt;/vintage) where one exists: menus, hero select, lore.</summary>
+        public bool VintageVoice { get; set; }
+
         void Speak(string hero, LineDecision d, Vector3 at)
         {
             if (!d.Play) return;
-            SubtitleShown?.Invoke(hero, d.LocKey);
-            var clip = LineClip(hero, d.Event);
-            if (clip == null) return;   // no recordings yet: captions only (14.4.3)
+            var loc = Services.TryGet<ILocalizer>(out var l) ? l : null;
+            var clip = LineClip(hero, d.Event, loc != null ? loc.Language : "tr", out int take);
+            // the caption follows the take when the table has it (voice.<hero>.<event>.<take>)
+            string caption = LineEvents.TakeLocKey(d.LocKey, take);
+            if (take > 1 && (loc == null || loc.T(caption) == caption)) caption = d.LocKey;
+            SubtitleShown?.Invoke(hero, caption);
+            if (clip == null) return;   // no recording in this language: captions and the effect sounds only (14.4.3)
             float vol = SoundTable.DbToLinear(d.GainDb) * _volume.Gain(VolumeGroup.Lines);
             var src = d.Spatial ? _lines3D.Take(Now) : _line2D;
             src.transform.position = at;
             src.clip = clip;
-            src.pitch = d.Pitch;
+            src.pitch = 1f;   // the Voice clips are rendered with the hero's pitch (tools/voice/voices.json)
             src.volume = Mathf.Clamp01(vol);
             var echo = src.GetComponent<AudioEchoFilter>();
             if (echo != null) echo.enabled = VoiceLineRules.Echo(hero);
             src.Play();
         }
 
-        AudioClip LineClip(string hero, string ev)
+        /// <summary>A random recorded take of the event in the current language (vintage first when asked), else null.</summary>
+        AudioClip LineClip(string hero, string ev, string lang, out int take)
         {
-            string lang = Services.TryGet<ILocalizer>(out var loc) ? loc.Language : "tr";
-            string key = hero + "/" + ev + "_" + lang;
+            take = 1;
+            string key = lang + "/" + (VintageVoice ? "v/" : "") + hero + "/" + ev;
             if (!_lineFiles.TryGetValue(key, out var takes))
             {
-                var found = new List<AudioClip>();
-                for (int i = 1; i <= 4; i++)
+                takes = new AudioClip[LineEvents.MaxTakes];   // index = take - 1; gaps stay null
+                for (int i = 1; i <= LineEvents.MaxTakes; i++)
                 {
-                    var c = Resources.Load<AudioClip>(ResourceFolder + "lines/" + key + "_" + i);
-                    if (c != null) found.Add(c);
+                    AudioClip c = null;
+                    if (VintageVoice) c = Resources.Load<AudioClip>(LineEvents.ClipPath(lang, hero, ev, i, true));
+                    if (c == null) c = Resources.Load<AudioClip>(LineEvents.ClipPath(lang, hero, ev, i, false));
+                    takes[i - 1] = c;
                 }
-                takes = found.ToArray();
                 _lineFiles[key] = takes;
             }
-            return takes.Length == 0 ? null : takes[_rng.Next(takes.Length)];
+            int n = 0;
+            for (int i = 0; i < takes.Length; i++) if (takes[i] != null) n++;
+            if (n == 0) return null;
+            int pick = _rng.Next(n);
+            for (int i = 0; i < takes.Length; i++)
+            {
+                if (takes[i] == null) continue;
+                if (pick-- == 0) { take = i + 1; return takes[i]; }
+            }
+            return null;
         }
 
         // ---- footsteps and local movement sounds ---------------------------------------------------------------

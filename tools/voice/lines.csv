@@ -1,0 +1,373 @@
+id,hero,category,variant,tr,en,direction,azure_style
+alp_select_1,alp,select,1,Alp Er Tunga'yım. Kılıcım da sözüm de tektir.,I am Alp Er Tunga. My sword and my word are one.,"bright baritone, jon adventure lead; declamatory, oath-like, sharp consonants | hero select, vintage master; full stage delivery",
+alp_select_2,alp,select,2,Sakaların hükümdarı meydana çıktı!,The king of the Saka takes the field!,"bright baritone, jon adventure lead; declamatory, oath-like, sharp consonants | hero select, vintage master; full stage delivery",
+alp_spawn_1,alp,spawn,1,Sakalar benimle.,The Saka stand with me.,"bright baritone, jon adventure lead; declamatory, oath-like, sharp consonants | steady, confident; normal pace",
+alp_spawn_2,alp,spawn,2,"At eğerlendi, kılıç kuşandı. Yürüyün!","Horse saddled, sword girded. March!","bright baritone, jon adventure lead; declamatory, oath-like, sharp consonants | steady, confident; normal pace",
+alp_spawn_3,alp,spawn,3,Bugün alplerin günüdür!,Today belongs to the brave!,"bright baritone, jon adventure lead; declamatory, oath-like, sharp consonants | steady, confident; normal pace",
+alp_skill_1,alp,skill,1,"Keçe tutar, çelik kırılır!","Felt holds, steel breaks!","bright baritone, jon adventure lead; declamatory, oath-like, sharp consonants | quick call-out under 1.5 s; energy up",excited
+alp_skill_2,alp,skill,2,"Arkamda durun, keçe dayanır!","Stand behind me, the felt will hold!","bright baritone, jon adventure lead; declamatory, oath-like, sharp consonants | quick call-out under 1.5 s; energy up",excited
+alp_skill_3,alp,skill,3,Kalkan yukarı!,Shield up!,"bright baritone, jon adventure lead; declamatory, oath-like, sharp consonants | quick call-out under 1.5 s; energy up",excited
+alp_skill2_1,alp,skill2,1,Tonga atılır!,Tonga leaps!,"bright baritone, jon adventure lead; declamatory, oath-like, sharp consonants | quick call-out under 1.5 s; energy up",excited
+alp_skill2_2,alp,skill2,2,Kaplan gibi!,Like the tiger!,"bright baritone, jon adventure lead; declamatory, oath-like, sharp consonants | quick call-out under 1.5 s; energy up",excited
+alp_skill2_3,alp,skill2,3,Üstlerine atlıyorum!,I leap upon them!,"bright baritone, jon adventure lead; declamatory, oath-like, sharp consonants | quick call-out under 1.5 s; energy up",excited
+alp_ult_1,alp,ult,1,"Yakanızı yırtın, alpler! Bana!","Brave men, tear your collars! To me!","bright baritone, jon adventure lead; declamatory, oath-like, sharp consonants | own team hears it: shouted, rallying, pitch up",shouting
+alp_ult_2,alp,ult,2,"Yiğitler, ant olsun, geri dönmek yok!","Brave ones, I swear it, no turning back!","bright baritone, jon adventure lead; declamatory, oath-like, sharp consonants | own team hears it: shouted, rallying, pitch up",shouting
+alp_ult_3,alp,ult,3,Kılıçlar çekilsin! Hücum!,Draw your swords! Charge!,"bright baritone, jon adventure lead; declamatory, oath-like, sharp consonants | own team hears it: shouted, rallying, pitch up",shouting
+alp_ult_enemy_1,alp,ult_enemy,1,Alplerin ağıdını duyun!,Hear the lament of the brave!,"bright baritone, jon adventure lead; declamatory, oath-like, sharp consonants | enemies hear it: menacing, slower, pitch down",unfriendly
+alp_ult_enemy_2,alp,ult_enemy,2,"Alp Er Tunga geliyor, saklanın!",Alp Er Tunga is coming. Hide!,"bright baritone, jon adventure lead; declamatory, oath-like, sharp consonants | enemies hear it: menacing, slower, pitch down",unfriendly
+alp_ult_enemy_3,alp,ult_enemy,3,Ağıt sizin için yakılıyor!,This lament is sung for you!,"bright baritone, jon adventure lead; declamatory, oath-like, sharp consonants | enemies hear it: menacing, slower, pitch down",unfriendly
+alp_kill_1,alp,kill,1,Kaplan ıskalamaz.,The tiger does not miss.,"bright baritone, jon adventure lead; declamatory, oath-like, sharp consonants | short and satisfied",
+alp_kill_2,alp,kill,2,Hak yerini buldu.,Justice is done.,"bright baritone, jon adventure lead; declamatory, oath-like, sharp consonants | short and satisfied",
+alp_kill_3,alp,kill,3,Bir düşman daha diz çöktü.,Another foe kneels.,"bright baritone, jon adventure lead; declamatory, oath-like, sharp consonants | short and satisfied",
+alp_multikill_1,alp,multikill,1,Saydınız mı? Ben saymadım!,Did you count them? I didn't!,"bright baritone, jon adventure lead; declamatory, oath-like, sharp consonants | triumphant, a little faster",excited
+alp_multikill_2,alp,multikill,2,"Meydan boşaldı, alpler!","The field is cleared, my braves!","bright baritone, jon adventure lead; declamatory, oath-like, sharp consonants | triumphant, a little faster",excited
+alp_death_1,alp,death,1,Dünya... döner...,The world... is turning...,"bright baritone, jon adventure lead; declamatory, oath-like, sharp consonants | breathy, fading, trailing off",sad
+alp_death_2,alp,death,2,Ağıdımı... yakın...,Sing... my lament...,"bright baritone, jon adventure lead; declamatory, oath-like, sharp consonants | breathy, fading, trailing off",sad
+alp_death_3,alp,death,3,Kılıcım... düştü...,My sword... has fallen...,"bright baritone, jon adventure lead; declamatory, oath-like, sharp consonants | breathy, fading, trailing off",sad
+alp_lowhealth_1,alp,lowhealth,1,"Yaralıyım, ama yıkılmadım!","I'm wounded, but not broken!","bright baritone, jon adventure lead; declamatory, oath-like, sharp consonants | strained, urgent",terrified
+alp_lowhealth_2,alp,lowhealth,2,Kanım akıyor... bir şifa!,I'm bleeding... a healer!,"bright baritone, jon adventure lead; declamatory, oath-like, sharp consonants | strained, urgent",terrified
+alp_objective_1,alp,objective,1,"Bu toprak bizimdir, tutun!",This ground is ours. Hold it!,"bright baritone, jon adventure lead; declamatory, oath-like, sharp consonants | commanding, clear",excited
+alp_objective_2,alp,objective,2,Sancağı ileri taşıyın!,Carry the banner forward!,"bright baritone, jon adventure lead; declamatory, oath-like, sharp consonants | commanding, clear",excited
+alp_thanks_1,alp,thanks,1,"Sağ ol, kardeşim.","My thanks, brother.","bright baritone, jon adventure lead; declamatory, oath-like, sharp consonants | warm, brief, conversational",friendly
+alp_thanks_2,alp,thanks,2,"Anlaşıldı, emrindeyim.",Understood. At your command.,"bright baritone, jon adventure lead; declamatory, oath-like, sharp consonants | warm, brief, conversational",friendly
+asena_select_1,asena,select,1,"Boz dişi kurt, Asena. Sürüm beni bekler.","Asena, the grey she-wolf. My pack awaits.","warm alto with chest rasp, protective heroine; measured, rising to a cry | hero select, vintage master; full stage delivery",
+asena_select_2,asena,select,2,"Kim yolunu kaybettiyse, ben bulurum.","Whoever is lost, I will find.","warm alto with chest rasp, protective heroine; measured, rising to a cry | hero select, vintage master; full stage delivery",
+asena_spawn_1,asena,spawn,1,Boz kurt önde.,The grey wolf leads.,"warm alto with chest rasp, protective heroine; measured, rising to a cry | steady, confident; normal pace",
+asena_spawn_2,asena,spawn,2,Burnum rüzgârda. Av yakın.,My nose is in the wind. The hunt is near.,"warm alto with chest rasp, protective heroine; measured, rising to a cry | steady, confident; normal pace",
+asena_spawn_3,asena,spawn,3,"Yavrularım, peşimden!","My cubs, follow me!","warm alto with chest rasp, protective heroine; measured, rising to a cry | steady, confident; normal pace",
+asena_skill_1,asena,skill,1,Çolpan'a bak!,See the dog star!,"warm alto with chest rasp, protective heroine; measured, rising to a cry | quick call-out under 1.5 s; energy up",excited
+asena_skill_2,asena,skill,2,Akyıldız yolu gösterir!,The bright star shows the way!,"warm alto with chest rasp, protective heroine; measured, rising to a cry | quick call-out under 1.5 s; energy up",excited
+asena_skill_3,asena,skill,3,Gözlerinizi göğe kaldırın!,Lift your eyes to the sky!,"warm alto with chest rasp, protective heroine; measured, rising to a cry | quick call-out under 1.5 s; energy up",excited
+asena_skill2_1,asena,skill2,1,Ardımdan gelin!,Follow me out!,"warm alto with chest rasp, protective heroine; measured, rising to a cry | quick call-out under 1.5 s; energy up",excited
+asena_skill2_2,asena,skill2,2,Dağın içinden bir yol var!,There is a way through the mountain!,"warm alto with chest rasp, protective heroine; measured, rising to a cry | quick call-out under 1.5 s; energy up",excited
+asena_skill2_3,asena,skill2,3,"Ardımdan, kaybolmayın!","Behind me, don't get lost!","warm alto with chest rasp, protective heroine; measured, rising to a cry | quick call-out under 1.5 s; energy up",excited
+asena_ult_1,asena,ult,1,Sürü bizimle koşuyor!,The pack runs with us!,"warm alto with chest rasp, protective heroine; measured, rising to a cry | own team hears it: shouted, rallying, pitch up",shouting
+asena_ult_2,asena,ult,2,"Uluyun, kardeşlerim! Uluyun!","Howl, my kin! Howl!","warm alto with chest rasp, protective heroine; measured, rising to a cry | own team hears it: shouted, rallying, pitch up",shouting
+asena_ult_3,asena,ult,3,Sürü uyandı!,The pack is awake!,"warm alto with chest rasp, protective heroine; measured, rising to a cry | own team hears it: shouted, rallying, pitch up",shouting
+asena_ult_enemy_1,asena,ult_enemy,1,Sürüyü duydun. Kaç.,You hear the pack. Run.,"warm alto with chest rasp, protective heroine; measured, rising to a cry | enemies hear it: menacing, slower, pitch down",unfriendly
+asena_ult_enemy_2,asena,ult_enemy,2,Kurtlar etrafını sardı.,The wolves have surrounded you.,"warm alto with chest rasp, protective heroine; measured, rising to a cry | enemies hear it: menacing, slower, pitch down",unfriendly
+asena_ult_enemy_3,asena,ult_enemy,3,Kaçacak yer kalmadı.,There is nowhere left to run.,"warm alto with chest rasp, protective heroine; measured, rising to a cry | enemies hear it: menacing, slower, pitch down",unfriendly
+asena_kill_1,asena,kill,1,Kurt doydu.,The wolf feeds.,"warm alto with chest rasp, protective heroine; measured, rising to a cry | short and satisfied",
+asena_kill_2,asena,kill,2,Yavrularıma dokunmayacaktın.,You should not have touched my cubs.,"warm alto with chest rasp, protective heroine; measured, rising to a cry | short and satisfied",
+asena_kill_3,asena,kill,3,Bir av daha.,Another hunt done.,"warm alto with chest rasp, protective heroine; measured, rising to a cry | short and satisfied",
+asena_multikill_1,asena,multikill,1,Sürüye kim dokunursa böyle olur!,This is what happens to those who touch the pack!,"warm alto with chest rasp, protective heroine; measured, rising to a cry | triumphant, a little faster",excited
+asena_multikill_2,asena,multikill,2,Hepsi düştü. Kurt tok.,They all fell. The wolf is full.,"warm alto with chest rasp, protective heroine; measured, rising to a cry | triumphant, a little faster",excited
+asena_death_1,asena,death,1,Ergenekon'u... unutma...,Ergenekon... remember...,"warm alto with chest rasp, protective heroine; measured, rising to a cry | breathy, fading, trailing off",sad
+asena_death_2,asena,death,2,Sürüm... sizi... bulacak...,My pack... will find you...,"warm alto with chest rasp, protective heroine; measured, rising to a cry | breathy, fading, trailing off",sad
+asena_death_3,asena,death,3,Yavrularım... kaçın...,My cubs... run...,"warm alto with chest rasp, protective heroine; measured, rising to a cry | breathy, fading, trailing off",sad
+asena_lowhealth_1,asena,lowhealth,1,Yaralı kurt daha tehlikelidir!,A wounded wolf is more dangerous!,"warm alto with chest rasp, protective heroine; measured, rising to a cry | strained, urgent",terrified
+asena_lowhealth_2,asena,lowhealth,2,"Kanım akıyor, çekiliyorum!","I'm bleeding, falling back!","warm alto with chest rasp, protective heroine; measured, rising to a cry | strained, urgent",terrified
+asena_objective_1,asena,objective,1,"Burası bizim yurdumuz, kimse geçemez!",This is our homeland. No one passes!,"warm alto with chest rasp, protective heroine; measured, rising to a cry | commanding, clear",excited
+asena_objective_2,asena,objective,2,"Sürü, noktaya!","Pack, to the point!","warm alto with chest rasp, protective heroine; measured, rising to a cry | commanding, clear",excited
+asena_thanks_1,asena,thanks,1,"Sağ ol, kardeş.","Thank you, kin.","warm alto with chest rasp, protective heroine; measured, rising to a cry | warm, brief, conversational",friendly
+asena_thanks_2,asena,thanks,2,Duydum. Geliyorum.,I hear you. Coming.,"warm alto with chest rasp, protective heroine; measured, rising to a cry | warm, brief, conversational",friendly
+umay_select_1,umay,select,1,Ben Umay'ım. Ocağınız sönmesin.,I am Umay. May your hearth never go cold.,"soft mezzo, saintly mother; slow blessing cadence, crystal diction | hero select, vintage master; full stage delivery",
+umay_select_2,umay,select,2,"Gelin yavrularım, kanadımın altına.","Come, my children, under my wing.","soft mezzo, saintly mother; slow blessing cadence, crystal diction | hero select, vintage master; full stage delivery",
+umay_spawn_1,umay,spawn,1,Üzerinizdeyim.,I watch over you.,"soft mezzo, saintly mother; slow blessing cadence, crystal diction | steady, confident; normal pace",
+umay_spawn_2,umay,spawn,2,"Ocağın ateşi yanıyor, korkmayın.",The hearth fire burns. Do not fear.,"soft mezzo, saintly mother; slow blessing cadence, crystal diction | steady, confident; normal pace",
+umay_spawn_3,umay,spawn,3,"Yanınızdayım, hep yanınızdayım.","I am with you, always with you.","soft mezzo, saintly mother; slow blessing cadence, crystal diction | steady, confident; normal pace",
+umay_skill_1,umay,skill,1,Beşik ipine tutun!,Hold the cradle string!,"soft mezzo, saintly mother; slow blessing cadence, crystal diction | quick call-out under 1.5 s; energy up",hopeful
+umay_skill_2,umay,skill,2,"Beşik ipi seni bağlar, bırakmaz.",The cradle string holds you and will not let go.,"soft mezzo, saintly mother; slow blessing cadence, crystal diction | quick call-out under 1.5 s; energy up",hopeful
+umay_skill_3,umay,skill,3,"Tutun, yavrum!","Hold on, my child!","soft mezzo, saintly mother; slow blessing cadence, crystal diction | quick call-out under 1.5 s; energy up",hopeful
+umay_skill2_1,umay,skill2,1,"Yan, Od Ana!","Burn, Od Ana!","soft mezzo, saintly mother; slow blessing cadence, crystal diction | quick call-out under 1.5 s; energy up",excited
+umay_skill2_2,umay,skill2,2,"Od Ana, kıvılcımını ver!","Od Ana, give us your spark!","soft mezzo, saintly mother; slow blessing cadence, crystal diction | quick call-out under 1.5 s; energy up",excited
+umay_skill2_3,umay,skill2,3,"Ateş anamız, yak onları!","Mother Fire, burn them!","soft mezzo, saintly mother; slow blessing cadence, crystal diction | quick call-out under 1.5 s; energy up",excited
+umay_ult_1,umay,ult,1,Canlarınız bende. Kalkın!,Your souls are in my keeping. Rise!,"soft mezzo, saintly mother; slow blessing cadence, crystal diction | own team hears it: shouted, rallying, pitch up",hopeful
+umay_ult_2,umay,ult,2,"Kalkın yavrularım, daha vakit var!","Rise, my children, there is still time!","soft mezzo, saintly mother; slow blessing cadence, crystal diction | own team hears it: shouted, rallying, pitch up",hopeful
+umay_ult_3,umay,ult,3,Ruhlarınız size dönsün!,Let your souls return to you!,"soft mezzo, saintly mother; slow blessing cadence, crystal diction | own team hears it: shouted, rallying, pitch up",hopeful
+umay_ult_enemy_1,umay,ult_enemy,1,Ana yavrularını çağırıyor.,The Mother calls her children home.,"soft mezzo, saintly mother; slow blessing cadence, crystal diction | enemies hear it: menacing, slower, pitch down",unfriendly
+umay_ult_enemy_2,umay,ult_enemy,2,Düşenler kalkıyor... Ana çağırdı.,The fallen rise... the Mother has called.,"soft mezzo, saintly mother; slow blessing cadence, crystal diction | enemies hear it: menacing, slower, pitch down",unfriendly
+umay_ult_enemy_3,umay,ult_enemy,3,Umay'ın kanadı açıldı.,Umay has spread her wings.,"soft mezzo, saintly mother; slow blessing cadence, crystal diction | enemies hear it: menacing, slower, pitch down",unfriendly
+umay_kill_1,umay,kill,1,Toprağa dön.,Go to the earth.,"soft mezzo, saintly mother; slow blessing cadence, crystal diction | short and satisfied",sad
+umay_kill_2,umay,kill,2,"Huzur bul, evlat.","Find peace, child.","soft mezzo, saintly mother; slow blessing cadence, crystal diction | short and satisfied",sad
+umay_kill_3,umay,kill,3,Toprak seni bağrına bassın.,May the earth hold you close.,"soft mezzo, saintly mother; slow blessing cadence, crystal diction | short and satisfied",sad
+umay_multikill_1,umay,multikill,1,Bağışlayın beni... başka yolu yoktu.,Forgive me... there was no other way.,"soft mezzo, saintly mother; slow blessing cadence, crystal diction | triumphant, a little faster",sad
+umay_multikill_2,umay,multikill,2,"Ana öfkelenirse, gök susar.","When the Mother is angered, the sky falls silent.","soft mezzo, saintly mother; slow blessing cadence, crystal diction | triumphant, a little faster",sad
+umay_death_1,umay,death,1,Yavrularım...,My children...,"soft mezzo, saintly mother; slow blessing cadence, crystal diction | breathy, fading, trailing off",sad
+umay_death_2,umay,death,2,Ocak... sönmesin...,Let the hearth... not go out...,"soft mezzo, saintly mother; slow blessing cadence, crystal diction | breathy, fading, trailing off",sad
+umay_death_3,umay,death,3,Birbirinize... sahip çıkın...,Keep... each other safe...,"soft mezzo, saintly mother; slow blessing cadence, crystal diction | breathy, fading, trailing off",sad
+umay_lowhealth_1,umay,lowhealth,1,"Gücüm azalıyor, yavrularım!","My strength is fading, children!","soft mezzo, saintly mother; slow blessing cadence, crystal diction | strained, urgent",sad
+umay_lowhealth_2,umay,lowhealth,2,Ana da yaralanır... koruyun beni!,Even a mother bleeds... protect me!,"soft mezzo, saintly mother; slow blessing cadence, crystal diction | strained, urgent",sad
+umay_objective_1,umay,objective,1,Bu ocağı birlikte koruyalım!,Let us guard this hearth together!,"soft mezzo, saintly mother; slow blessing cadence, crystal diction | commanding, clear",excited
+umay_objective_2,umay,objective,2,"Toplanın, yavrularım, burada durun!","Gather, children, stand here!","soft mezzo, saintly mother; slow blessing cadence, crystal diction | commanding, clear",excited
+umay_thanks_1,umay,thanks,1,"Sağ olasın, evladım.","Bless you, my child.","soft mezzo, saintly mother; slow blessing cadence, crystal diction | warm, brief, conversational",friendly
+umay_thanks_2,umay,thanks,2,"Peki, yavrum.","Very well, my child.","soft mezzo, saintly mother; slow blessing cadence, crystal diction | warm, brief, conversational",friendly
+erlik_select_1,erlik,select,1,Erlik Han. Yeraltının tek sahibi.,Erlik Khan. Sole master of the underworld.,"deep bass with a sneer, aristocratic villain; savours each word, sudden laugh | hero select, vintage master; full stage delivery",
+erlik_select_2,erlik,select,2,Benim sarayımda herkese yer vardır. Ha ha!,There is room for everyone in my palace. Ha ha!,"deep bass with a sneer, aristocratic villain; savours each word, sudden laugh | hero select, vintage master; full stage delivery",
+erlik_spawn_1,erlik,spawn,1,Yeraltının hanı yürüyor.,The khan of the underworld walks.,"deep bass with a sneer, aristocratic villain; savours each word, sudden laugh | steady, confident; normal pace",unfriendly
+erlik_spawn_2,erlik,spawn,2,Bakır sarayımdan çıktım. Titreyin.,I have left my copper palace. Tremble.,"deep bass with a sneer, aristocratic villain; savours each word, sudden laugh | steady, confident; normal pace",unfriendly
+erlik_spawn_3,erlik,spawn,3,Ne güzel... taze canlar.,How lovely... fresh souls.,"deep bass with a sneer, aristocratic villain; savours each word, sudden laugh | steady, confident; normal pace",unfriendly
+erlik_skill_1,erlik,skill,1,Yeraltı cevap verir.,The underworld answers.,"deep bass with a sneer, aristocratic villain; savours each word, sudden laugh | quick call-out under 1.5 s; energy up",excited
+erlik_skill_2,erlik,skill,2,Hükmüm kesindir!,My verdict is final!,"deep bass with a sneer, aristocratic villain; savours each word, sudden laugh | quick call-out under 1.5 s; energy up",excited
+erlik_skill_3,erlik,skill,3,Defterin kapandı.,Your ledger is closed.,"deep bass with a sneer, aristocratic villain; savours each word, sudden laugh | quick call-out under 1.5 s; energy up",excited
+erlik_skill2_1,erlik,skill2,1,"Kalkın, kullarım.","Rise, servants.","deep bass with a sneer, aristocratic villain; savours each word, sudden laugh | quick call-out under 1.5 s; energy up",excited
+erlik_skill2_2,erlik,skill2,2,Toprak beni saklar.,The soil hides me.,"deep bass with a sneer, aristocratic villain; savours each word, sudden laugh | quick call-out under 1.5 s; energy up",excited
+erlik_skill2_3,erlik,skill2,3,Beni göremezsiniz... henüz.,You cannot see me... yet.,"deep bass with a sneer, aristocratic villain; savours each word, sudden laugh | quick call-out under 1.5 s; energy up",excited
+erlik_ult_1,erlik,ult,1,Sonunda bütün canlar bana gelir!,All souls come to me in the end!,"deep bass with a sneer, aristocratic villain; savours each word, sudden laugh | own team hears it: shouted, rallying, pitch up",shouting
+erlik_ult_2,erlik,ult,2,Bakır saray kapılarını açıyor!,The copper palace opens its gates!,"deep bass with a sneer, aristocratic villain; savours each word, sudden laugh | own team hears it: shouted, rallying, pitch up",shouting
+erlik_ult_3,erlik,ult,3,Yeraltı yükseliyor! Ha ha ha!,The underworld rises! Ha ha ha!,"deep bass with a sneer, aristocratic villain; savours each word, sudden laugh | own team hears it: shouted, rallying, pitch up",shouting
+erlik_ult_enemy_1,erlik,ult_enemy,1,Canın zaten benim.,Your soul is already mine.,"deep bass with a sneer, aristocratic villain; savours each word, sudden laugh | enemies hear it: menacing, slower, pitch down",unfriendly
+erlik_ult_enemy_2,erlik,ult_enemy,2,Tamu'nun ateşi sizi bekliyor.,The fires of Tamu await you.,"deep bass with a sneer, aristocratic villain; savours each word, sudden laugh | enemies hear it: menacing, slower, pitch down",unfriendly
+erlik_ult_enemy_3,erlik,ult_enemy,3,Kaçmayın... nasılsa geleceksiniz.,Don't run... you will come anyway.,"deep bass with a sneer, aristocratic villain; savours each word, sudden laugh | enemies hear it: menacing, slower, pitch down",unfriendly
+erlik_kill_1,erlik,kill,1,Sarayıma bir can daha.,Another for my halls.,"deep bass with a sneer, aristocratic villain; savours each word, sudden laugh | short and satisfied",unfriendly
+erlik_kill_2,erlik,kill,2,Haracını aldım.,I have taken my tribute.,"deep bass with a sneer, aristocratic villain; savours each word, sudden laugh | short and satisfied",unfriendly
+erlik_kill_3,erlik,kill,3,"Hoş geldin, kulum.","Welcome, my servant.","deep bass with a sneer, aristocratic villain; savours each word, sudden laugh | short and satisfied",unfriendly
+erlik_multikill_1,erlik,multikill,1,Ne bereketli bir gün! Ha ha!,What a bountiful day! Ha ha!,"deep bass with a sneer, aristocratic villain; savours each word, sudden laugh | triumphant, a little faster",cheerful
+erlik_multikill_2,erlik,multikill,2,Sarayım doluyor... ne hoş.,My palace is filling up... how delightful.,"deep bass with a sneer, aristocratic villain; savours each word, sudden laugh | triumphant, a little faster",cheerful
+erlik_death_1,erlik,death,1,Aşağıda beklerim.,I'll be waiting below.,"deep bass with a sneer, aristocratic villain; savours each word, sudden laugh | breathy, fading, trailing off",sad
+erlik_death_2,erlik,death,2,Bu... kısa bir veda...,This is... only a brief farewell...,"deep bass with a sneer, aristocratic villain; savours each word, sudden laugh | breathy, fading, trailing off",sad
+erlik_death_3,erlik,death,3,Ölüm benim kulumdur...,Death is my servant...,"deep bass with a sneer, aristocratic villain; savours each word, sudden laugh | breathy, fading, trailing off",sad
+erlik_lowhealth_1,erlik,lowhealth,1,Kanım mı? Ne cüret!,My blood? How dare you!,"deep bass with a sneer, aristocratic villain; savours each word, sudden laugh | strained, urgent",terrified
+erlik_lowhealth_2,erlik,lowhealth,2,Kullarım! Efendinizi koruyun!,Servants! Protect your master!,"deep bass with a sneer, aristocratic villain; savours each word, sudden laugh | strained, urgent",terrified
+erlik_objective_1,erlik,objective,1,Bu topraklar da Erlik'indir!,These lands are Erlik's too!,"deep bass with a sneer, aristocratic villain; savours each word, sudden laugh | commanding, clear",excited
+erlik_objective_2,erlik,objective,2,"Kullarım, noktayı alın!","Servants, take the point!","deep bass with a sneer, aristocratic villain; savours each word, sudden laugh | commanding, clear",excited
+erlik_thanks_1,erlik,thanks,1,Hm. Lütfun hatırlanacak.,Hm. Your favour will be remembered.,"deep bass with a sneer, aristocratic villain; savours each word, sudden laugh | warm, brief, conversational",friendly
+erlik_thanks_2,erlik,thanks,2,Pekâlâ. Öyle olsun.,Very well. So be it.,"deep bass with a sneer, aristocratic villain; savours each word, sudden laugh | warm, brief, conversational",friendly
+albasti_select_1,albasti,select,1,Albastı... Gece benim saatimdir.,Albastı... The night is my hour.,"whispery, sibilant femme fatale turned horror; teasing, then snapping | hero select, vintage master; full stage delivery",whispering
+albasti_select_2,albasti,select,2,Uyuyan kim? Ah... herkes.,Who sleeps? Ah... everyone.,"whispery, sibilant femme fatale turned horror; teasing, then snapping | hero select, vintage master; full stage delivery",whispering
+albasti_spawn_1,albasti,spawn,1,Uyuyorlar. İyi.,They're asleep. Good.,"whispery, sibilant femme fatale turned horror; teasing, then snapping | steady, confident; normal pace",whispering
+albasti_spawn_2,albasti,spawn,2,Şşş... gece çöktü.,Shh... night has fallen.,"whispery, sibilant femme fatale turned horror; teasing, then snapping | steady, confident; normal pace",whispering
+albasti_spawn_3,albasti,spawn,3,Saçlarımı tarayın... yoksa.,Comb my hair... or else.,"whispery, sibilant femme fatale turned horror; teasing, then snapping | steady, confident; normal pace",whispering
+albasti_skill_1,albasti,skill,1,Uyu... göğsündeyim.,Sleep... I'm on your chest.,"whispery, sibilant femme fatale turned horror; teasing, then snapping | quick call-out under 1.5 s; energy up",whispering
+albasti_skill_2,albasti,skill,2,Nefesin... artık benim.,Your breath... is mine now.,"whispery, sibilant femme fatale turned horror; teasing, then snapping | quick call-out under 1.5 s; energy up",whispering
+albasti_skill_3,albasti,skill,3,Kıpırdama. Kıpırdayamazsın.,Don't move. You can't move.,"whispery, sibilant femme fatale turned horror; teasing, then snapping | quick call-out under 1.5 s; energy up",whispering
+albasti_skill2_1,albasti,skill2,1,Şimdi ben kimim?,Who am I now?,"whispery, sibilant femme fatale turned horror; teasing, then snapping | quick call-out under 1.5 s; energy up",excited
+albasti_skill2_2,albasti,skill2,2,Tanıdık bir yüz mü?,A familiar face?,"whispery, sibilant femme fatale turned horror; teasing, then snapping | quick call-out under 1.5 s; energy up",excited
+albasti_skill2_3,albasti,skill2,3,Bugün kimin kılığındayım?,Whose shape shall I wear today?,"whispery, sibilant femme fatale turned horror; teasing, then snapping | quick call-out under 1.5 s; energy up",excited
+albasti_ult_1,albasti,ult,1,Benimle düş gör...,Dream with me...,"whispery, sibilant femme fatale turned horror; teasing, then snapping | own team hears it: shouted, rallying, pitch up",shouting
+albasti_ult_2,albasti,ult,2,Karabasan geliyor... herkese!,The nightmare comes... for everyone!,"whispery, sibilant femme fatale turned horror; teasing, then snapping | own team hears it: shouted, rallying, pitch up",shouting
+albasti_ult_3,albasti,ult,3,Uyuyun! Hepiniz uyuyun!,"Sleep! All of you, sleep!","whispery, sibilant femme fatale turned horror; teasing, then snapping | own team hears it: shouted, rallying, pitch up",shouting
+albasti_ult_enemy_1,albasti,ult_enemy,1,Kapat gözlerini. Kapat.,Close your eyes. Close them.,"whispery, sibilant femme fatale turned horror; teasing, then snapping | enemies hear it: menacing, slower, pitch down",whispering
+albasti_ult_enemy_2,albasti,ult_enemy,2,Göğsünde bir ağırlık mı var?,Is there a weight on your chest?,"whispery, sibilant femme fatale turned horror; teasing, then snapping | enemies hear it: menacing, slower, pitch down",whispering
+albasti_ult_enemy_3,albasti,ult_enemy,3,Uyanamayacaksın.,You will not wake.,"whispery, sibilant femme fatale turned horror; teasing, then snapping | enemies hear it: menacing, slower, pitch down",whispering
+albasti_kill_1,albasti,kill,1,Tatlı düşler.,Sweet dreams.,"whispery, sibilant femme fatale turned horror; teasing, then snapping | short and satisfied",whispering
+albasti_kill_2,albasti,kill,2,Bir daha uyanma.,Never wake again.,"whispery, sibilant femme fatale turned horror; teasing, then snapping | short and satisfied",whispering
+albasti_kill_3,albasti,kill,3,Nefesin tatlıymış.,Your breath was sweet.,"whispery, sibilant femme fatale turned horror; teasing, then snapping | short and satisfied",whispering
+albasti_multikill_1,albasti,multikill,1,Ne çok uykucu varmış!,So many sleepers!,"whispery, sibilant femme fatale turned horror; teasing, then snapping | triumphant, a little faster",excited
+albasti_multikill_2,albasti,multikill,2,Bu gece... ziyafet!,Tonight... a feast!,"whispery, sibilant femme fatale turned horror; teasing, then snapping | triumphant, a little faster",excited
+albasti_death_1,albasti,death,1,Saçım... çözüldü...,My hair... untied...,"whispery, sibilant femme fatale turned horror; teasing, then snapping | breathy, fading, trailing off",sad
+albasti_death_2,albasti,death,2,Demir... soğuk demir...,Iron... cold iron...,"whispery, sibilant femme fatale turned horror; teasing, then snapping | breathy, fading, trailing off",sad
+albasti_death_3,albasti,death,3,Sabah... oldu mu?,Is it... morning?,"whispery, sibilant femme fatale turned horror; teasing, then snapping | breathy, fading, trailing off",sad
+albasti_lowhealth_1,albasti,lowhealth,1,Biri saçımı mı çekti?! Kim?!,Who pulled my hair?! Who?!,"whispery, sibilant femme fatale turned horror; teasing, then snapping | strained, urgent",terrified
+albasti_lowhealth_2,albasti,lowhealth,2,Gölgeye... çekilmeliyim.,I must... slip into the shadows.,"whispery, sibilant femme fatale turned horror; teasing, then snapping | strained, urgent",terrified
+albasti_objective_1,albasti,objective,1,Orası benim... gece benim.,That place is mine... the night is mine.,"whispery, sibilant femme fatale turned horror; teasing, then snapping | commanding, clear",excited
+albasti_objective_2,albasti,objective,2,"Noktaya, sessizce.","To the point, quietly.","whispery, sibilant femme fatale turned horror; teasing, then snapping | commanding, clear",excited
+albasti_thanks_1,albasti,thanks,1,Hmm... teşekkür ederim.,Mmm... thank you.,"whispery, sibilant femme fatale turned horror; teasing, then snapping | warm, brief, conversational",friendly
+albasti_thanks_2,albasti,thanks,2,Peki. Gölgeden gelirim.,Fine. I'll come from the shadows.,"whispery, sibilant femme fatale turned horror; teasing, then snapping | warm, brief, conversational",friendly
+tepegoz_select_1,tepegoz,select,1,Tepegöz! Karnım aç!,Tepegöz! I'm hungry!,"gravelly low chest voice, brute kabadayi; few words, roars | hero select, vintage master; full stage delivery",
+tepegoz_select_2,tepegoz,select,2,Tek göz... ama hepinizi görür!,One eye... but it sees you all!,"gravelly low chest voice, brute kabadayi; few words, roars | hero select, vintage master; full stage delivery",
+tepegoz_spawn_1,tepegoz,spawn,1,Getirin bana yiğitleri.,Bring me young men.,"gravelly low chest voice, brute kabadayi; few words, roars | steady, confident; normal pace",
+tepegoz_spawn_2,tepegoz,spawn,2,Yol verin! Dev geliyor!,Make way! The giant comes!,"gravelly low chest voice, brute kabadayi; few words, roars | steady, confident; normal pace",
+tepegoz_spawn_3,tepegoz,spawn,3,Haracımı getirin!,Bring my tribute!,"gravelly low chest voice, brute kabadayi; few words, roars | steady, confident; normal pace",
+tepegoz_skill_1,tepegoz,skill,1,Anamın yüzüğü!,Mother's ring!,"gravelly low chest voice, brute kabadayi; few words, roars | quick call-out under 1.5 s; energy up",angry
+tepegoz_skill_2,tepegoz,skill,2,Yüzük korur beni!,The ring protects me!,"gravelly low chest voice, brute kabadayi; few words, roars | quick call-out under 1.5 s; energy up",angry
+tepegoz_skill_3,tepegoz,skill,3,Kılıç işlemez bana!,No blade cuts me!,"gravelly low chest voice, brute kabadayi; few words, roars | quick call-out under 1.5 s; energy up",angry
+tepegoz_skill2_1,tepegoz,skill2,1,Haraç!,Tribute!,"gravelly low chest voice, brute kabadayi; few words, roars | quick call-out under 1.5 s; energy up",angry
+tepegoz_skill2_2,tepegoz,skill2,2,Ağzıma gel!,Into my mouth!,"gravelly low chest voice, brute kabadayi; few words, roars | quick call-out under 1.5 s; energy up",angry
+tepegoz_skill2_3,tepegoz,skill2,3,Bir lokmada yutarım!,I swallow you whole!,"gravelly low chest voice, brute kabadayi; few words, roars | quick call-out under 1.5 s; energy up",angry
+tepegoz_ult_1,tepegoz,ult,1,Yer sarsılsın!,The earth shakes!,"gravelly low chest voice, brute kabadayi; few words, roars | own team hears it: shouted, rallying, pitch up",angry
+tepegoz_ult_2,tepegoz,ult,2,Dağlar yıkılsın!,Let the mountains fall!,"gravelly low chest voice, brute kabadayi; few words, roars | own team hears it: shouted, rallying, pitch up",angry
+tepegoz_ult_3,tepegoz,ult,3,Raaah! Yer yarılsın!,Raaah! Split the earth!,"gravelly low chest voice, brute kabadayi; few words, roars | own team hears it: shouted, rallying, pitch up",angry
+tepegoz_ult_enemy_1,tepegoz,ult_enemy,1,Sizi toprağa gömerim!,I'll grind you into the ground!,"gravelly low chest voice, brute kabadayi; few words, roars | enemies hear it: menacing, slower, pitch down",unfriendly
+tepegoz_ult_enemy_2,tepegoz,ult_enemy,2,Ezilin! Hepiniz ezilin!,Be crushed! All of you!,"gravelly low chest voice, brute kabadayi; few words, roars | enemies hear it: menacing, slower, pitch down",unfriendly
+tepegoz_ult_enemy_3,tepegoz,ult_enemy,3,Toprak sizi yutacak!,The earth will swallow you!,"gravelly low chest voice, brute kabadayi; few words, roars | enemies hear it: menacing, slower, pitch down",unfriendly
+tepegoz_kill_1,tepegoz,kill,1,"Altmış koyun, bir yiğit daha.","Sixty sheep, one more man.","gravelly low chest voice, brute kabadayi; few words, roars | short and satisfied",angry
+tepegoz_kill_2,tepegoz,kill,2,Küçük... çok küçük.,Small... too small.,"gravelly low chest voice, brute kabadayi; few words, roars | short and satisfied",angry
+tepegoz_kill_3,tepegoz,kill,3,Bir lokma.,One bite.,"gravelly low chest voice, brute kabadayi; few words, roars | short and satisfied",angry
+tepegoz_multikill_1,tepegoz,multikill,1,Daha! Daha getirin!,More! Bring more!,"gravelly low chest voice, brute kabadayi; few words, roars | triumphant, a little faster",excited
+tepegoz_multikill_2,tepegoz,multikill,2,Ziyafet! Ha!,A feast! Ha!,"gravelly low chest voice, brute kabadayi; few words, roars | triumphant, a little faster",excited
+tepegoz_death_1,tepegoz,death,1,Gözüm! Gözüm!,My eye! My eye!,"gravelly low chest voice, brute kabadayi; few words, roars | breathy, fading, trailing off",sad
+tepegoz_death_2,tepegoz,death,2,Dev... düştü...,The giant... falls...,"gravelly low chest voice, brute kabadayi; few words, roars | breathy, fading, trailing off",sad
+tepegoz_death_3,tepegoz,death,3,Anam... anam...,Mother... mother...,"gravelly low chest voice, brute kabadayi; few words, roars | breathy, fading, trailing off",sad
+tepegoz_lowhealth_1,tepegoz,lowhealth,1,Canım yanıyor! Öfkem büyüyor!,It hurts! My rage grows!,"gravelly low chest voice, brute kabadayi; few words, roars | strained, urgent",angry
+tepegoz_lowhealth_2,tepegoz,lowhealth,2,Gözüm! Gözümü koruyun!,My eye! Guard my eye!,"gravelly low chest voice, brute kabadayi; few words, roars | strained, urgent",angry
+tepegoz_objective_1,tepegoz,objective,1,Burası benim! Benim!,This is mine! Mine!,"gravelly low chest voice, brute kabadayi; few words, roars | commanding, clear",shouting
+tepegoz_objective_2,tepegoz,objective,2,Noktaya! Ezerim!,To the point! I'll crush them!,"gravelly low chest voice, brute kabadayi; few words, roars | commanding, clear",shouting
+tepegoz_thanks_1,tepegoz,thanks,1,Hı. İyi.,Hm. Good.,"gravelly low chest voice, brute kabadayi; few words, roars | warm, brief, conversational",friendly
+tepegoz_thanks_2,tepegoz,thanks,2,Tamam! Geliyorum!,Fine! Coming!,"gravelly low chest voice, brute kabadayi; few words, roars | warm, brief, conversational",friendly
+mergen_select_1,mergen,select,1,Mergen. Okum yazgıyı bilir.,Mergen. My arrow knows fate.,"dry tenor-baritone, wise elder; aphoristic, deliberate pauses | hero select, vintage master; full stage delivery",
+mergen_select_2,mergen,select,2,Sabırlı avcı avını bulur.,The patient hunter finds his prey.,"dry tenor-baritone, wise elder; aphoristic, deliberate pauses | hero select, vintage master; full stage delivery",
+mergen_spawn_1,mergen,spawn,1,Gözüm açık.,My eye is clear.,"dry tenor-baritone, wise elder; aphoristic, deliberate pauses | steady, confident; normal pace",
+mergen_spawn_2,mergen,spawn,2,"Yay gerili, gönül sakin.","Bow drawn, heart at rest.","dry tenor-baritone, wise elder; aphoristic, deliberate pauses | steady, confident; normal pace",
+mergen_spawn_3,mergen,spawn,3,Yedinci kattan bakıyorum.,I watch from the seventh sky.,"dry tenor-baritone, wise elder; aphoristic, deliberate pauses | steady, confident; normal pace",
+mergen_skill_1,mergen,skill,1,Hüküm verildi.,Judged.,"dry tenor-baritone, wise elder; aphoristic, deliberate pauses | quick call-out under 1.5 s; energy up",
+mergen_skill_2,mergen,skill,2,Akıl yolu gösterir.,Wisdom shows the way.,"dry tenor-baritone, wise elder; aphoristic, deliberate pauses | quick call-out under 1.5 s; energy up",
+mergen_skill_3,mergen,skill,3,Düşün... sonra vur.,Think... then strike.,"dry tenor-baritone, wise elder; aphoristic, deliberate pauses | quick call-out under 1.5 s; energy up",
+mergen_skill2_1,mergen,skill2,1,"Ak at, koş!","White horse, ride!","dry tenor-baritone, wise elder; aphoristic, deliberate pauses | quick call-out under 1.5 s; energy up",excited
+mergen_skill2_2,mergen,skill2,2,"Ak atım, rüzgârı geç!","My white horse, outrun the wind!","dry tenor-baritone, wise elder; aphoristic, deliberate pauses | quick call-out under 1.5 s; energy up",excited
+mergen_skill2_3,mergen,skill2,3,"Yol uzun, at hızlı.","The road is long, the horse is swift.","dry tenor-baritone, wise elder; aphoristic, deliberate pauses | quick call-out under 1.5 s; energy up",excited
+mergen_ult_1,mergen,ult,1,Bu oku Tengri yönlendirir!,Tengri guides this arrow!,"dry tenor-baritone, wise elder; aphoristic, deliberate pauses | own team hears it: shouted, rallying, pitch up",shouting
+mergen_ult_2,mergen,ult,2,Gök hükmünü verdi!,The sky has given its verdict!,"dry tenor-baritone, wise elder; aphoristic, deliberate pauses | own team hears it: shouted, rallying, pitch up",shouting
+mergen_ult_3,mergen,ult,3,Bir ok... bir yazgı!,One arrow... one fate!,"dry tenor-baritone, wise elder; aphoristic, deliberate pauses | own team hears it: shouted, rallying, pitch up",shouting
+mergen_ult_enemy_1,mergen,ult_enemy,1,Tengri'nin okunu kalkan durdurmaz.,No shield stops Tengri's arrow.,"dry tenor-baritone, wise elder; aphoristic, deliberate pauses | enemies hear it: menacing, slower, pitch down",
+mergen_ult_enemy_2,mergen,ult_enemy,2,"Göğe bak, ok yolda.","Look to the sky, the arrow is coming.","dry tenor-baritone, wise elder; aphoristic, deliberate pauses | enemies hear it: menacing, slower, pitch down",
+mergen_ult_enemy_3,mergen,ult_enemy,3,Yazgından kaçamazsın.,You cannot flee your fate.,"dry tenor-baritone, wise elder; aphoristic, deliberate pauses | enemies hear it: menacing, slower, pitch down",
+mergen_kill_1,mergen,kill,1,Yazılan buydu.,As it was meant.,"dry tenor-baritone, wise elder; aphoristic, deliberate pauses | short and satisfied",
+mergen_kill_2,mergen,kill,2,Ok yerini buldu.,The arrow found its mark.,"dry tenor-baritone, wise elder; aphoristic, deliberate pauses | short and satisfied",
+mergen_kill_3,mergen,kill,3,Acele eden oka gelir.,Whoever hurries meets the arrow.,"dry tenor-baritone, wise elder; aphoristic, deliberate pauses | short and satisfied",
+mergen_multikill_1,mergen,multikill,1,Bir yay... nice yazgı.,One bow... many fates.,"dry tenor-baritone, wise elder; aphoristic, deliberate pauses | triumphant, a little faster",
+mergen_multikill_2,mergen,multikill,2,Sessizlik. Hepsi bu kadar.,Silence. That is all.,"dry tenor-baritone, wise elder; aphoristic, deliberate pauses | triumphant, a little faster",
+mergen_death_1,mergen,death,1,Bir kez... ıskaladım.,I missed... once.,"dry tenor-baritone, wise elder; aphoristic, deliberate pauses | breathy, fading, trailing off",sad
+mergen_death_2,mergen,death,2,Bu da... yazılmış...,This too... was written...,"dry tenor-baritone, wise elder; aphoristic, deliberate pauses | breathy, fading, trailing off",sad
+mergen_death_3,mergen,death,3,Kirişim... gevşedi...,My bowstring... slackens...,"dry tenor-baritone, wise elder; aphoristic, deliberate pauses | breathy, fading, trailing off",sad
+mergen_lowhealth_1,mergen,lowhealth,1,Yaram derin... çekilmeliyim.,My wound is deep... I must withdraw.,"dry tenor-baritone, wise elder; aphoristic, deliberate pauses | strained, urgent",terrified
+mergen_lowhealth_2,mergen,lowhealth,2,"Bir şifacı, dostlar.","A healer, friends.","dry tenor-baritone, wise elder; aphoristic, deliberate pauses | strained, urgent",terrified
+mergen_objective_1,mergen,objective,1,Hedef orada. Gidelim.,The target is there. Let us go.,"dry tenor-baritone, wise elder; aphoristic, deliberate pauses | commanding, clear",
+mergen_objective_2,mergen,objective,2,"Noktayı tutun, ben gözlerim.","Hold the point, I'll keep watch.","dry tenor-baritone, wise elder; aphoristic, deliberate pauses | commanding, clear",
+mergen_thanks_1,mergen,thanks,1,Eksik olma.,Much obliged.,"dry tenor-baritone, wise elder; aphoristic, deliberate pauses | warm, brief, conversational",friendly
+mergen_thanks_2,mergen,thanks,2,Anladım.,Understood.,"dry tenor-baritone, wise elder; aphoristic, deliberate pauses | warm, brief, conversational",friendly
+sulmus_select_1,sulmus,select,1,Sülmüs... Erlik'in fısıltısıyım.,Sülmüs... I am Erlik's whisper.,"thin, airy melodrama ghost; drawn-out sighing vowels | hero select, vintage master; full stage delivery",
+sulmus_select_2,sulmus,select,2,Gel... yolun bana çıkıyor.,Come... your road leads to me.,"thin, airy melodrama ghost; drawn-out sighing vowels | hero select, vintage master; full stage delivery",
+sulmus_spawn_1,sulmus,spawn,1,Beni Erlik gönderdi.,Erlik sends me.,"thin, airy melodrama ghost; drawn-out sighing vowels | steady, confident; normal pace",sad
+sulmus_spawn_2,sulmus,spawn,2,Ah... yine bu soğuk dünya...,Ah... this cold world again...,"thin, airy melodrama ghost; drawn-out sighing vowels | steady, confident; normal pace",sad
+sulmus_spawn_3,sulmus,spawn,3,Kimi ayartsam bugün?,Whom shall I tempt today?,"thin, airy melodrama ghost; drawn-out sighing vowels | steady, confident; normal pace",sad
+sulmus_skill_1,sulmus,skill,1,Yanlış yol!,Wrong way!,"thin, airy melodrama ghost; drawn-out sighing vowels | quick call-out under 1.5 s; energy up",whispering
+sulmus_skill_2,sulmus,skill,2,Bu yoldan gel... evet...,Come this way... yes...,"thin, airy melodrama ghost; drawn-out sighing vowels | quick call-out under 1.5 s; energy up",whispering
+sulmus_skill_3,sulmus,skill,3,"Kayboldun, değil mi?","You're lost, aren't you?","thin, airy melodrama ghost; drawn-out sighing vowels | quick call-out under 1.5 s; energy up",whispering
+sulmus_skill2_1,sulmus,skill2,1,Aşağıya!,Down below!,"thin, airy melodrama ghost; drawn-out sighing vowels | quick call-out under 1.5 s; energy up",excited
+sulmus_skill2_2,sulmus,skill2,2,Yerin altından geliyorum!,I come from beneath the earth!,"thin, airy melodrama ghost; drawn-out sighing vowels | quick call-out under 1.5 s; energy up",excited
+sulmus_skill2_3,sulmus,skill2,3,Karanlıktan... çıkıyorum...,Out of the dark... I rise...,"thin, airy melodrama ghost; drawn-out sighing vowels | quick call-out under 1.5 s; energy up",excited
+sulmus_ult_1,sulmus,ult,1,Kara yıldız düşüyor!,A black star falls!,"thin, airy melodrama ghost; drawn-out sighing vowels | own team hears it: shouted, rallying, pitch up",shouting
+sulmus_ult_2,sulmus,ult,2,Gök ağlıyor... kara yıldız iniyor!,The sky weeps... the black star descends!,"thin, airy melodrama ghost; drawn-out sighing vowels | own team hears it: shouted, rallying, pitch up",shouting
+sulmus_ult_3,sulmus,ult,3,"Kuyruklu yıldız, düş!","Comet, fall!","thin, airy melodrama ghost; drawn-out sighing vowels | own team hears it: shouted, rallying, pitch up",shouting
+sulmus_ult_enemy_1,sulmus,ult_enemy,1,Yukarı bak. Geliyor.,Look up. It's coming.,"thin, airy melodrama ghost; drawn-out sighing vowels | enemies hear it: menacing, slower, pitch down",unfriendly
+sulmus_ult_enemy_2,sulmus,ult_enemy,2,Göğe bakma... çok geç.,Don't look up... too late.,"thin, airy melodrama ghost; drawn-out sighing vowels | enemies hear it: menacing, slower, pitch down",unfriendly
+sulmus_ult_enemy_3,sulmus,ult_enemy,3,Kara yıldız seni seçti.,The black star has chosen you.,"thin, airy melodrama ghost; drawn-out sighing vowels | enemies hear it: menacing, slower, pitch down",unfriendly
+sulmus_kill_1,sulmus,kill,1,Yolunu yitirdi.,Lost forever.,"thin, airy melodrama ghost; drawn-out sighing vowels | short and satisfied",sad
+sulmus_kill_2,sulmus,kill,2,Ah... ne yazık.,Ah... what a pity.,"thin, airy melodrama ghost; drawn-out sighing vowels | short and satisfied",sad
+sulmus_kill_3,sulmus,kill,3,Benimle kal... sonsuza dek.,Stay with me... forever.,"thin, airy melodrama ghost; drawn-out sighing vowels | short and satisfied",sad
+sulmus_multikill_1,sulmus,multikill,1,Hepsi... benim oldu...,All of them... are mine now...,"thin, airy melodrama ghost; drawn-out sighing vowels | triumphant, a little faster",sad
+sulmus_multikill_2,sulmus,multikill,2,Ne hüzünlü... ne güzel...,How sad... how beautiful...,"thin, airy melodrama ghost; drawn-out sighing vowels | triumphant, a little faster",sad
+sulmus_death_1,sulmus,death,1,Karanlığa dönüş...,Back to the dark...,"thin, airy melodrama ghost; drawn-out sighing vowels | breathy, fading, trailing off",sad
+sulmus_death_2,sulmus,death,2,Beni... unutma...,Don't... forget me...,"thin, airy melodrama ghost; drawn-out sighing vowels | breathy, fading, trailing off",sad
+sulmus_death_3,sulmus,death,3,Yine... yalnızım...,Alone... again...,"thin, airy melodrama ghost; drawn-out sighing vowels | breathy, fading, trailing off",sad
+sulmus_lowhealth_1,sulmus,lowhealth,1,Soluyorum... yardım edin...,I'm fading... help me...,"thin, airy melodrama ghost; drawn-out sighing vowels | strained, urgent",terrified
+sulmus_lowhealth_2,sulmus,lowhealth,2,Işık... çok parlak...,The light... too bright...,"thin, airy melodrama ghost; drawn-out sighing vowels | strained, urgent",terrified
+sulmus_objective_1,sulmus,objective,1,Oraya... hep birlikte...,There... all together...,"thin, airy melodrama ghost; drawn-out sighing vowels | commanding, clear",
+sulmus_objective_2,sulmus,objective,2,Noktaya gelin... beni yalnız bırakmayın.,To the point... don't leave me alone.,"thin, airy melodrama ghost; drawn-out sighing vowels | commanding, clear",
+sulmus_thanks_1,sulmus,thanks,1,Ah... sağ ol.,Ah... thank you.,"thin, airy melodrama ghost; drawn-out sighing vowels | warm, brief, conversational",friendly
+sulmus_thanks_2,sulmus,thanks,2,Peki... gelirim.,Very well... I'll come.,"thin, airy melodrama ghost; drawn-out sighing vowels | warm, brief, conversational",friendly
+bozkurt_select_1,bozkurt,select,1,Bozkurt. Yolu bilen bir tek ben varım.,Bozkurt. I'm the only one who knows the way.,"rough baritone, noble rogue; cocky, quick, punchy | hero select, vintage master; full stage delivery",
+bozkurt_select_2,bozkurt,select,2,"Demir dağı erittik, gerisi kolay.",We melted the iron mountain. The rest is easy.,"rough baritone, noble rogue; cocky, quick, punchy | hero select, vintage master; full stage delivery",
+bozkurt_spawn_1,bozkurt,spawn,1,Bozkır geniş. Koş.,The steppe is wide. Run.,"rough baritone, noble rogue; cocky, quick, punchy | steady, confident; normal pace",cheerful
+bozkurt_spawn_2,bozkurt,spawn,2,"Hadi bakalım, av başlasın!","Come on, let the hunt begin!","rough baritone, noble rogue; cocky, quick, punchy | steady, confident; normal pace",cheerful
+bozkurt_spawn_3,bozkurt,spawn,3,Sürü hazır mı? Ben hazırım!,Is the pack ready? I am!,"rough baritone, noble rogue; cocky, quick, punchy | steady, confident; normal pace",cheerful
+bozkurt_skill_1,bozkurt,skill,1,Yol açık!,The road is open!,"rough baritone, noble rogue; cocky, quick, punchy | quick call-out under 1.5 s; energy up",excited
+bozkurt_skill_2,bozkurt,skill,2,Kestirme benden!,Shortcut's on me!,"rough baritone, noble rogue; cocky, quick, punchy | quick call-out under 1.5 s; energy up",excited
+bozkurt_skill_3,bozkurt,skill,3,"Arkamdan, çabuk!","Behind me, quick!","rough baritone, noble rogue; cocky, quick, punchy | quick call-out under 1.5 s; energy up",excited
+bozkurt_skill2_1,bozkurt,skill2,1,Kokunu alıyorum.,I smell you.,"rough baritone, noble rogue; cocky, quick, punchy | quick call-out under 1.5 s; energy up",excited
+bozkurt_skill2_2,bozkurt,skill2,2,"Saklanamazsın, kokun geliyor!","You can't hide, I can smell you!","rough baritone, noble rogue; cocky, quick, punchy | quick call-out under 1.5 s; energy up",excited
+bozkurt_skill2_3,bozkurt,skill2,3,Burnum yanılmaz.,My nose never lies.,"rough baritone, noble rogue; cocky, quick, punchy | quick call-out under 1.5 s; energy up",excited
+bozkurt_ult_1,bozkurt,ult,1,"Boz kurdun ardından, demir dağdan dışarı!","Follow the grey wolf, out of the iron mountain!","rough baritone, noble rogue; cocky, quick, punchy | own team hears it: shouted, rallying, pitch up",shouting
+bozkurt_ult_2,bozkurt,ult,2,"Bozkurt yolu açtı, koşun!","The grey wolf has opened the road, run!","rough baritone, noble rogue; cocky, quick, punchy | own team hears it: shouted, rallying, pitch up",shouting
+bozkurt_ult_3,bozkurt,ult,3,"Sürü, şimdi!","Pack, now!","rough baritone, noble rogue; cocky, quick, punchy | own team hears it: shouted, rallying, pitch up",shouting
+bozkurt_ult_enemy_1,bozkurt,ult_enemy,1,Boz kurt seni buldu.,The grey wolf has found you.,"rough baritone, noble rogue; cocky, quick, punchy | enemies hear it: menacing, slower, pitch down",unfriendly
+bozkurt_ult_enemy_2,bozkurt,ult_enemy,2,"Kurt seni gördü, artık geç.",The wolf has seen you. Too late now.,"rough baritone, noble rogue; cocky, quick, punchy | enemies hear it: menacing, slower, pitch down",unfriendly
+bozkurt_ult_enemy_3,bozkurt,ult_enemy,3,Duyuyor musun? Sürü geliyor.,Hear that? The pack is coming.,"rough baritone, noble rogue; cocky, quick, punchy | enemies hear it: menacing, slower, pitch down",unfriendly
+bozkurt_kill_1,bozkurt,kill,1,Sürü bu gece doyar.,The pack eats tonight.,"rough baritone, noble rogue; cocky, quick, punchy | short and satisfied",cheerful
+bozkurt_kill_2,bozkurt,kill,2,Kolay oldu!,That was easy!,"rough baritone, noble rogue; cocky, quick, punchy | short and satisfied",cheerful
+bozkurt_kill_3,bozkurt,kill,3,"Yavaş kaldın, dostum.","Too slow, friend.","rough baritone, noble rogue; cocky, quick, punchy | short and satisfied",cheerful
+bozkurt_multikill_1,bozkurt,multikill,1,"Bir, iki, üç! Sıradaki?","One, two, three! Who's next?","rough baritone, noble rogue; cocky, quick, punchy | triumphant, a little faster",excited
+bozkurt_multikill_2,bozkurt,multikill,2,Sürü bayram ediyor!,The pack is feasting!,"rough baritone, noble rogue; cocky, quick, punchy | triumphant, a little faster",excited
+bozkurt_death_1,bozkurt,death,1,Ergenekon... yine...,Ergenekon... again...,"rough baritone, noble rogue; cocky, quick, punchy | breathy, fading, trailing off",sad
+bozkurt_death_2,bozkurt,death,2,Ah be... tam da güzelleşiyordu...,Ah... just when it got fun...,"rough baritone, noble rogue; cocky, quick, punchy | breathy, fading, trailing off",sad
+bozkurt_death_3,bozkurt,death,3,Bu iş... bitmedi...,This... isn't over...,"rough baritone, noble rogue; cocky, quick, punchy | breathy, fading, trailing off",sad
+bozkurt_lowhealth_1,bozkurt,lowhealth,1,Hırpalandım ama ölmedim!,"Battered, but not dead!","rough baritone, noble rogue; cocky, quick, punchy | strained, urgent",terrified
+bozkurt_lowhealth_2,bozkurt,lowhealth,2,Biraz yardım fena olmaz!,A little help wouldn't hurt!,"rough baritone, noble rogue; cocky, quick, punchy | strained, urgent",terrified
+bozkurt_objective_1,bozkurt,objective,1,"Noktaya, sürü! Koşun!","To the point, pack! Run!","rough baritone, noble rogue; cocky, quick, punchy | commanding, clear",excited
+bozkurt_objective_2,bozkurt,objective,2,"Orası bizim, alalım!",That's ours. Let's take it!,"rough baritone, noble rogue; cocky, quick, punchy | commanding, clear",excited
+bozkurt_thanks_1,bozkurt,thanks,1,Eyvallah!,Cheers!,"rough baritone, noble rogue; cocky, quick, punchy | warm, brief, conversational",cheerful
+bozkurt_thanks_2,bozkurt,thanks,2,"Tamamdır, geliyorum!","Got it, on my way!","rough baritone, noble rogue; cocky, quick, punchy | warm, brief, conversational",cheerful
+ulgen_select_1,ulgen,select,1,Ülgen Han buyurur: gök sizinle.,Ülgen Khan decrees: the sky is with you.,"regal bass-baritone, sovereign patriarch; formal decrees | hero select, vintage master; full stage delivery",
+ulgen_select_2,ulgen,select,2,On altı kat göğün efendisi huzurunuzda.,The lord of the sixteen skies stands before you.,"regal bass-baritone, sovereign patriarch; formal decrees | hero select, vintage master; full stage delivery",
+ulgen_spawn_1,ulgen,spawn,1,Ülgen on altıncı kat gökten bakar.,Ülgen watches from the sixteenth sky.,"regal bass-baritone, sovereign patriarch; formal decrees | steady, confident; normal pace",
+ulgen_spawn_2,ulgen,spawn,2,Göğün buyruğuyla indim.,"By the will of the sky, I descend.","regal bass-baritone, sovereign patriarch; formal decrees | steady, confident; normal pace",
+ulgen_spawn_3,ulgen,spawn,3,Fermanım budur: zafer!,This is my decree: victory!,"regal bass-baritone, sovereign patriarch; formal decrees | steady, confident; normal pace",
+ulgen_skill_1,ulgen,skill,1,Göğümün altında güvendesin.,Under my sky you are safe.,"regal bass-baritone, sovereign patriarch; formal decrees | quick call-out under 1.5 s; energy up",excited
+ulgen_skill_2,ulgen,skill,2,Göğün kalkanı üzerinizde.,The shield of the sky is upon you.,"regal bass-baritone, sovereign patriarch; formal decrees | quick call-out under 1.5 s; energy up",excited
+ulgen_skill_3,ulgen,skill,3,"Size dokunulmayacak, fermanım budur.",None shall touch you. That is my decree.,"regal bass-baritone, sovereign patriarch; formal decrees | quick call-out under 1.5 s; energy up",excited
+ulgen_skill2_1,ulgen,skill2,1,Şimşek cevap verir!,Lightning answers!,"regal bass-baritone, sovereign patriarch; formal decrees | quick call-out under 1.5 s; energy up",excited
+ulgen_skill2_2,ulgen,skill2,2,"Yıldırım, in!","Lightning, strike!","regal bass-baritone, sovereign patriarch; formal decrees | quick call-out under 1.5 s; energy up",excited
+ulgen_skill2_3,ulgen,skill2,3,Göğün mızrağı!,Spear of the sky!,"regal bass-baritone, sovereign patriarch; formal decrees | quick call-out under 1.5 s; energy up",excited
+ulgen_ult_1,ulgen,ult,1,Gök kendisi iniyor!,The sky itself comes down!,"regal bass-baritone, sovereign patriarch; formal decrees | own team hears it: shouted, rallying, pitch up",shouting
+ulgen_ult_2,ulgen,ult,2,Göğün gazabı üzerinize olsun!,May the wrath of the sky be upon you!,"regal bass-baritone, sovereign patriarch; formal decrees | own team hears it: shouted, rallying, pitch up",shouting
+ulgen_ult_3,ulgen,ult,3,"Bulutlar, emrime!","Clouds, to my command!","regal bass-baritone, sovereign patriarch; formal decrees | own team hears it: shouted, rallying, pitch up",shouting
+ulgen_ult_enemy_1,ulgen,ult_enemy,1,Yukarı bak. Gök öfkeli.,Look up. The sky is angry.,"regal bass-baritone, sovereign patriarch; formal decrees | enemies hear it: menacing, slower, pitch down",unfriendly
+ulgen_ult_enemy_2,ulgen,ult_enemy,2,Gök gürlüyor... sizin için.,The sky thunders... for you.,"regal bass-baritone, sovereign patriarch; formal decrees | enemies hear it: menacing, slower, pitch down",unfriendly
+ulgen_ult_enemy_3,ulgen,ult_enemy,3,Hükmüm göklerden iner!,My judgment comes from the heavens!,"regal bass-baritone, sovereign patriarch; formal decrees | enemies hear it: menacing, slower, pitch down",unfriendly
+ulgen_kill_1,ulgen,kill,1,Yukarıdan vuruldu.,Struck from above.,"regal bass-baritone, sovereign patriarch; formal decrees | short and satisfied",unfriendly
+ulgen_kill_2,ulgen,kill,2,Ferman yerine getirildi.,The decree is carried out.,"regal bass-baritone, sovereign patriarch; formal decrees | short and satisfied",unfriendly
+ulgen_kill_3,ulgen,kill,3,Göğe karşı gelen yere düşer.,Who defies the sky falls to earth.,"regal bass-baritone, sovereign patriarch; formal decrees | short and satisfied",unfriendly
+ulgen_multikill_1,ulgen,multikill,1,Gök hepsini birden çağırdı.,The sky has called them all at once.,"regal bass-baritone, sovereign patriarch; formal decrees | triumphant, a little faster",excited
+ulgen_multikill_2,ulgen,multikill,2,İşte göğün adaleti!,Behold the justice of the sky!,"regal bass-baritone, sovereign patriarch; formal decrees | triumphant, a little faster",excited
+ulgen_death_1,ulgen,death,1,Bulutlar... dağılıyor...,The clouds... part...,"regal bass-baritone, sovereign patriarch; formal decrees | breathy, fading, trailing off",sad
+ulgen_death_2,ulgen,death,2,Gök... beni geri... çağırıyor...,The sky... calls me... home...,"regal bass-baritone, sovereign patriarch; formal decrees | breathy, fading, trailing off",sad
+ulgen_death_3,ulgen,death,3,Bu... son fermanım değil...,This is... not my final decree...,"regal bass-baritone, sovereign patriarch; formal decrees | breathy, fading, trailing off",sad
+ulgen_lowhealth_1,ulgen,lowhealth,1,Hükümdar da kanar... yardım edin!,Even a sovereign bleeds... aid me!,"regal bass-baritone, sovereign patriarch; formal decrees | strained, urgent",terrified
+ulgen_lowhealth_2,ulgen,lowhealth,2,"Muhafızlar, yanıma!","Guards, to my side!","regal bass-baritone, sovereign patriarch; formal decrees | strained, urgent",terrified
+ulgen_objective_1,ulgen,objective,1,"O toprak bize verilmiştir, alın!",That land is granted to us. Take it!,"regal bass-baritone, sovereign patriarch; formal decrees | commanding, clear",shouting
+ulgen_objective_2,ulgen,objective,2,Sancak oraya dikilsin!,Plant the banner there!,"regal bass-baritone, sovereign patriarch; formal decrees | commanding, clear",shouting
+ulgen_thanks_1,ulgen,thanks,1,Hizmetin unutulmayacak.,Your service will not be forgotten.,"regal bass-baritone, sovereign patriarch; formal decrees | warm, brief, conversational",friendly
+ulgen_thanks_2,ulgen,thanks,2,Kabul edildi.,Granted.,"regal bass-baritone, sovereign patriarch; formal decrees | warm, brief, conversational",friendly
+sahmaran_select_1,sahmaran,select,1,Şahmaran... Sırrımı bilen yaşamaz.,Şahmaran... none who know my secret live.,"silky low alto, serpent queen; slow, hypnotic | hero select, vintage master; full stage delivery",whispering
+sahmaran_select_2,sahmaran,select,2,Yaklaş... ama gözlerime bakma.,Come closer... but do not meet my eyes.,"silky low alto, serpent queen; slow, hypnotic | hero select, vintage master; full stage delivery",whispering
+sahmaran_spawn_1,sahmaran,spawn,1,Yılanların şahı uyandı.,The queen of serpents rises.,"silky low alto, serpent queen; slow, hypnotic | steady, confident; normal pace",
+sahmaran_spawn_2,sahmaran,spawn,2,Bahçem uyanıyor...,My garden wakes...,"silky low alto, serpent queen; slow, hypnotic | steady, confident; normal pace",
+sahmaran_spawn_3,sahmaran,spawn,3,"Yılanlarım, yanımda olun.","My serpents, stay close.","silky low alto, serpent queen; slow, hypnotic | steady, confident; normal pace",
+sahmaran_skill_1,sahmaran,skill,1,Gözlerime bak.,Look into my eyes.,"silky low alto, serpent queen; slow, hypnotic | quick call-out under 1.5 s; energy up",whispering
+sahmaran_skill_2,sahmaran,skill,2,Bak bana... daha... daha...,Look at me... more... more...,"silky low alto, serpent queen; slow, hypnotic | quick call-out under 1.5 s; energy up",whispering
+sahmaran_skill_3,sahmaran,skill,3,"Kıpırdama, güzelim.","Don't move, my dear.","silky low alto, serpent queen; slow, hypnotic | quick call-out under 1.5 s; energy up",whispering
+sahmaran_skill2_1,sahmaran,skill2,1,Eski deri gider yenisi gelir.,An old skin for a new one.,"silky low alto, serpent queen; slow, hypnotic | quick call-out under 1.5 s; energy up",excited
+sahmaran_skill2_2,sahmaran,skill2,2,Yaralar eski derideydi.,The wounds were on the old skin.,"silky low alto, serpent queen; slow, hypnotic | quick call-out under 1.5 s; energy up",excited
+sahmaran_skill2_3,sahmaran,skill2,3,Yeniden doğuyorum.,I am born anew.,"silky low alto, serpent queen; slow, hypnotic | quick call-out under 1.5 s; energy up",excited
+sahmaran_ult_1,sahmaran,ult,1,Yılanların bahçesi açılıyor!,The serpents' garden opens!,"silky low alto, serpent queen; slow, hypnotic | own team hears it: shouted, rallying, pitch up",shouting
+sahmaran_ult_2,sahmaran,ult,2,"Yılanlarım, sarın onları!","My serpents, coil around them!","silky low alto, serpent queen; slow, hypnotic | own team hears it: shouted, rallying, pitch up",shouting
+sahmaran_ult_3,sahmaran,ult,3,Şahın huzurunda eğilin!,Bow before the queen!,"silky low alto, serpent queen; slow, hypnotic | own team hears it: shouted, rallying, pitch up",shouting
+sahmaran_ult_enemy_1,sahmaran,ult_enemy,1,Bahçeme girdin.,You walked into my garden.,"silky low alto, serpent queen; slow, hypnotic | enemies hear it: menacing, slower, pitch down",whispering
+sahmaran_ult_enemy_2,sahmaran,ult_enemy,2,Buradan kimse çıkamaz.,No one leaves this place.,"silky low alto, serpent queen; slow, hypnotic | enemies hear it: menacing, slower, pitch down",whispering
+sahmaran_ult_enemy_3,sahmaran,ult_enemy,3,Zehrim damarlarında.,My venom is in your veins.,"silky low alto, serpent queen; slow, hypnotic | enemies hear it: menacing, slower, pitch down",whispering
+sahmaran_kill_1,sahmaran,kill,1,Zehir unutmaz.,Venom never forgets.,"silky low alto, serpent queen; slow, hypnotic | short and satisfied",whispering
+sahmaran_kill_2,sahmaran,kill,2,Tatlı bir uyku... sonsuz.,A sweet sleep... endless.,"silky low alto, serpent queen; slow, hypnotic | short and satisfied",whispering
+sahmaran_kill_3,sahmaran,kill,3,Fazla yaklaştın.,You came too close.,"silky low alto, serpent queen; slow, hypnotic | short and satisfied",whispering
+sahmaran_multikill_1,sahmaran,multikill,1,Bahçem kalabalıklaştı.,My garden grows crowded.,"silky low alto, serpent queen; slow, hypnotic | triumphant, a little faster",excited
+sahmaran_multikill_2,sahmaran,multikill,2,Hepsi... birer birer.,All of them... one by one.,"silky low alto, serpent queen; slow, hypnotic | triumphant, a little faster",excited
+sahmaran_death_1,sahmaran,death,1,Sırrım... benimle ölür...,My secret... dies with me...,"silky low alto, serpent queen; slow, hypnotic | breathy, fading, trailing off",sad
+sahmaran_death_2,sahmaran,death,2,Beni... ele verdiler...,They... betrayed me...,"silky low alto, serpent queen; slow, hypnotic | breathy, fading, trailing off",sad
+sahmaran_death_3,sahmaran,death,3,Zehrim... sende kalsın...,Keep... my venom...,"silky low alto, serpent queen; slow, hypnotic | breathy, fading, trailing off",sad
+sahmaran_lowhealth_1,sahmaran,lowhealth,1,Derim yırtıldı... yeni deri gerek.,My skin is torn... I need a new one.,"silky low alto, serpent queen; slow, hypnotic | strained, urgent",terrified
+sahmaran_lowhealth_2,sahmaran,lowhealth,2,Yaklaşmayın! Daha ölmedim!,Stay back! I am not dead yet!,"silky low alto, serpent queen; slow, hypnotic | strained, urgent",terrified
+sahmaran_objective_1,sahmaran,objective,1,O bahçe benim olacak.,That garden will be mine.,"silky low alto, serpent queen; slow, hypnotic | commanding, clear",excited
+sahmaran_objective_2,sahmaran,objective,2,"Noktaya... yavaşça, sessizce.","To the point... slowly, silently.","silky low alto, serpent queen; slow, hypnotic | commanding, clear",excited
+sahmaran_thanks_1,sahmaran,thanks,1,Minnettarım... şimdilik.,I am grateful... for now.,"silky low alto, serpent queen; slow, hypnotic | warm, brief, conversational",friendly
+sahmaran_thanks_2,sahmaran,thanks,2,"Anlaşıldı, canım.","Understood, dear.","silky low alto, serpent queen; slow, hypnotic | warm, brief, conversational",friendly
+kam_select_1,kam,select,1,Kara Kam. Davulum iki dünyayı birleştirir.,Kara Kam. My drum joins two worlds.,"reedy nasal baritone, sinister sorcerer; wheedling to explosive, chant-like | hero select, vintage master; full stage delivery",
+kam_select_2,kam,select,2,Ruhlar fısıldıyor... sizden söz ediyorlar.,The spirits whisper... they speak of you.,"reedy nasal baritone, sinister sorcerer; wheedling to explosive, chant-like | hero select, vintage master; full stage delivery",
+kam_spawn_1,kam,spawn,1,Davul çağırır. Ben gelirim.,The drum calls. I answer.,"reedy nasal baritone, sinister sorcerer; wheedling to explosive, chant-like | steady, confident; normal pace",
+kam_spawn_2,kam,spawn,2,"Hey, hey! Ruhlar uyansın!","Hey, hey! Spirits, awaken!","reedy nasal baritone, sinister sorcerer; wheedling to explosive, chant-like | steady, confident; normal pace",
+kam_spawn_3,kam,spawn,3,Davulum aç... beslemeliyim.,My drum is hungry... I must feed it.,"reedy nasal baritone, sinister sorcerer; wheedling to explosive, chant-like | steady, confident; normal pace",
+kam_skill_1,kam,skill,1,"Ruh, onlara gel!","Spirit, come to them!","reedy nasal baritone, sinister sorcerer; wheedling to explosive, chant-like | quick call-out under 1.5 s; energy up",excited
+kam_skill_2,kam,skill,2,"Gel, gel, gel... ruh, gel!","Come, come, come... spirit, come!","reedy nasal baritone, sinister sorcerer; wheedling to explosive, chant-like | quick call-out under 1.5 s; energy up",excited
+kam_skill_3,kam,skill,3,"Atalarım, işitin beni!","Ancestors, hear me!","reedy nasal baritone, sinister sorcerer; wheedling to explosive, chant-like | quick call-out under 1.5 s; energy up",excited
+kam_skill2_1,kam,skill2,1,Davul beni alıp götürür.,The drum carries me away.,"reedy nasal baritone, sinister sorcerer; wheedling to explosive, chant-like | quick call-out under 1.5 s; energy up",excited
+kam_skill2_2,kam,skill2,2,Esriyorum... uçuyorum...,Entranced... I fly...,"reedy nasal baritone, sinister sorcerer; wheedling to explosive, chant-like | quick call-out under 1.5 s; energy up",excited
+kam_skill2_3,kam,skill2,3,"Bedenim burada, ruhum ötede.","My body is here, my soul beyond.","reedy nasal baritone, sinister sorcerer; wheedling to explosive, chant-like | quick call-out under 1.5 s; energy up",excited
+kam_ult_1,kam,ult,1,"Alt dünyanın ruhları, bizi koruyun!","Spirits of the lower world, shield us!","reedy nasal baritone, sinister sorcerer; wheedling to explosive, chant-like | own team hears it: shouted, rallying, pitch up",shouting
+kam_ult_2,kam,ult,2,"Davul vurur, ruhlar kalkan olur!","The drum beats, the spirits become a shield!","reedy nasal baritone, sinister sorcerer; wheedling to explosive, chant-like | own team hears it: shouted, rallying, pitch up",shouting
+kam_ult_3,kam,ult,3,"Hey! Alt dünya, yüksel!","Hey! Lower world, rise!","reedy nasal baritone, sinister sorcerer; wheedling to explosive, chant-like | own team hears it: shouted, rallying, pitch up",shouting
+kam_ult_enemy_1,kam,ult_enemy,1,Davulu duy. Ruhlar geliyor.,Hear the drum. The spirits are coming.,"reedy nasal baritone, sinister sorcerer; wheedling to explosive, chant-like | enemies hear it: menacing, slower, pitch down",unfriendly
+kam_ult_enemy_2,kam,ult_enemy,2,"Ruhlar beni korur, sizi değil!","The spirits guard me, not you!","reedy nasal baritone, sinister sorcerer; wheedling to explosive, chant-like | enemies hear it: menacing, slower, pitch down",unfriendly
+kam_ult_enemy_3,kam,ult_enemy,3,Davul sizin için çalıyor.,The drum beats for you.,"reedy nasal baritone, sinister sorcerer; wheedling to explosive, chant-like | enemies hear it: menacing, slower, pitch down",unfriendly
+kam_kill_1,kam,kill,1,Ruhun aşağı iner.,Your soul goes below.,"reedy nasal baritone, sinister sorcerer; wheedling to explosive, chant-like | short and satisfied",
+kam_kill_2,kam,kill,2,Ruhun davuluma katıldı.,Your soul joins my drum.,"reedy nasal baritone, sinister sorcerer; wheedling to explosive, chant-like | short and satisfied",
+kam_kill_3,kam,kill,3,Hi hi... bir ruh daha.,Heh heh... one more soul.,"reedy nasal baritone, sinister sorcerer; wheedling to explosive, chant-like | short and satisfied",
+kam_multikill_1,kam,multikill,1,Ruhlar doydu! Hey hey!,The spirits are sated! Hey hey!,"reedy nasal baritone, sinister sorcerer; wheedling to explosive, chant-like | triumphant, a little faster",cheerful
+kam_multikill_2,kam,multikill,2,Davulum ne kadar şen bugün!,How merry my drum is today!,"reedy nasal baritone, sinister sorcerer; wheedling to explosive, chant-like | triumphant, a little faster",cheerful
+kam_death_1,kam,death,1,Davul... susuyor...,The drum... falls silent...,"reedy nasal baritone, sinister sorcerer; wheedling to explosive, chant-like | breathy, fading, trailing off",sad
+kam_death_2,kam,death,2,Ruhlar... beni... çağırıyor...,The spirits... are calling... me...,"reedy nasal baritone, sinister sorcerer; wheedling to explosive, chant-like | breathy, fading, trailing off",sad
+kam_death_3,kam,death,3,Öte dünyada... görüşürüz...,We meet... in the other world...,"reedy nasal baritone, sinister sorcerer; wheedling to explosive, chant-like | breathy, fading, trailing off",sad
+kam_lowhealth_1,kam,lowhealth,1,"Ruhlarım! Ruhlarım, koruyun beni!","My spirits! Spirits, protect me!","reedy nasal baritone, sinister sorcerer; wheedling to explosive, chant-like | strained, urgent",terrified
+kam_lowhealth_2,kam,lowhealth,2,Davulum çatlıyor... yardım!,My drum is cracking... help!,"reedy nasal baritone, sinister sorcerer; wheedling to explosive, chant-like | strained, urgent",terrified
+kam_objective_1,kam,objective,1,"Ruhlar oraya çağırıyor, gidin!",The spirits call us there. Go!,"reedy nasal baritone, sinister sorcerer; wheedling to explosive, chant-like | commanding, clear",excited
+kam_objective_2,kam,objective,2,O yer kutsal... alın onu!,That place is sacred... take it!,"reedy nasal baritone, sinister sorcerer; wheedling to explosive, chant-like | commanding, clear",excited
+kam_thanks_1,kam,thanks,1,Ruhlar sana bereket versin.,May the spirits bless you.,"reedy nasal baritone, sinister sorcerer; wheedling to explosive, chant-like | warm, brief, conversational",friendly
+kam_thanks_2,kam,thanks,2,"Hı hı, anladım, anladım.","Mm-hm, understood, understood.","reedy nasal baritone, sinister sorcerer; wheedling to explosive, chant-like | warm, brief, conversational",friendly

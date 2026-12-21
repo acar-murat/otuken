@@ -77,3 +77,172 @@ voice.kam.ult_enemy,Hear the drum. The spirits are coming.,Davulu duy. Ruhlar ge
 voice.kam.kill,Your soul goes below.,Ruhun aşağı iner.
 voice.kam.death,The drum... falls silent...,Davul... susuyor...
 voice.kam.spawn,The drum calls. I answer.,Davul çağırır. Ben gelirim.
+# Voice-line captions for takes 2..3 (tools/voice/lines.csv; take 1 is voice.<hero>.<event>)
+voice.albasti.death.2,Iron... cold iron...,Demir... soğuk demir...
+voice.albasti.death.3,Is it... morning?,Sabah... oldu mu?
+voice.albasti.kill.2,Never wake again.,Bir daha uyanma.
+voice.albasti.kill.3,Your breath was sweet.,Nefesin tatlıymış.
+voice.albasti.skill.2,Your breath... is mine now.,Nefesin... artık benim.
+voice.albasti.skill.3,Don't move. You can't move.,Kıpırdama. Kıpırdayamazsın.
+voice.albasti.skill2.2,A familiar face?,Tanıdık bir yüz mü?
+voice.albasti.skill2.3,Whose shape shall I wear today?,Bugün kimin kılığındayım?
+voice.albasti.spawn.2,Shh... night has fallen.,Şşş... gece çöktü.
+voice.albasti.spawn.3,Comb my hair... or else.,Saçlarımı tarayın... yoksa.
+voice.albasti.ult.2,The nightmare comes... for everyone!,Karabasan geliyor... herkese!
+voice.albasti.ult.3,"Sleep! All of you, sleep!",Uyuyun! Hepiniz uyuyun!
+voice.albasti.ult_enemy.2,Is there a weight on your chest?,Göğsünde bir ağırlık mı var?
+voice.albasti.ult_enemy.3,You will not wake.,Uyanamayacaksın.
+voice.alp.death.2,Sing... my lament...,Ağıdımı... yakın...
+voice.alp.death.3,My sword... has fallen...,Kılıcım... düştü...
+voice.alp.kill.2,Justice is done.,Hak yerini buldu.
+voice.alp.kill.3,Another foe kneels.,Bir düşman daha diz çöktü.
+voice.alp.skill.2,"Stand behind me, the felt will hold!","Arkamda durun, keçe dayanır!"
+voice.alp.skill.3,Shield up!,Kalkan yukarı!
+voice.alp.skill2.2,Like the tiger!,Kaplan gibi!
+voice.alp.skill2.3,I leap upon them!,Üstlerine atlıyorum!
+voice.alp.spawn.2,"Horse saddled, sword girded. March!","At eğerlendi, kılıç kuşandı. Yürüyün!"
+voice.alp.spawn.3,Today belongs to the brave!,Bugün alplerin günüdür!
+voice.alp.ult.2,"Brave ones, I swear it, no turning back!","Yiğitler, ant olsun, geri dönmek yok!"
+voice.alp.ult.3,Draw your swords! Charge!,Kılıçlar çekilsin! Hücum!
+voice.alp.ult_enemy.2,Alp Er Tunga is coming. Hide!,"Alp Er Tunga geliyor, saklanın!"
+voice.alp.ult_enemy.3,This lament is sung for you!,Ağıt sizin için yakılıyor!
+voice.asena.death.2,My pack... will find you...,Sürüm... sizi... bulacak...
+voice.asena.death.3,My cubs... run...,Yavrularım... kaçın...
+voice.asena.kill.2,You should not have touched my cubs.,Yavrularıma dokunmayacaktın.
+voice.asena.kill.3,Another hunt done.,Bir av daha.
+voice.asena.skill.2,The bright star shows the way!,Akyıldız yolu gösterir!
+voice.asena.skill.3,Lift your eyes to the sky!,Gözlerinizi göğe kaldırın!
+voice.asena.skill2.2,There is a way through the mountain!,Dağın içinden bir yol var!
+voice.asena.skill2.3,"Behind me, don't get lost!","Ardımdan, kaybolmayın!"
+voice.asena.spawn.2,My nose is in the wind. The hunt is near.,Burnum rüzgârda. Av yakın.
+voice.asena.spawn.3,"My cubs, follow me!","Yavrularım, peşimden!"
+voice.asena.ult.2,"Howl, my kin! Howl!","Uluyun, kardeşlerim! Uluyun!"
+voice.asena.ult.3,The pack is awake!,Sürü uyandı!
+voice.asena.ult_enemy.2,The wolves have surrounded you.,Kurtlar etrafını sardı.
+voice.asena.ult_enemy.3,There is nowhere left to run.,Kaçacak yer kalmadı.
+voice.bozkurt.death.2,Ah... just when it got fun...,Ah be... tam da güzelleşiyordu...
+voice.bozkurt.death.3,This... isn't over...,Bu iş... bitmedi...
+voice.bozkurt.kill.2,That was easy!,Kolay oldu!
+voice.bozkurt.kill.3,"Too slow, friend.","Yavaş kaldın, dostum."
+voice.bozkurt.skill.2,Shortcut's on me!,Kestirme benden!
+voice.bozkurt.skill.3,"Behind me, quick!","Arkamdan, çabuk!"
+voice.bozkurt.skill2.2,"You can't hide, I can smell you!","Saklanamazsın, kokun geliyor!"
+voice.bozkurt.skill2.3,My nose never lies.,Burnum yanılmaz.
+voice.bozkurt.spawn.2,"Come on, let the hunt begin!","Hadi bakalım, av başlasın!"
+voice.bozkurt.spawn.3,Is the pack ready? I am!,Sürü hazır mı? Ben hazırım!
+voice.bozkurt.ult.2,"The grey wolf has opened the road, run!","Bozkurt yolu açtı, koşun!"
+voice.bozkurt.ult.3,"Pack, now!","Sürü, şimdi!"
+voice.bozkurt.ult_enemy.2,The wolf has seen you. Too late now.,"Kurt seni gördü, artık geç."
+voice.bozkurt.ult_enemy.3,Hear that? The pack is coming.,Duyuyor musun? Sürü geliyor.
+voice.erlik.death.2,This is... only a brief farewell...,Bu... kısa bir veda...
+voice.erlik.death.3,Death is my servant...,Ölüm benim kulumdur...
+voice.erlik.kill.2,I have taken my tribute.,Haracını aldım.
+voice.erlik.kill.3,"Welcome, my servant.","Hoş geldin, kulum."
+voice.erlik.skill.2,My verdict is final!,Hükmüm kesindir!
+voice.erlik.skill.3,Your ledger is closed.,Defterin kapandı.
+voice.erlik.skill2.2,The soil hides me.,Toprak beni saklar.
+voice.erlik.skill2.3,You cannot see me... yet.,Beni göremezsiniz... henüz.
+voice.erlik.spawn.2,I have left my copper palace. Tremble.,Bakır sarayımdan çıktım. Titreyin.
+voice.erlik.spawn.3,How lovely... fresh souls.,Ne güzel... taze canlar.
+voice.erlik.ult.2,The copper palace opens its gates!,Bakır saray kapılarını açıyor!
+voice.erlik.ult.3,The underworld rises! Ha ha ha!,Yeraltı yükseliyor! Ha ha ha!
+voice.erlik.ult_enemy.2,The fires of Tamu await you.,Tamu'nun ateşi sizi bekliyor.
+voice.erlik.ult_enemy.3,Don't run... you will come anyway.,Kaçmayın... nasılsa geleceksiniz.
+voice.kam.death.2,The spirits... are calling... me...,Ruhlar... beni... çağırıyor...
+voice.kam.death.3,We meet... in the other world...,Öte dünyada... görüşürüz...
+voice.kam.kill.2,Your soul joins my drum.,Ruhun davuluma katıldı.
+voice.kam.kill.3,Heh heh... one more soul.,Hi hi... bir ruh daha.
+voice.kam.skill.2,"Come, come, come... spirit, come!","Gel, gel, gel... ruh, gel!"
+voice.kam.skill.3,"Ancestors, hear me!","Atalarım, işitin beni!"
+voice.kam.skill2.2,Entranced... I fly...,Esriyorum... uçuyorum...
+voice.kam.skill2.3,"My body is here, my soul beyond.","Bedenim burada, ruhum ötede."
+voice.kam.spawn.2,"Hey, hey! Spirits, awaken!","Hey, hey! Ruhlar uyansın!"
+voice.kam.spawn.3,My drum is hungry... I must feed it.,Davulum aç... beslemeliyim.
+voice.kam.ult.2,"The drum beats, the spirits become a shield!","Davul vurur, ruhlar kalkan olur!"
+voice.kam.ult.3,"Hey! Lower world, rise!","Hey! Alt dünya, yüksel!"
+voice.kam.ult_enemy.2,"The spirits guard me, not you!","Ruhlar beni korur, sizi değil!"
+voice.kam.ult_enemy.3,The drum beats for you.,Davul sizin için çalıyor.
+voice.mergen.death.2,This too... was written...,Bu da... yazılmış...
+voice.mergen.death.3,My bowstring... slackens...,Kirişim... gevşedi...
+voice.mergen.kill.2,The arrow found its mark.,Ok yerini buldu.
+voice.mergen.kill.3,Whoever hurries meets the arrow.,Acele eden oka gelir.
+voice.mergen.skill.2,Wisdom shows the way.,Akıl yolu gösterir.
+voice.mergen.skill.3,Think... then strike.,Düşün... sonra vur.
+voice.mergen.skill2.2,"My white horse, outrun the wind!","Ak atım, rüzgârı geç!"
+voice.mergen.skill2.3,"The road is long, the horse is swift.","Yol uzun, at hızlı."
+voice.mergen.spawn.2,"Bow drawn, heart at rest.","Yay gerili, gönül sakin."
+voice.mergen.spawn.3,I watch from the seventh sky.,Yedinci kattan bakıyorum.
+voice.mergen.ult.2,The sky has given its verdict!,Gök hükmünü verdi!
+voice.mergen.ult.3,One arrow... one fate!,Bir ok... bir yazgı!
+voice.mergen.ult_enemy.2,"Look to the sky, the arrow is coming.","Göğe bak, ok yolda."
+voice.mergen.ult_enemy.3,You cannot flee your fate.,Yazgından kaçamazsın.
+voice.sahmaran.death.2,They... betrayed me...,Beni... ele verdiler...
+voice.sahmaran.death.3,Keep... my venom...,Zehrim... sende kalsın...
+voice.sahmaran.kill.2,A sweet sleep... endless.,Tatlı bir uyku... sonsuz.
+voice.sahmaran.kill.3,You came too close.,Fazla yaklaştın.
+voice.sahmaran.skill.2,Look at me... more... more...,Bak bana... daha... daha...
+voice.sahmaran.skill.3,"Don't move, my dear.","Kıpırdama, güzelim."
+voice.sahmaran.skill2.2,The wounds were on the old skin.,Yaralar eski derideydi.
+voice.sahmaran.skill2.3,I am born anew.,Yeniden doğuyorum.
+voice.sahmaran.spawn.2,My garden wakes...,Bahçem uyanıyor...
+voice.sahmaran.spawn.3,"My serpents, stay close.","Yılanlarım, yanımda olun."
+voice.sahmaran.ult.2,"My serpents, coil around them!","Yılanlarım, sarın onları!"
+voice.sahmaran.ult.3,Bow before the queen!,Şahın huzurunda eğilin!
+voice.sahmaran.ult_enemy.2,No one leaves this place.,Buradan kimse çıkamaz.
+voice.sahmaran.ult_enemy.3,My venom is in your veins.,Zehrim damarlarında.
+voice.sulmus.death.2,Don't... forget me...,Beni... unutma...
+voice.sulmus.death.3,Alone... again...,Yine... yalnızım...
+voice.sulmus.kill.2,Ah... what a pity.,Ah... ne yazık.
+voice.sulmus.kill.3,Stay with me... forever.,Benimle kal... sonsuza dek.
+voice.sulmus.skill.2,Come this way... yes...,Bu yoldan gel... evet...
+voice.sulmus.skill.3,"You're lost, aren't you?","Kayboldun, değil mi?"
+voice.sulmus.skill2.2,I come from beneath the earth!,Yerin altından geliyorum!
+voice.sulmus.skill2.3,Out of the dark... I rise...,Karanlıktan... çıkıyorum...
+voice.sulmus.spawn.2,Ah... this cold world again...,Ah... yine bu soğuk dünya...
+voice.sulmus.spawn.3,Whom shall I tempt today?,Kimi ayartsam bugün?
+voice.sulmus.ult.2,The sky weeps... the black star descends!,Gök ağlıyor... kara yıldız iniyor!
+voice.sulmus.ult.3,"Comet, fall!","Kuyruklu yıldız, düş!"
+voice.sulmus.ult_enemy.2,Don't look up... too late.,Göğe bakma... çok geç.
+voice.sulmus.ult_enemy.3,The black star has chosen you.,Kara yıldız seni seçti.
+voice.tepegoz.death.2,The giant... falls...,Dev... düştü...
+voice.tepegoz.death.3,Mother... mother...,Anam... anam...
+voice.tepegoz.kill.2,Small... too small.,Küçük... çok küçük.
+voice.tepegoz.kill.3,One bite.,Bir lokma.
+voice.tepegoz.skill.2,The ring protects me!,Yüzük korur beni!
+voice.tepegoz.skill.3,No blade cuts me!,Kılıç işlemez bana!
+voice.tepegoz.skill2.2,Into my mouth!,Ağzıma gel!
+voice.tepegoz.skill2.3,I swallow you whole!,Bir lokmada yutarım!
+voice.tepegoz.spawn.2,Make way! The giant comes!,Yol verin! Dev geliyor!
+voice.tepegoz.spawn.3,Bring my tribute!,Haracımı getirin!
+voice.tepegoz.ult.2,Let the mountains fall!,Dağlar yıkılsın!
+voice.tepegoz.ult.3,Raaah! Split the earth!,Raaah! Yer yarılsın!
+voice.tepegoz.ult_enemy.2,Be crushed! All of you!,Ezilin! Hepiniz ezilin!
+voice.tepegoz.ult_enemy.3,The earth will swallow you!,Toprak sizi yutacak!
+voice.ulgen.death.2,The sky... calls me... home...,Gök... beni geri... çağırıyor...
+voice.ulgen.death.3,This is... not my final decree...,Bu... son fermanım değil...
+voice.ulgen.kill.2,The decree is carried out.,Ferman yerine getirildi.
+voice.ulgen.kill.3,Who defies the sky falls to earth.,Göğe karşı gelen yere düşer.
+voice.ulgen.skill.2,The shield of the sky is upon you.,Göğün kalkanı üzerinizde.
+voice.ulgen.skill.3,None shall touch you. That is my decree.,"Size dokunulmayacak, fermanım budur."
+voice.ulgen.skill2.2,"Lightning, strike!","Yıldırım, in!"
+voice.ulgen.skill2.3,Spear of the sky!,Göğün mızrağı!
+voice.ulgen.spawn.2,"By the will of the sky, I descend.",Göğün buyruğuyla indim.
+voice.ulgen.spawn.3,This is my decree: victory!,Fermanım budur: zafer!
+voice.ulgen.ult.2,May the wrath of the sky be upon you!,Göğün gazabı üzerinize olsun!
+voice.ulgen.ult.3,"Clouds, to my command!","Bulutlar, emrime!"
+voice.ulgen.ult_enemy.2,The sky thunders... for you.,Gök gürlüyor... sizin için.
+voice.ulgen.ult_enemy.3,My judgment comes from the heavens!,Hükmüm göklerden iner!
+voice.umay.death.2,Let the hearth... not go out...,Ocak... sönmesin...
+voice.umay.death.3,Keep... each other safe...,Birbirinize... sahip çıkın...
+voice.umay.kill.2,"Find peace, child.","Huzur bul, evlat."
+voice.umay.kill.3,May the earth hold you close.,Toprak seni bağrına bassın.
+voice.umay.skill.2,The cradle string holds you and will not let go.,"Beşik ipi seni bağlar, bırakmaz."
+voice.umay.skill.3,"Hold on, my child!","Tutun, yavrum!"
+voice.umay.skill2.2,"Od Ana, give us your spark!","Od Ana, kıvılcımını ver!"
+voice.umay.skill2.3,"Mother Fire, burn them!","Ateş anamız, yak onları!"
+voice.umay.spawn.2,The hearth fire burns. Do not fear.,"Ocağın ateşi yanıyor, korkmayın."
+voice.umay.spawn.3,"I am with you, always with you.","Yanınızdayım, hep yanınızdayım."
+voice.umay.ult.2,"Rise, my children, there is still time!","Kalkın yavrularım, daha vakit var!"
+voice.umay.ult.3,Let your souls return to you!,Ruhlarınız size dönsün!
+voice.umay.ult_enemy.2,The fallen rise... the Mother has called.,Düşenler kalkıyor... Ana çağırdı.
+voice.umay.ult_enemy.3,Umay has spread her wings.,Umay'ın kanadı açıldı.

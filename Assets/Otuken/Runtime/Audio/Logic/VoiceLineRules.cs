@@ -23,6 +23,19 @@ namespace Otuken.Audio
 
         /// <summary>Loc key of the caption: <c>voice.&lt;hero&gt;.&lt;event&gt;</c>.</summary>
         public static string LocKey(string hero, string ev) => "voice." + hero + "." + ev;
+
+        /// <summary>Recorded takes per event that the game looks for (1..MaxTakes).</summary>
+        public const int MaxTakes = 4;
+
+        /// <summary>Clip id of a take, as in tools/voice/lines.csv: <c>&lt;hero&gt;_&lt;event&gt;_&lt;take&gt;</c>.</summary>
+        public static string ClipId(string hero, string ev, int take) => hero + "_" + ev + "_" + take;
+
+        /// <summary>Resources path of a take: <c>Audio/Voice/&lt;lang&gt;/[vintage/]&lt;id&gt;</c>.</summary>
+        public static string ClipPath(string lang, string hero, string ev, int take, bool vintage) =>
+            "Audio/Voice/" + lang + "/" + (vintage ? "vintage/" : "") + ClipId(hero, ev, take);
+
+        /// <summary>Caption of a take: take 1 is <see cref="LocKey"/>, later takes add <c>.&lt;take&gt;</c>.</summary>
+        public static string TakeLocKey(string locKey, int take) => take > 1 ? locKey + "." + take : locKey;
     }
 
     /// <summary>Who says what and how it is heard.</summary>

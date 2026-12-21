@@ -1,0 +1,52 @@
+{
+  "_about": "Azure Neural TTS voice per hero and language, plus SSML prosody that separates 12 heroes made from a few base voices. rate and pitch are relative SSML values (percent). styles lists the mstts:express-as styles the voice supports; a line's azure_style is used only when it is in that list, so the Turkish voices (no styles) rely on prosody alone. Never ask for a sound-alike of a real person: these are stock Azure voices shaped by pitch and pace.",
+  "base_voices": {
+    "tr-TR-AhmetNeural": {"lang": "tr", "gender": "male", "styles": [], "status": "confirmed"},
+    "tr-TR-EmelNeural": {"lang": "tr", "gender": "female", "styles": [], "status": "confirmed"},
+    "en-US-GuyNeural": {"lang": "en", "gender": "male", "styles": ["angry", "cheerful", "excited", "friendly", "hopeful", "sad", "shouting", "terrified", "unfriendly", "whispering"], "status": "confirmed"},
+    "en-US-DavisNeural": {"lang": "en", "gender": "male", "styles": ["angry", "cheerful", "excited", "friendly", "hopeful", "sad", "shouting", "terrified", "unfriendly", "whispering"], "status": "confirmed"},
+    "en-US-TonyNeural": {"lang": "en", "gender": "male", "styles": ["angry", "cheerful", "excited", "friendly", "hopeful", "sad", "shouting", "terrified", "unfriendly", "whispering"], "status": "confirmed"},
+    "en-US-JasonNeural": {"lang": "en", "gender": "male", "styles": ["angry", "cheerful", "excited", "friendly", "hopeful", "sad", "shouting", "terrified", "unfriendly", "whispering"], "status": "confirmed"},
+    "en-US-JaneNeural": {"lang": "en", "gender": "female", "styles": ["angry", "cheerful", "excited", "friendly", "hopeful", "sad", "shouting", "terrified", "unfriendly", "whispering"], "status": "confirmed"},
+    "en-US-SaraNeural": {"lang": "en", "gender": "female", "styles": ["angry", "cheerful", "excited", "friendly", "hopeful", "sad", "shouting", "terrified", "unfriendly", "whispering"], "status": "confirmed"},
+    "en-US-NancyNeural": {"lang": "en", "gender": "female", "styles": ["angry", "cheerful", "excited", "friendly", "hopeful", "sad", "shouting", "terrified", "unfriendly", "whispering"], "status": "confirmed"},
+    "en-US-JennyNeural": {"lang": "en", "gender": "female", "styles": ["angry", "cheerful", "excited", "friendly", "hopeful", "sad", "shouting", "terrified", "unfriendly", "whispering"], "status": "confirmed"},
+    "en-US-AriaNeural": {"lang": "en", "gender": "female", "styles": ["angry", "cheerful", "excited", "friendly", "hopeful", "sad", "shouting", "terrified", "unfriendly", "whispering"], "status": "confirmed"}
+  },
+  "candidates": {
+    "_about": "Not used by default. Check the Azure voice gallery / voices list for your region before switching a hero to one of these (GET https://<region>.tts.speech.microsoft.com/cognitiveservices/voices/list).",
+    "tr-TR HD voices": {"status": "uncertain", "note": "No tr-TR DragonHD voice is confirmed. The research report names two expressive Turkish voices (Aydın, Elif) with excited/serious styles; their exact voice names and availability are unverified."},
+    "en-US-AndrewMultilingualNeural": {"status": "uncertain for Turkish", "note": "Multilingual voices can read tr-TR text through <lang xml:lang=\"tr-TR\">; Turkish stress and vowel harmony need a listening test."},
+    "en-US-AvaMultilingualNeural": {"status": "uncertain for Turkish", "note": "As above, female."},
+    "en-US-Andrew:DragonHDLatestNeural": {"status": "uncertain", "note": "HD English voice; style tags differ from the standard voices, and availability depends on region."}
+  },
+  "categories": {
+    "_about": "Added to the hero prosody per line category (percent points), so Turkish lines still change pace and pitch without styles.",
+    "select": {"rate": "-6%", "pitch": "+0%"},
+    "spawn": {"rate": "+0%", "pitch": "+0%"},
+    "skill": {"rate": "+8%", "pitch": "+3%"},
+    "skill2": {"rate": "+8%", "pitch": "+3%"},
+    "ult": {"rate": "+4%", "pitch": "+6%", "volume": "+15%"},
+    "ult_enemy": {"rate": "-8%", "pitch": "-5%"},
+    "kill": {"rate": "+0%", "pitch": "-2%"},
+    "multikill": {"rate": "+6%", "pitch": "+4%"},
+    "death": {"rate": "-15%", "pitch": "-6%", "volume": "-10%"},
+    "lowhealth": {"rate": "+6%", "pitch": "+2%"},
+    "objective": {"rate": "+3%", "pitch": "+2%", "volume": "+10%"},
+    "thanks": {"rate": "+0%", "pitch": "+0%"}
+  },
+  "heroes": {
+    "alp":      {"tr": {"voice": "tr-TR-AhmetNeural", "rate": "-4%",  "pitch": "+0%"},  "en": {"voice": "en-US-GuyNeural",   "rate": "-4%",  "pitch": "+0%"},  "archetype": "jon adventure lead, bright baritone"},
+    "asena":    {"tr": {"voice": "tr-TR-EmelNeural",  "rate": "-6%",  "pitch": "-8%"},  "en": {"voice": "en-US-JaneNeural",  "rate": "-6%",  "pitch": "-6%"},  "archetype": "fierce protective heroine, warm alto"},
+    "umay":     {"tr": {"voice": "tr-TR-EmelNeural",  "rate": "-16%", "pitch": "+2%"},  "en": {"voice": "en-US-SaraNeural",  "rate": "-14%", "pitch": "+0%"},  "archetype": "saintly mother, soft mezzo"},
+    "erlik":    {"tr": {"voice": "tr-TR-AhmetNeural", "rate": "-14%", "pitch": "-16%"}, "en": {"voice": "en-US-DavisNeural", "rate": "-12%", "pitch": "-12%"}, "archetype": "aristocratic villain, deep bass"},
+    "albasti":  {"tr": {"voice": "tr-TR-EmelNeural",  "rate": "-10%", "pitch": "+6%"},  "en": {"voice": "en-US-NancyNeural", "rate": "-8%",  "pitch": "+4%"},  "archetype": "femme fatale turned horror, whispery"},
+    "tepegoz":  {"tr": {"voice": "tr-TR-AhmetNeural", "rate": "-18%", "pitch": "-24%"}, "en": {"voice": "en-US-TonyNeural",  "rate": "-16%", "pitch": "-20%"}, "archetype": "brute kabadayi, gravelly low"},
+    "mergen":   {"tr": {"voice": "tr-TR-AhmetNeural", "rate": "-12%", "pitch": "+4%"},  "en": {"voice": "en-US-JasonNeural", "rate": "-12%", "pitch": "-2%"},  "archetype": "wise elder, dry tenor-baritone"},
+    "sulmus":   {"tr": {"voice": "tr-TR-EmelNeural",  "rate": "-20%", "pitch": "+10%"}, "en": {"voice": "en-US-JennyNeural", "rate": "-18%", "pitch": "+8%"},  "archetype": "melodrama ghost, thin and airy"},
+    "bozkurt":  {"tr": {"voice": "tr-TR-AhmetNeural", "rate": "+8%",  "pitch": "-6%"},  "en": {"voice": "en-US-TonyNeural",  "rate": "+8%",  "pitch": "-2%"},  "archetype": "noble rogue, rough baritone"},
+    "ulgen":    {"tr": {"voice": "tr-TR-AhmetNeural", "rate": "-10%", "pitch": "-10%"}, "en": {"voice": "en-US-GuyNeural",   "rate": "-10%", "pitch": "-12%"}, "archetype": "sovereign patriarch, regal bass-baritone"},
+    "sahmaran": {"tr": {"voice": "tr-TR-EmelNeural",  "rate": "-18%", "pitch": "-14%"}, "en": {"voice": "en-US-AriaNeural",  "rate": "-16%", "pitch": "-10%"}, "archetype": "serpent queen, silky low alto"},
+    "kam":      {"tr": {"voice": "tr-TR-AhmetNeural", "rate": "+2%",  "pitch": "+10%"}, "en": {"voice": "en-US-JasonNeural", "rate": "+4%",  "pitch": "+8%"},  "archetype": "sinister sorcerer, reedy nasal baritone"}
+  }
+}

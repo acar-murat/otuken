@@ -2,7 +2,7 @@
 
 Turkish (default) and English text. Implements `ILocalizer` (`Localizer`).
 
-- Table: `Assets/Otuken/Resources/Loc/strings.csv`, columns `key,en,tr` (RFC 4180 quoting), about 840 keys.
+- Table: `Assets/Otuken/Resources/Loc/strings.csv`, columns `key,en,tr` (RFC 4180 quoting), about 1010 keys.
   Lookup: current language, then English, then the key itself (SPEC 10.1). `T(key, args)` fills `{0}` / `{0:0.0}`
   without ever throwing; Turkish numbers use a decimal comma.
 - Generated, not typed (SPEC 10.2): `python Tools~/extract_loc.py <otuken-godot> <old unity checkout> Tools~/extra.csv
