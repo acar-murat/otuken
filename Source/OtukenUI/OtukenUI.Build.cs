@@ -6,7 +6,7 @@ public class OtukenUI : ModuleRules
 	public OtukenUI(ReadOnlyTargetRules Target) : base(Target)
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
-		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "UMG", "Slate", "SlateCore", "OtukenCore" });
-		PrivateDependencyModuleNames.AddRange(new string[] { "OtukenLoc", "OtukenSettings" });
+		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "UMG", "Slate", "SlateCore", "InputCore", "EnhancedInput", "OtukenCore", "OtukenGameplay", "OtukenSettings" });
+		PrivateDependencyModuleNames.AddRange(new string[] { "OtukenLoc" });
 	}
 }

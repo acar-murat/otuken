@@ -27,6 +27,10 @@ Everything in this repository is our own work unless listed here. Rules (docs/SP
 
 ## Project artwork
 
+The phone touch-button icons (fire, alt fire, jump, crouch, reload, skills, ultimate, scoreboard, pause,
+camera) and the notched-corner / felt-stitch button trim are our own vector drawings, made in code
+(`Source/OtukenUI/Private/OtukenUIModel.cpp` `TouchIcon`, `OtukenScreen.cpp`), released as CC0 1.0.
+
 The Ötüken logo (rounded-square wolf, crescent and star) is the project's own artwork, not a third-party
 asset. Its origin (who made it and how) is still to be documented, an open item in docs/SPEC.md. Files made
 from it: `Resources/Branding/`, `Build/Windows/Application.ico`, `Content/Splash/`, `Build/Android/res/`,

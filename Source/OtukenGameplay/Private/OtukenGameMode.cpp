@@ -4,6 +4,8 @@
 #include "OtukenMatchSubsystem.h"
 #include "OtukenPlayerController.h"
 #include "Kismet/GameplayStatics.h"
+#include "OtukenWorldBuilder.h"
+#include "MapCatalog.h"
 
 using namespace Otuken;
 
@@ -27,6 +29,17 @@ void AOtukenGameMode::InitGame(const FString& MapName, const FString& Options, F
 {
 	Super::InitGame(MapName, Options, ErrorMessage);
 	ModeKind = ParseMode(UGameplayStatics::ParseOption(Options, TEXT("mode")).ToLower());
+	// A level without a placed world builder (the boot map) gets one: ?map=<key>, else the mode's map.
+	if (!AOtukenWorldBuilder::Get(this))
+	{
+		FString Map = UGameplayStatics::ParseOption(Options, TEXT("map")).ToLower();
+		if (Map.IsEmpty() || MapCatalog::Get(Map).Key != Map) Map = MapCatalog::ForMode(ModeKind).Key;
+		if (AOtukenWorldBuilder* B = GetWorld()->SpawnActorDeferred<AOtukenWorldBuilder>(AOtukenWorldBuilder::StaticClass(), FTransform::Identity))
+		{
+			B->DefaultMapKey = FName(*Map);
+			B->FinishSpawning(FTransform::Identity);
+		}
+	}
 	if (UOtukenMatchSubsystem* M = GetWorld()->GetSubsystem<UOtukenMatchSubsystem>())
 	{
 		M->StartMatch(ModeKind);

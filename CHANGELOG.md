@@ -4,6 +4,11 @@ All notable changes to the Unreal Engine version of Ötüken. Versions follow Se
 
 ## Unreleased
 
+- The game now starts on a home screen (Bozkurt first) with a menu on the left: pick any of the 12 heroes from the
+  roster, choose a mode, map and rival strength, and start a bot match. In a match you get a full HUD (health,
+  ammo, abilities, ultimate meter, crosshair, hit marker, kill feed, score bar, Tab scoreboard, reload and respawn
+  messages), a pause menu and a win/lose screen. Settings (mouse sensitivity, field of view, first/third-person
+  default, controls list, graphics quality, volume, Turkish/English) are saved. Phones show icon-only touch buttons.
 - Bots fill every empty seat, so a full 5v5 (or an 8-hero free-for-all) runs offline in every mode. They fight,
   take the point, carry and defend flags, push or block the cart, grab health kits or fall back when hurt, and use
   their abilities and ultimates. Choose Easy, Normal or Hard; your own team's bots are always Normal-plus.

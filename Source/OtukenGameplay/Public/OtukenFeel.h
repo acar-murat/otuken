@@ -45,7 +45,9 @@ namespace Otuken
 		float Shake() const { return Trauma * Trauma * ShakeScale; }
 		/** Shake rotation (deg): pitch, yaw, roll from smooth noise. */
 		FRotator ShakeRotation() const;
-		float VerticalFov() const { return FeelDefaults::FovBase + FovKick; }
+		/** Player setting (Settings > FOV), vertical degrees. */
+		float FovBase = FeelDefaults::FovBase;
+		float VerticalFov() const { return FovBase + FovKick; }
 		/** Viewmodel root offset (camera space, cm: X forward, Y right, Z up) and pitch (deg). */
 		FVector ViewmodelOffset(bool bMelee) const;
 		float ViewmodelPitchDeg(bool bMelee) const { return FMath::RadiansToDegrees(0.1f * (bMelee ? 0.f : Kick)); }

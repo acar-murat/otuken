@@ -6,7 +6,7 @@ public class OtukenSettings : ModuleRules
 	public OtukenSettings(ReadOnlyTargetRules Target) : base(Target)
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
-		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "DeveloperSettings", "OtukenCore" });
+		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "DeveloperSettings", "Json", "OtukenCore" });
 		PrivateDependencyModuleNames.AddRange(new string[] { });
 	}
 }
