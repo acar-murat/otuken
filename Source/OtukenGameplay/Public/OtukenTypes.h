@@ -114,6 +114,42 @@ struct FOtukenShotRep
 	UPROPERTY() float Gravity = 0.f; // cm/s^2
 	UPROPERTY() float Range = 0.f;   // cm
 	UPROPERTY() float Radius = 0.f;  // cm
+	/** Sim projectile id, so the impact event can end the matching cosmetic flight. */
+	UPROPERTY() int32 Id = 0;
+	UPROPERTY() uint8 Slot = 0; // EAbilitySlot
+};
+
+/** What a cosmetic event is about (FOtukenFxRep::Type). */
+namespace OtukenFx
+{
+	enum EType : uint8
+	{
+		Ability = 0, // Unit cast Sub (EAbilitySlot); Pos its feet, Dir its aim
+		Zone,        // Unit placed a zone: Sub EZoneKind, Pos, Radius, Life
+		Kill,        // Unit (victim) killed by Other (-1: no killer); Pos the victim's feet
+		Impact,      // projectile Id of Unit, kind Sub, ended at Pos; Other the unit hit (-1: world or range)
+		Dig,         // crater at Pos, Radius (flat radius)
+		Revive,      // Unit came back where it fell
+		Respawn,     // Unit came back at its camp
+		KitTaken,    // Unit took health kit Other at Pos
+		Summon,      // Unit summoned Sub (ESummonKind) at Pos, Life
+	};
+}
+
+/** One cosmetic event (sound, effect) for every machine. Positions in centimetres, world space. */
+USTRUCT(BlueprintType)
+struct FOtukenFxRep
+{
+	GENERATED_BODY()
+	UPROPERTY() uint8 Type = 0;
+	UPROPERTY() uint8 Sub = 0;
+	UPROPERTY() int8 Unit = -1;
+	UPROPERTY() int8 Other = -1;
+	UPROPERTY() FVector_NetQuantize10 Pos = FVector::ZeroVector;
+	UPROPERTY() FVector_NetQuantizeNormal Dir = FVector::ForwardVector;
+	UPROPERTY() float Radius = 0.f; // metres
+	UPROPERTY() float Life = 0.f;   // seconds
+	UPROPERTY() int32 Id = 0;
 };
 
 /** Native hub for cosmetic consumers (audio, vfx, UI). Fired on every machine from replicated events. */
@@ -121,7 +157,12 @@ struct OTUKENGAMEPLAY_API FOtukenEvents
 {
 	DECLARE_MULTICAST_DELEGATE_OneParam(FOnHit, const Otuken::FHitEvent&);
 	DECLARE_MULTICAST_DELEGATE_OneParam(FOnShot, const FOtukenShotRep&);
+	DECLARE_MULTICAST_DELEGATE_OneParam(FOnFx, const FOtukenFxRep&);
+	/** The local player's own primary fire on the press frame (predicted, SPEC 4.6.2): hero key, melee. */
+	DECLARE_MULTICAST_DELEGATE_TwoParams(FOnLocalFire, FName, bool);
 	/** The single hit event (Core FHitEvent). */
 	static FOnHit& OnHit();
 	static FOnShot& OnShot();
+	static FOnFx& OnFx();
+	static FOnLocalFire& OnLocalFire();
 };

@@ -18,13 +18,14 @@ Version: see [VERSION](VERSION) (currently 0.6.0). Tags: `unreal-vX.Y.Z`.
 | `Source/OtukenUI` | Menus and HUD (stub) |
 | `Source/OtukenNet` | Listen server, LAN beacon, lobby, voice relay (stub) |
 | `Source/OtukenOnline` | Accounts over HTTPS (stub) |
-| `Source/OtukenAudio`, `OtukenVfx` | Sound and effects, cosmetic only (stubs) |
+| `Source/OtukenAudio` | `UOtukenAudioSubsystem`: the SPEC 14.2 clip table (`AudioMix`), hit tick and headshot, ability, kill, capture and match-end sounds, heal and jump, footsteps per gait (4 classes x 5 variants, 3D), home-screen music and steppe wind. Driven by the gameplay events, cosmetic only |
+| `Source/OtukenVfx` | `UOtukenVfxSubsystem`: the SPEC 15 primitives (glow, sparks, smoke, rings, shockwaves, beams, pillars, domes, fire zones, motes, bursts, dirt, swings), projectile looks, status auras and the hit flash. CPU particles drawn with a few instanced meshes instead of Niagara assets, so they can be built and tested from code; `otuken.fx.demo 1|2` shows them in front of the camera |
 | `Source/OtukenLoc`, `OtukenSettings` | Localisation, settings (stubs) |
 | `Source/OtukenApp` | Primary game module |
 | `Source/OtukenEditor` | Editor tools (stub) |
 | `Source/OtukenTests` | Automation tests for the core rules |
 | `Config/` | Engine, game and input settings (Enhanced Input only) |
-| `tools/` | `check-rules.sh` (code rules), `artifact-name.sh` |
+| `tools/` | `check-rules.sh` (code rules), `artifact-name.sh`, `bake_sounds.py` and `bake_fx.py` (sound and effect sources), `import_audio_fx.py` and `import_props.py` (editor imports) |
 
 Rules that hold everywhere:
 

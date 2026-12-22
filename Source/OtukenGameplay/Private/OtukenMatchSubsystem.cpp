@@ -69,8 +69,63 @@ void UOtukenMatchSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 			S.Owner = static_cast<int8>(P.Owner); S.Kind = static_cast<uint8>(P.S.Kind);
 			S.Origin = P.Pos * 100.f; S.Velocity = P.Vel * 100.f; S.Gravity = P.S.Gravity * 100.f;
 			S.Range = P.S.Range * 100.f; S.Radius = P.S.Radius * 100.f;
+			S.Id = P.Id; S.Slot = static_cast<uint8>(P.S.Slot);
 			GS->MulticastShot(S);
 		}
+	};
+	auto Send = [this](uint8 Type, int32 Unit, const FVector& PosM, auto&& Fill)
+	{
+		if (AOtukenGameState* GS = GetWorld()->GetGameState<AOtukenGameState>())
+		{
+			FOtukenFxRep F;
+			F.Type = Type; F.Unit = static_cast<int8>(Unit); F.Pos = PosM * 100.f;
+			Fill(F);
+			GS->MulticastFx(F);
+		}
+	};
+	Sim->OnAbility = [this, Send](int32 Unit, EAbilitySlot Slot)
+	{
+		const FSimUnit* U = Sim->UnitAt(Unit);
+		if (!U) return;
+		Send(OtukenFx::Ability, Unit, U->Pos(), [&](FOtukenFxRep& F) { F.Sub = static_cast<uint8>(Slot); F.Dir = U->AimDir(); });
+	};
+	Sim->OnZone = [Send](const FZone& Z)
+	{
+		Send(OtukenFx::Zone, Z.Owner, Z.S.Pos, [&](FOtukenFxRep& F) { F.Sub = static_cast<uint8>(Z.S.Kind); F.Radius = Z.S.Radius; F.Life = Z.S.Life; F.Id = Z.Id; });
+	};
+	Sim->OnKill = [this, Send](const FKillResult& K)
+	{
+		const FSimUnit* V = Sim->UnitAt(K.VictimIndex);
+		Send(OtukenFx::Kill, K.VictimIndex, V ? V->Pos() : FVector::ZeroVector, [&](FOtukenFxRep& F) { F.Other = static_cast<int8>(K.KillerIndex); });
+	};
+	Sim->OnImpact = [Send](const FProjectile& P, const FVector& At, int32 Target)
+	{
+		Send(OtukenFx::Impact, P.Owner, At, [&](FOtukenFxRep& F)
+		{
+			F.Sub = static_cast<uint8>(P.S.Kind); F.Other = static_cast<int8>(Target); F.Id = P.Id;
+			F.Dir = P.Vel.GetSafeNormal(); F.Radius = P.S.Radius;
+		});
+	};
+	Sim->OnSummon = [Send](const FSummon& M)
+	{
+		Send(OtukenFx::Summon, M.Owner, M.Pos, [&](FOtukenFxRep& F) { F.Sub = static_cast<uint8>(M.S.Kind); F.Life = M.S.Life; F.Id = M.Id; });
+	};
+	Sim->OnDig = [this, Send](float X, float Y, float R)
+	{
+		Send(OtukenFx::Dig, -1, FVector(X, Y, Sim->GroundZ(X, Y)), [&](FOtukenFxRep& F) { F.Radius = R; });
+	};
+	Sim->OnRevive = [this, Send](int32 Unit)
+	{
+		if (const FSimUnit* U = Sim->UnitAt(Unit)) Send(OtukenFx::Revive, Unit, U->Pos(), [](FOtukenFxRep&) {});
+	};
+	Sim->OnRespawn = [this, Send](int32 Unit)
+	{
+		if (const FSimUnit* U = Sim->UnitAt(Unit)) Send(OtukenFx::Respawn, Unit, U->Pos(), [](FOtukenFxRep&) {});
+	};
+	Sim->OnKitTaken = [this, Send](int32 Kit, int32 Unit)
+	{
+		const FVector P = Sim->Kits.IsValidIndex(Kit) ? Sim->Kits[Kit].Pos : FVector::ZeroVector;
+		Send(OtukenFx::KitTaken, Unit, P, [&](FOtukenFxRep& F) { F.Other = static_cast<int8>(Kit); });
 	};
 }
 

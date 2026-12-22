@@ -339,6 +339,7 @@ void AOtukenCharacter::TickLocal(float Dt)
 	{
 		LocalFireT = H->Fire().Cooldown;
 		Feel.OnShot(H->Fire().Shape == EAbilityShape::Melee);
+		FOtukenEvents::OnLocalFire().Broadcast(HeroKey, H->Fire().Shape == EAbilityShape::Melee);
 	}
 	Feel.Tick(Dt, GetVelocity().Size2D() / 100.f);
 

@@ -3,6 +3,8 @@
 
 FOtukenEvents::FOnHit& FOtukenEvents::OnHit() { static FOnHit D; return D; }
 FOtukenEvents::FOnShot& FOtukenEvents::OnShot() { static FOnShot D; return D; }
+FOtukenEvents::FOnFx& FOtukenEvents::OnFx() { static FOnFx D; return D; }
+FOtukenEvents::FOnLocalFire& FOtukenEvents::OnLocalFire() { static FOnLocalFire D; return D; }
 
 AOtukenGameState::AOtukenGameState()
 {
@@ -29,4 +31,9 @@ void AOtukenGameState::MulticastHit_Implementation(const FOtukenHitRep& H)
 void AOtukenGameState::MulticastShot_Implementation(const FOtukenShotRep& S)
 {
 	FOtukenEvents::OnShot().Broadcast(S);
+}
+
+void AOtukenGameState::MulticastFx_Implementation(const FOtukenFxRep& Fx)
+{
+	FOtukenEvents::OnFx().Broadcast(Fx);
 }

@@ -19,6 +19,8 @@ public:
 	/** Host-confirmed hit: raises FOtukenEvents::OnHit everywhere (marker, tick, flash, numbers). */
 	UFUNCTION(NetMulticast, Unreliable) void MulticastHit(const FOtukenHitRep& Hit);
 	UFUNCTION(NetMulticast, Unreliable) void MulticastShot(const FOtukenShotRep& Shot);
+	/** Cosmetic event (ability cast, zone, kill, impact, crater...): raises FOtukenEvents::OnFx everywhere. */
+	UFUNCTION(NetMulticast, Unreliable) void MulticastFx(const FOtukenFxRep& Fx);
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
 };

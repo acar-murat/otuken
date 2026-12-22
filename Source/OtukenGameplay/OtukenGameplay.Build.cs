@@ -7,6 +7,6 @@ public class OtukenGameplay : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "OtukenCore", "OtukenWorld" });
-		PrivateDependencyModuleNames.AddRange(new string[] { "OtukenVfx", "OtukenAudio", "NavigationSystem" });
+		PrivateDependencyModuleNames.AddRange(new string[] { "NavigationSystem" });
 	}
 }

@@ -142,6 +142,7 @@ namespace Otuken
 	void FOtukenSim::Impact(FProjectile& P, const FVector& At, FSimUnit* Target)
 	{
 		FSimUnit* O = UnitAt(P.Owner);
+		if (OnImpact) OnImpact(P, At, Target ? Target->Index() : -1);
 		if (O && O->Kit && O->C.HeroKey == P.HeroKey) { FAbilityCtx X{ *this, *O, P.S.Slot }; O->Kit->OnImpact(X, P.S, At, Target); }
 	}
 
@@ -226,6 +227,7 @@ namespace Otuken
 		M.Pos = S.Pos;
 		M.Pos.Z = GroundZ(M.Pos.X, M.Pos.Y);
 		M.Yaw = S.Yaw;
+		if (OnSummon) OnSummon(M);
 		return M.Id;
 	}
 

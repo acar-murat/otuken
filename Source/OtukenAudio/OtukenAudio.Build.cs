@@ -6,7 +6,7 @@ public class OtukenAudio : ModuleRules
 	public OtukenAudio(ReadOnlyTargetRules Target) : base(Target)
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
-		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "OtukenCore" });
+		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "OtukenCore", "OtukenGameplay" });
 		PrivateDependencyModuleNames.AddRange(new string[] { });
 	}
 }

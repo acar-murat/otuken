@@ -4,6 +4,14 @@ All notable changes to the Unreal Engine version of Ötüken. Versions follow Se
 
 ## Unreleased
 
+- Sound: shots, hits (with a dry tick on every hit you land and a bright ding on headshots), abilities and
+  ultimates, kills, deaths, respawns, heals, jumps, dashes, craters, fire zones, captures, the war horn at the
+  start and a fanfare or lament at the end. Every hero has footsteps that match how they move, armoured, light or
+  heavy, and you hear enemies louder than allies. The home screen plays throat singing over the steppe wind.
+- Effects: projectiles are now visible in flight (arrows, axes, stones and glowing orbs with your team's colour
+  round them), with sparks where they land. Hits spark in the attacker's colour and flash the target briefly;
+  kills burst in team colour. Abilities have their own looks: shockwaves, beams, pillars of light, the copper and
+  venom domes, fire on the ground, crater dirt, smoke and coloured auras on buffed or cursed heroes.
 - The game now starts on a home screen (Bozkurt first) with a menu on the left: pick any of the 12 heroes from the
   roster, choose a mode, map and rival strength, and start a bot match. In a match you get a full HUD (health,
   ammo, abilities, ultimate meter, crosshair, hit marker, kill feed, score bar, Tab scoreboard, reload and respawn

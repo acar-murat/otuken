@@ -276,6 +276,12 @@ namespace Otuken
 		TFunction<void(const FKillResult&)> OnKill;
 		TFunction<void(int32 Unit, EAbilitySlot Slot)> OnAbility;
 		TFunction<void(int32 Kit, int32 Unit)> OnKitTaken;
+		/** A projectile ended: hit a unit (Target >= 0), the world, or ran out of range. */
+		TFunction<void(const FProjectile&, const FVector& At, int32 Target)> OnImpact;
+		TFunction<void(const FSummon&)> OnSummon;
+		TFunction<void(float X, float Y, float R)> OnDig;
+		TFunction<void(int32 Unit)> OnRevive;
+		TFunction<void(int32 Unit)> OnRespawn;
 		/** Called at the start of every Step, before units read their commands (the bot director). */
 		TFunction<void(FOtukenSim&, float)> OnBeforeStep;
 

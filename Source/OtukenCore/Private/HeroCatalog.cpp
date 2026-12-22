@@ -96,6 +96,7 @@ namespace Otuken
 		{
 			FHeroStats St = MakeStats(TEXT("alp"), TEXT("Alp Er Tunga"), ESide::TengriHost, EKit::Tank, EPassive::BraveMan, TEXT("E8B54A"), 1,
 				{ TEXT("mergen"), TEXT("sulmus") }, { TEXT("albasti"), TEXT("tepegoz") });
+			St.Gait = { 2.6f, 0.45f, TEXT("armored"), false }; // Godot unit.gd GAIT
 			St.Armour = 150.f;
 
 			FAbilityData Alt = Ab(K::Projectile, 4.f); // Short Axe
@@ -124,6 +125,7 @@ namespace Otuken
 		{
 			FHeroStats St = MakeStats(TEXT("asena"), TEXT("Asena"), ESide::TengriHost, EKit::Wolf, EPassive::SoleSurvivor, TEXT("C3CCD6"), 2,
 				{ TEXT("mergen"), TEXT("erlik") }, { TEXT("tepegoz"), TEXT("alp") });
+			St.Gait = { 2.2f, 0.75f, TEXT("light"), false }; // Godot unit.gd GAIT
 
 			FAbilityData Alt = Ab(K::Projectile, 1.2f); // Sling
 			Alt.Damage = 20.f; Alt.Speed = 34.f; Alt.Range = 26.f; Alt.Radius = 0.1f; Alt.Projectile = P::Stone; Alt.Gravity = 3.f;
@@ -153,6 +155,7 @@ namespace Otuken
 		{
 			FHeroStats St = MakeStats(TEXT("mergen"), TEXT("Mergen"), ESide::TengriHost, EKit::Archer, EPassive::SeventhFloor, TEXT("9BE37A"), 2,
 				{ TEXT("tepegoz"), TEXT("erlik") }, { TEXT("asena"), TEXT("albasti") });
+			St.Gait = { 2.5f, 0.5f, TEXT("light"), false }; // Godot unit.gd GAIT
 
 			St.Magazine = 0; St.ReloadTime = 0.f; // charged bow: no ammo
 			FAbilityData Fire = ArcherFire(P::Arrow); // Bow of the Seventh Sky
@@ -185,6 +188,7 @@ namespace Otuken
 		{
 			FHeroStats St = MakeStats(TEXT("umay"), TEXT("Umay"), ESide::TengriHost, EKit::Healer, EPassive::SheIsNear, TEXT("F6E6B8"), 2,
 				{ TEXT("sulmus"), TEXT("albasti") }, { TEXT("asena"), TEXT("mergen") });
+			St.Gait = { 2.4f, 0.3f, TEXT("medium"), false }; // Godot unit.gd GAIT
 			St.Shield = 75.f;
 
 			FAbilityData Fire = HealerFire(P::Light); // Tresses of Light
@@ -220,6 +224,7 @@ namespace Otuken
 		{
 			FHeroStats St = MakeStats(TEXT("tepegoz"), TEXT("Tepegöz"), ESide::ErlikHorde, EKit::Tank, EPassive::Giant, TEXT("B5834F"), 1,
 				{ TEXT("asena"), TEXT("umay") }, { TEXT("mergen"), TEXT("sulmus") });
+			St.Gait = { 3.3f, 0.2f, TEXT("heavy"), false }; // Godot unit.gd GAIT
 			St.TotalHealth = 700.f;
 			St.Armour = 200.f;
 			St.HeadshotMul = CombatRules::GiantHeadshotMul;
@@ -278,6 +283,7 @@ namespace Otuken
 		{
 			FHeroStats St = MakeStats(TEXT("sulmus"), TEXT("Şulmus"), ESide::ErlikHorde, EKit::Archer, EPassive::Tempter, TEXT("B98AFF"), 3,
 				{ TEXT("tepegoz"), TEXT("alp") }, { TEXT("asena"), TEXT("mergen") });
+			St.Gait = { 2.4f, 0.65f, TEXT("light"), false }; // Godot unit.gd GAIT
 			St.Shield = 75.f;
 
 			FAbilityData Alt = Ab(K::Projectile, 7.f); // Hex Fan
@@ -306,6 +312,7 @@ namespace Otuken
 		{
 			FHeroStats St = MakeStats(TEXT("erlik"), TEXT("Erlik"), ESide::ErlikHorde, EKit::Healer, EPassive::Tribute, TEXT("E0566E"), 2,
 				{ TEXT("alp"), TEXT("tepegoz") }, { TEXT("asena"), TEXT("albasti") });
+			St.Gait = { 2.8f, 0.25f, TEXT("heavy"), false }; // Godot unit.gd GAIT
 			St.Armour = 75.f;
 
 			FAbilityData Fire = HealerFire(P::Tamu); // Tamu Fire

@@ -128,6 +128,7 @@ namespace Otuken
 		if (U.Body) { U.Body->Teleport(P); U.Body->SetVelocity(FVector::ZeroVector); U.Body->OnRespawn(); }
 		U.Sync();
 		ApplyBodyState(U);
+		if (OnRespawn) OnRespawn(U.Index());
 	}
 
 	void FOtukenSim::RespawnAll()
@@ -508,6 +509,7 @@ namespace Otuken
 		if (U.Body) { U.Body->Teleport(P); U.Body->SetVelocity(FVector::ZeroVector); U.Body->OnRespawn(); }
 		U.Sync();
 		ApplyBodyState(U);
+		if (OnRevive) OnRevive(U.Index());
 	}
 
 	// ---- dashes -----------------------------------------------------------------------------------------------------
@@ -578,5 +580,6 @@ namespace Otuken
 	void FOtukenSim::Dig(float X, float Y, float R)
 	{
 		if (World) World->Dig(X, Y, R);
+		if (OnDig) OnDig(X, Y, R);
 	}
 }
