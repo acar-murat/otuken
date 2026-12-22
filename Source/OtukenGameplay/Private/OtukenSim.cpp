@@ -157,6 +157,7 @@ namespace Otuken
 
 	void FOtukenSim::Step(float Dt)
 	{
+		if (OnBeforeStep) OnBeforeStep(*this, Dt); // bots write their commands here
 		Time += Dt;
 		++TickCount;
 		for (int32 I = 0; I < Units.Num(); ++I) if (Units[I]->bActive) StepUnit(*Units[I], Dt);

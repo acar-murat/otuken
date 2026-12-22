@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "OtukenMoveGuard.h"
 #include "OtukenMovementComponent.generated.h"
 
 UCLASS()
@@ -35,6 +36,13 @@ public:
 	virtual bool CanAttemptJump() const override;
 	virtual bool DoJump(bool bReplayingMoves, float DeltaTime) override;
 
+	/** Escape hop timer (SPEC 4.2.5) and whether we touched a wall this update. */
+	Otuken::MoveGuard::FHop Hop;
+	bool bTouchedWall = false;
+
 protected:
+	virtual void HandleImpact(const FHitResult& Hit, float TimeSlice, const FVector& MoveDelta) override;
+	/** Field clamp, anti-sink and escape hop after each move (players and bots alike). */
+	void ApplyGuards(float DeltaSeconds, const FVector& OldLocation);
 	virtual void OnMovementUpdated(float DeltaSeconds, const FVector& OldLocation, const FVector& OldVelocity) override;
 };

@@ -241,6 +241,8 @@ private:
 
 	UPROPERTY(Transient) TArray<TObjectPtr<UProceduralMeshComponent>> Chunks;
 	UPROPERTY(Transient) TObjectPtr<UProceduralMeshComponent> Backdrop;
+	/** A map-wide navigation invoker at the field centre, so the runtime nav mesh covers the whole field. */
+	UPROPERTY(VisibleAnywhere) TObjectPtr<class UNavigationInvokerComponent> FieldNav;
 	UPROPERTY(Transient) TMap<FName, TObjectPtr<UInstancedStaticMeshComponent>> InstanceSets;
 	UPROPERTY(Transient) TArray<TObjectPtr<UPointLightComponent>> PointLights;
 	UPROPERTY(Transient) TObjectPtr<UPointLightComponent> KutTreeLight;

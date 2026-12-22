@@ -1,6 +1,7 @@
 #include "OtukenWorldBuilder.h"
 
 #include "AI/NavigationSystemBase.h"
+#include "NavigationInvokerComponent.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -63,6 +64,10 @@ AOtukenWorldBuilder::AOtukenWorldBuilder()
 
 	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	RootComponent = Root;
+
+	// The field is 112 x 72 m (half-diagonal ~66.6 m): one invoker of 75 m keeps every tile of it generated (SPEC 5.5.2).
+	FieldNav = CreateDefaultSubobject<UNavigationInvokerComponent>(TEXT("FieldNav"));
+	FieldNav->SetGenerationRadii(7500.f, 8000.f);
 
 	Sun = CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("Sun"));
 	Sun->SetupAttachment(Root);
@@ -144,6 +149,7 @@ void AOtukenWorldBuilder::EndPlay(const EEndPlayReason::Type Reason)
 	{
 		World->GetTimerManager().ClearTimer(NavTimer);
 	}
+	if (FHeightField::Active == Field.Get()) FHeightField::Active = nullptr;
 	Super::EndPlay(Reason);
 }
 
@@ -174,6 +180,7 @@ void AOtukenWorldBuilder::BuildLocal(FName Key)
 	}
 	MapDef = &MapCatalog::Get(Key.ToString());
 	Field = MakeUnique<FHeightField>(*MapDef);
+	FHeightField::Active = Field.Get(); // movement guards (anti-sink, escape hop)
 	Layout = FMapLayout::Parse(*MapDef);
 	AppliedCraters = 0;
 
@@ -209,6 +216,7 @@ void AOtukenWorldBuilder::ClearBuilt()
 	Backdrop = nullptr;
 	KutTreeLight = nullptr;
 	DirtyNavChunks.Reset();
+	if (FHeightField::Active == Field.Get()) FHeightField::Active = nullptr;
 	Field.Reset();
 	Layout = FMapLayout();
 	MapDef = nullptr;

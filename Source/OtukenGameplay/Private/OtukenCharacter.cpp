@@ -312,6 +312,15 @@ void AOtukenCharacter::BuildCommand(float Dt)
 void AOtukenCharacter::Tick(float Dt)
 {
 	Super::Tick(Dt);
+	if (bBotDriven && HasAuthority())
+	{
+		// Bot: face the command yaw and push the stick relative to it (SPEC 4.1.3).
+		const FRotator YawRot(0.f, FMath::RadiansToDegrees(Cmd.Yaw), 0.f);
+		SetActorRotation(YawRot);
+		AddMovementInput(YawRot.RotateVector(FVector::ForwardVector), Cmd.MoveY);
+		AddMovementInput(YawRot.RotateVector(FVector::RightVector), Cmd.MoveX);
+		return;
+	}
 	if (IsLocallyControlled()) TickLocal(Dt);
 }
 

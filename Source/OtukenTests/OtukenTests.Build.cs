@@ -7,7 +7,7 @@ public class OtukenTests : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		bUseUnity = false; // small module; keeps each rules file self-contained
-		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "OtukenCore", "OtukenGameplay" });
+		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "OtukenCore", "OtukenGameplay", "OtukenAI" });
 		PrivateDependencyModuleNames.AddRange(new string[] { });
 	}
 }

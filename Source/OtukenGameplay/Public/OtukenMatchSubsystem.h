@@ -22,7 +22,7 @@ public:
 
 	void StartMatch(Otuken::EGameModeKind Kind);
 	/** Registers a character as a sim unit; returns its index. */
-	int32 AddCharacter(AOtukenCharacter* Character, const FString& Hero, int32 Team, bool bHuman);
+	int32 AddCharacter(AOtukenCharacter* Character, const FString& Hero, int32 Team, bool bHuman, bool bBot = false);
 	void RemoveCharacter(int32 Index);
 	bool ChangeHero(int32 Index, const FString& Hero);
 	bool IsAuthority() const;

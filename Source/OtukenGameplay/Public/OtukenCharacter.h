@@ -38,6 +38,8 @@ public:
 	int32 SimIndex = -1;
 	/** Host: the latest command from the owner. */
 	FOtukenCommand Cmd;
+	/** Host: a bot body, moved from Cmd (written by the bot brain) instead of local input. */
+	bool bBotDriven = false;
 
 	// local, cosmetic
 	Otuken::FViewFeel Feel;

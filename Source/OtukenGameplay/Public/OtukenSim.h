@@ -276,6 +276,8 @@ namespace Otuken
 		TFunction<void(const FKillResult&)> OnKill;
 		TFunction<void(int32 Unit, EAbilitySlot Slot)> OnAbility;
 		TFunction<void(int32 Kit, int32 Unit)> OnKitTaken;
+		/** Called at the start of every Step, before units read their commands (the bot director). */
+		TFunction<void(FOtukenSim&, float)> OnBeforeStep;
 
 		FSimUnit& AddUnit(const FString& HeroKey, int32 Team, ISimBody* Body, bool bHuman, bool bBot = false);
 		void RemoveUnit(int32 Index);

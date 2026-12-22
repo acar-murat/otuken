@@ -1,6 +1,8 @@
 #include "OtukenMovementComponent.h"
 #include "OtukenFeel.h"
 #include "GameFramework/Character.h"
+#include "Components/CapsuleComponent.h"
+#include "HeightField.h"
 
 using namespace Otuken;
 
@@ -72,6 +74,56 @@ bool UOtukenMovementComponent::DoJump(bool bReplayingMoves, float DeltaTime)
 void UOtukenMovementComponent::OnMovementUpdated(float DeltaSeconds, const FVector& OldLocation, const FVector& OldVelocity)
 {
 	Super::OnMovementUpdated(DeltaSeconds, OldLocation, OldVelocity);
+	ApplyGuards(DeltaSeconds, OldLocation);
 	if (IsMovingOnGround()) { TimeSinceGround = 0.f; bJumpedSinceGround = false; }
 	else TimeSinceGround += DeltaSeconds;
+}
+
+void UOtukenMovementComponent::HandleImpact(const FHitResult& Hit, float TimeSlice, const FVector& MoveDelta)
+{
+	Super::HandleImpact(Hit, TimeSlice, MoveDelta);
+	if (FMath::Abs(Hit.ImpactNormal.Z) < 0.3f) bTouchedWall = true;
+}
+
+void UOtukenMovementComponent::ApplyGuards(float DeltaSeconds, const FVector& OldLocation)
+{
+	const bool bWall = bTouchedWall;
+	bTouchedWall = false;
+	if (!UpdatedComponent || !CharacterOwner || DeltaSeconds <= 0.f || MovementMode == MOVE_None) return;
+	const float Half = CharacterOwner->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+	const float R = CharacterOwner->GetCapsuleComponent()->GetScaledCapsuleRadius() / Units::CmPerMetre;
+	FVector Loc = UpdatedComponent->GetComponentLocation();
+	bool bMoved = false;
+
+	// Field clamp (SPEC 4.2.3).
+	const FVector2D In(Loc.X / Units::CmPerMetre, Loc.Y / Units::CmPerMetre);
+	const FVector2D Clamped = MoveGuard::ClampToField(In, R);
+	if (!Clamped.Equals(In, 1e-4f))
+	{
+		Loc.X = Clamped.X * Units::CmPerMetre; Loc.Y = Clamped.Y * Units::CmPerMetre;
+		bMoved = true;
+	}
+
+	if (const FHeightField* F = FHeightField::Active)
+	{
+		// Sim X = rule z, sim Y = rule x.
+		const float RuleX = Loc.Y / Units::CmPerMetre, RuleZ = Loc.X / Units::CmPerMetre;
+		const float Feet = (Loc.Z - Half) / Units::CmPerMetre;
+		float NewFeet;
+		if (MoveGuard::AntiSink(Feet, F->Height(RuleX, RuleZ), NewFeet)) // SPEC 4.2.4
+		{
+			Loc.Z = NewFeet * Units::CmPerMetre + Half;
+			Velocity.Z = FMath::Max(Velocity.Z, 0.f);
+			bMoved = true;
+		}
+		// Escape hop (SPEC 4.2.5): pushing, barely moving, low in a crater, for 0.6 s.
+		const FVector2D Want = FVector2D(Acceleration.X, Acceleration.Y) / FMath::Max(GetMaxAcceleration(), 1.f) * GetMaxSpeed() / Units::CmPerMetre;
+		const float Got = FVector2D(Loc.X - OldLocation.X, Loc.Y - OldLocation.Y).Size() / Units::CmPerMetre / DeltaSeconds;
+		if (!bDash && Hop.Step(Want.Size(), Got, Feet, F->BaseHeight(RuleX, RuleZ), IsMovingOnGround() || bWall, DeltaSeconds))
+		{
+			Velocity = FVector(Want.X * Units::CmPerMetre, Want.Y * Units::CmPerMetre, MoveGuard::HopUp * Units::CmPerMetre);
+			SetMovementMode(MOVE_Falling);
+		}
+	}
+	if (bMoved) UpdatedComponent->SetWorldLocation(Loc, false, nullptr, ETeleportType::TeleportPhysics);
 }

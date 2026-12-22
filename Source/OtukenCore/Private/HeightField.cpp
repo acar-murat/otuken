@@ -2,6 +2,8 @@
 
 namespace Otuken
 {
+	const FHeightField* FHeightField::Active = nullptr;
+
 	FHeightField::FHeightField(const FMapDef& Map)
 		: Noise(Map.NoiseSeed, 0.05f, 3)
 		, Kurgans(Map.Kurgans)

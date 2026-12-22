@@ -92,10 +92,11 @@ void UOtukenMatchSubsystem::StartMatch(EGameModeKind Kind)
 	UE_LOG(LogOtukenGameplay, Log, TEXT("Match started, mode %d"), static_cast<int32>(Kind));
 }
 
-int32 UOtukenMatchSubsystem::AddCharacter(AOtukenCharacter* Character, const FString& Hero, int32 Team, bool bHuman)
+int32 UOtukenMatchSubsystem::AddCharacter(AOtukenCharacter* Character, const FString& Hero, int32 Team, bool bHuman, bool bBot)
 {
 	if (!IsAuthority() || !Sim || !Character) return -1;
-	FSimUnit& U = Sim->AddUnit(Hero, Team, Character, bHuman);
+	FSimUnit& U = Sim->AddUnit(Hero, Team, Character, bHuman, bBot);
+	Character->bBotDriven = bBot;
 	Characters.SetNum(Sim->Units.Num());
 	Characters[U.Index()] = Character;
 	Character->SimIndex = U.Index();
@@ -130,13 +131,20 @@ void UOtukenMatchSubsystem::Tick(float DeltaTime)
 		{
 			FSimUnit* U = Sim->UnitAt(I);
 			AOtukenCharacter* C = Characters[I].Get();
-			if (!U || !C) continue;
+			if (!U || !C || U->bBot) continue; // bots write U->Cmd in Sim->OnBeforeStep
 			const FOtukenCommand& In = C->Cmd;
 			U->Cmd.MoveX = In.MoveX; U->Cmd.MoveY = In.MoveY; U->Cmd.Yaw = In.Yaw; U->Cmd.Pitch = In.Pitch;
 			U->Cmd.Buttons = static_cast<ECommandButtons>(In.Buttons);
 		}
 		Sim->Step(WorldConst::SimulationDt);
 		bStepped = true;
+		// Bot bodies move from the command their brain wrote.
+		for (int32 I = 0; I < Characters.Num(); ++I)
+			if (FSimUnit* U = Sim->UnitAt(I)) if (U->bBot) if (AOtukenCharacter* C = Characters[I].Get())
+			{
+				C->Cmd.MoveX = U->Cmd.MoveX; C->Cmd.MoveY = U->Cmd.MoveY; C->Cmd.Yaw = U->Cmd.Yaw; C->Cmd.Pitch = U->Cmd.Pitch;
+				C->Cmd.Buttons = static_cast<uint8>(U->Cmd.Buttons);
+			}
 	}
 	if (bStepped) Publish();
 }

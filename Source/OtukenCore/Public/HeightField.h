@@ -38,6 +38,9 @@ namespace Otuken
 
 		explicit FHeightField(const FMapDef& Map);
 
+		/** The field of the map being played (set by the world builder), for movement guards. Null when none. */
+		static const FHeightField* Active;
+
 		/** Untouched ground (spec 6.3.1 steps 1-6 in order). */
 		float BaseHeight(float X, float Z) const;
 		/** Ground with craters: bilinear over the grid, BaseHeight outside it. */

@@ -4,6 +4,11 @@ All notable changes to the Unreal Engine version of Ötüken. Versions follow Se
 
 ## Unreleased
 
+- Bots fill every empty seat, so a full 5v5 (or an 8-hero free-for-all) runs offline in every mode. They fight,
+  take the point, carry and defend flags, push or block the cart, grab health kits or fall back when hurt, and use
+  their abilities and ultimates. Choose Easy, Normal or Hard; your own team's bots are always Normal-plus.
+- Heroes no longer sink into the ground or get stuck in craters (a short hop lifts you out), and can't leave the field.
+  Bots can now find their way across the whole map.
 - Real rocks, standing stones, steles, trees, bushes, crates and the forge's fire pit replace the plain shapes
   on every map. Yurts, animals, huts, walls and banners are still simple shapes for now.
 - The five battlefields are built: Ötüken, Orkhon Steles, Ergenekon and the two Ötüken-ground modes, with their
